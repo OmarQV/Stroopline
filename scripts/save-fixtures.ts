@@ -1,6 +1,6 @@
 /** Saves the public ledger data behind each case. Public Horizon only keeps one year of history. */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { HorizonSource, trace, type TraceInput } from '../engine/src/index.ts'
+import { HorizonSource, trace, type Fixture, type TraceInput } from '../engine/src/index.ts'
 
 const folder = new URL('../fixtures/', import.meta.url)
 const cases: Record<string, { input: TraceInput }> = JSON.parse(readFileSync(new URL('cases.json', folder), 'utf8'))
@@ -8,10 +8,13 @@ const only = process.argv[2]
 
 for (const [name, { input }] of Object.entries(cases)) {
   if (only && only !== name) continue
-  const source = new HorizonSource()
+  const source = await HorizonSource.open('mainnet')
   await trace(source, input)
-  const fixture = {
+  const fixture: Fixture & { savedAt: string } = {
     savedAt: new Date().toISOString(),
+    network: source.network,
+    ledger: source.asOfLedger,
+    accounts: Object.fromEntries(source.accounts),
     histories: Object.fromEntries(source.histories),
     labels: Object.fromEntries(source.labels),
   }

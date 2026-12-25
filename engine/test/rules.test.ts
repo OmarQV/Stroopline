@@ -1,42 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FixtureSource, formatStroops, toStroops, trace, type AccountHistory, type HorizonRecord, type Label } from '../src/index.ts'
-
-const VICTIM = 'GVICTIM', THIEF = 'GTHIEF', FRIEND = 'GFRIEND', MIDDLE = 'GMIDDLE', EXCHANGE = 'GEXCHANGE'
-const input = { victim: VICTIM, receiver: THIEF, since: '2026-01-01T00:00:00Z' }
-
-const asset = (name: string, prefix = '') => {
-  const [code, issuer] = name.split(':')
-  return issuer
-    ? { [`${prefix}asset_type`]: 'credit_alphanum4', [`${prefix}asset_code`]: code, [`${prefix}asset_issuer`]: issuer }
-    : { [`${prefix}asset_type`]: 'native' }
-}
-
-type Step = [type: string, from: string, to: string, fields: HorizonRecord]
-const pay = (from: string, to: string, amount: string, name = 'XLM'): Step => ['payment', from, to, { amount, ...asset(name) }]
-const swap = (account: string, sold: string, soldName: string, bought: string, boughtName: string): Step =>
-  ['path_payment_strict_send', account, account, { source_amount: sold, amount: bought, ...asset(soldName, 'source_'), ...asset(boughtName) }]
-
-/** A tiny ledger: step N happens in ledger N. Balances are what Horizon would report today. */
-function ledger(steps: Step[], balances: Record<string, Record<string, string>>, extra: {
-  labels?: Record<string, Label>
-  data?: Record<string, Record<string, string>>
-} = {}) {
-  const histories: Record<string, AccountHistory> = {}
-  for (const account of new Set([...Object.keys(balances), ...steps.flatMap(([, from, to]) => [from, to])])) {
-    const lines = Object.entries(balances[account] ?? {}).map(([name, balance]) => ({ balance, ...asset(name) }))
-    histories[account] = { account: { balances: lines, data: extra.data?.[account] ?? {} }, operations: [], transactions: [], effects: [] }
-  }
-  steps.forEach(([type, from, to, fields], index) => {
-    const id = String((BigInt(index + 1) << 32n) + 1n)
-    const operation = { id, type, from, to, transaction_hash: `tx${index + 1}`, created_at: '2026-01-02T00:00:00Z', ...fields }
-    for (const account of new Set([from, to])) histories[account]!.operations.push(operation)
-  })
-  return new FixtureSource({ histories, labels: extra.labels ?? {} })
-}
-
-const exchange = { [EXCHANGE]: { name: 'Exchange', tags: ['exchange'] } }
-const units = (stroops: bigint) => formatStroops(stroops).replace(/\.?0+$/, '')
+import { formatStroops, toStroops, trace } from '../src/index.ts'
+import { EXCHANGE, FRIEND, MIDDLE, THIEF, VICTIM, exchange, input, ledger, pay, swap, units } from './ledger.ts'
 
 test('amounts keep every stroop and reject anything that is not a plain amount', () => {
   assert.equal(toStroops('922337203685.4775807'), 9223372036854775807n)
@@ -109,8 +74,9 @@ test('money sent back to its issuer is redeemed, not lost', async () => {
 })
 
 test('asOfLedger ignores later movements and does not compare with today’s balance', async () => {
-  const source = ledger([pay(VICTIM, THIEF, '50'), pay(THIEF, EXCHANGE, '50')], { [THIEF]: { XLM: '0' } }, { labels: exchange })
-  const result = await trace(source, { ...input, asOfLedger: 1 })
+  const source = ledger([pay(VICTIM, THIEF, '50'), pay(THIEF, EXCHANGE, '50')], { [THIEF]: { XLM: '0' } }, { labels: exchange, asOfLedger: 1 })
+  const result = await trace(source, input)
+  assert.equal(result.asOfLedger, 1)
   assert.equal(units(result.balances[0]!.held), '50')
   assert.equal(result.holdings[0]!.actual, null)
 })

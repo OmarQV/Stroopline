@@ -1,6 +1,6 @@
 import { toStroops } from './amounts.ts'
 import { CLAIMABLE, XLM, compareOrder, issuerOf, readMovements, type Money, type Movement } from './movements.ts'
-import type { AccountHistory, Label, Source } from './source.ts'
+import type { AccountHistory, HorizonRecord, Label, Network, Source } from './source.ts'
 
 export interface TraceInput {
   /** Account or contract the money was taken from. */
@@ -9,8 +9,6 @@ export interface TraceInput {
   receiver: string
   /** ISO time. Transfers from victim to receiver from this moment on are the reported funds. */
   since: string
-  /** Ignore everything after this ledger, so two people get the same answer. */
-  asOfLedger?: number
   maxHops?: number
 }
 
@@ -63,7 +61,7 @@ export interface HeldBalance {
   held: bigint
   /** What the movements add up to, reported or not. */
   computed: bigint
-  /** What the ledger says, or null when it cannot be compared. */
+  /** What the ledger says, or null when the account moved after `asOfLedger`. */
   actual: bigint | null
   /** False when the issuer has frozen it. Null for XLM or a closed account. */
   authorized: boolean | null
@@ -76,6 +74,11 @@ export interface TracedMovement extends Movement {
 }
 
 export interface Trace {
+  network: Network
+  /** Nothing after this ledger was considered. */
+  asOfLedger: number
+  /** What was asked, with defaults filled in. */
+  input: Required<TraceInput>
   balances: AssetBalance[]
   holdings: HeldBalance[]
   stops: Stop[]
@@ -98,6 +101,7 @@ interface Lot {
 interface Followed {
   hop: number
   history: AccountHistory
+  record: HorizonRecord | null
   movements: Movement[]
   unsupported: string[]
 }
@@ -108,7 +112,6 @@ const sum = (values: Iterable<bigint>): bigint => {
   return total
 }
 const reportedIn = (lots: Lot[]): bigint => sum(lots.filter((lot) => lot.reported).map((lot) => lot.stroops))
-const ledgerOf = (movement: Movement): number => Number(movement.order[0] >> 32n)
 
 /** Splits a converted amount across the lots that paid for it. The last lot takes the rounding. */
 function convertLots(lots: Lot[], sent: bigint, received: bigint): Lot[] {
@@ -159,15 +162,14 @@ class Books {
   }
 }
 
-function actualBalance(history: AccountHistory, asset: string): { stroops: bigint; authorized: boolean | null } {
-  const line = history.account?.balances.find((balance: Record<string, string>) =>
+function balanceToday(record: HorizonRecord | null, asset: string): { stroops: bigint; authorized: boolean | null } {
+  const line = record?.balances.find((balance: Record<string, string>) =>
     asset === XLM ? balance.asset_type === 'native' : `${balance.asset_code}:${balance.asset_issuer}` === asset)
   return { stroops: line ? toStroops(line.balance) : 0n, authorized: line?.is_authorized ?? null }
 }
 
 export async function trace(source: Source, input: TraceInput): Promise<Trace> {
   const maxHops = input.maxHops ?? DEFAULT_MAX_HOPS
-  const asOfLedger = input.asOfLedger ?? Infinity
   const since = Date.parse(input.since)
   if (Number.isNaN(since)) throw new Error(`Invalid date: ${input.since}`)
 
@@ -186,10 +188,12 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     if (hop > 0 && label?.tags.some((tag) => SERVICE_TAGS.has(tag))) return void stopped.set(account, 'labelled-service')
     if (hop > maxHops) return void stopped.set(account, 'max-hops')
     if (followed.size >= MAX_ACCOUNTS) return void stopped.set(account, 'account-limit')
+    // Balance before history: if the account moves in between, the history shows it and the balance is not used.
+    const record = await source.account(account)
+    if (hop > 0 && record?.data?.['config.memo_required']) return void stopped.set(account, 'memo-required')
     const history = await source.history(account)
     if (history === 'too-busy') return void stopped.set(account, 'too-busy')
-    if (hop > 0 && history.account?.data?.['config.memo_required']) return void stopped.set(account, 'memo-required')
-    followed.set(account, { hop, history, ...readMovements(account, history) })
+    followed.set(account, { hop, history, record, ...readMovements(account, history) })
   }
 
   /** Runs every known movement in ledger order and says where reported money ended up. */
@@ -198,7 +202,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     for (const { movements } of followed.values()) {
       for (const movement of movements) unique.set(`${movement.order}|${movement.from}|${movement.to}`, movement)
     }
-    const movements = [...unique.values()].filter((m) => ledgerOf(m) <= asOfLedger).sort(compareOrder)
+    const movements = [...unique.values()].sort(compareOrder)
 
     const books = new Books()
     const received = new Totals(), convertedIn = new Totals(), convertedOut = new Totals(), fees = new Totals()
@@ -277,9 +281,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
 
   const held = new Totals(), unexplained = new Totals()
   const holdings: HeldBalance[] = []
-  for (const [account, { hop, history, movements }] of followed) {
-    // The ledger only gives today's balance, so it is comparable only if nothing was cut off.
-    const comparable = movements.every((m) => ledgerOf(m) <= asOfLedger)
+  for (const [account, { hop, history, record }] of followed) {
     const touched = new Set(run.traced.flatMap((m) => [
       ...(m.from === account ? [m.sent.asset] : []),
       ...(m.to === account ? [m.received.asset] : []),
@@ -287,8 +289,8 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     for (const asset of touched) {
       const lots = run.books.of(account, asset)
       const reported = reportedIn(lots)
-      const { stroops, authorized } = actualBalance(history, asset)
-      const actual = comparable ? stroops : null
+      const { stroops, authorized } = balanceToday(record, asset)
+      const actual = history.movedLater ? null : stroops
       // Never claim that more is held than the ledger shows.
       const confirmed = actual !== null && actual < reported ? actual : reported
       held.add(asset, confirmed)
@@ -312,9 +314,12 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
   })
 
   return {
+    network: source.network,
+    asOfLedger: source.asOfLedger,
+    input: { victim: input.victim, receiver: input.receiver, since: new Date(since).toISOString(), maxHops },
     balances,
     holdings,
-    stops: [...stops.values()].sort((a, b) => (a.stroops > b.stroops ? -1 : 1)),
+    stops: [...stops.values()].sort((a, b) => Number(b.stroops > a.stroops) - Number(b.stroops < a.stroops)),
     movements: run.traced,
     unsupported: [...new Set([...followed.values()].flatMap((entry) => entry.unsupported))],
   }

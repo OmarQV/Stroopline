@@ -14,7 +14,7 @@ if (!chosen) {
 }
 
 const live = process.argv.includes('--live')
-const result = await trace(live ? new HorizonSource() : new FixtureSource(read(`${name}.json`)), chosen.input)
+const result = await trace(live ? await HorizonSource.open('mainnet') : new FixtureSource(read(`${name}.json`)), chosen.input)
 
 const amount = (stroops: bigint | null) =>
   stroops === null ? '?' : formatStroops(stroops).replace(/\B(?=(\d{3})+(?=\.))/g, ',')
