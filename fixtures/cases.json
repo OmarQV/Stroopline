@@ -1,0 +1,12 @@
+{
+  "mercado-bitcoin": {
+    "title": "Mercado Bitcoin, 2 November 2026",
+    "source": "https://bitquery.io/investigations/mercado-bitcoin-hack",
+    "input": { "victim": "GDQE7YHNL7L7M664GJXU5VVEIBTYG44O3PHWVZCZJZQ2FDFO4S2XGAFE", "receiver": "GDXYRI6IONQA5YTGRLQ6O3FGJ2BWXPJTTQPUXFPSEXSRKBZLFKMZSOLP", "since": "2026-11-02T06:00:00Z" }
+  },
+  "yieldblox": {
+    "title": "YieldBlox pool, 22 February 2026",
+    "source": "https://blockaid.io/blog/73-quarantined-how-blockaid-and-stellar-validators-contained-a-10m-price-manipulation-attack",
+    "input": { "victim": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS", "receiver": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC", "since": "2026-02-22T00:00:00Z" }
+  }
+}

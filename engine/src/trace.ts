@@ -1,0 +1,321 @@
+import { toStroops } from './amounts.ts'
+import { CLAIMABLE, XLM, compareOrder, readMovements, type Money, type Movement } from './movements.ts'
+import type { AccountHistory, Label, Source } from './source.ts'
+
+export interface TraceInput {
+  /** Account or contract the money was taken from. */
+  victim: string
+  /** First account that received it. */
+  receiver: string
+  /** ISO time. Transfers from victim to receiver from this moment on are the reported funds. */
+  since: string
+  /** Ignore everything after this ledger, so two people get the same answer. */
+  asOfLedger?: number
+  maxHops?: number
+}
+
+export type StopReason =
+  | 'returned' // back to the victim
+  | 'labelled-service' // a public directory names it as a custodian
+  | 'memo-required' // the account itself asks for memos (SEP-29), as custodians do
+  | 'issuer' // redeemed or burned
+  | 'contract'
+  | 'claimable-balance'
+  | 'too-busy' // more history than we read: possibly an unlabelled service
+  | 'below-minimum'
+  | 'max-hops'
+  | 'account-limit'
+
+export interface Delivery {
+  tx: string | null
+  at: string
+  from: string
+  stroops: bigint
+  memo: string | null
+}
+
+export interface Stop {
+  account: string
+  asset: string
+  stroops: bigint
+  reason: StopReason
+  label: Label | null
+  deliveries: Delivery[]
+}
+
+/** received + convertedIn = held + delivered + convertedOut + fees + unexplained */
+export interface AssetBalance {
+  asset: string
+  received: bigint
+  convertedIn: bigint
+  held: bigint
+  delivered: bigint
+  convertedOut: bigint
+  fees: bigint
+  unexplained: bigint
+}
+
+export interface HeldBalance {
+  account: string
+  hop: number
+  asset: string
+  /** Reported funds still here. */
+  held: bigint
+  /** What the movements add up to, reported or not. */
+  computed: bigint
+  /** What the ledger says, or null when it cannot be compared. */
+  actual: bigint | null
+  /** False when the issuer has frozen it. Null for XLM or a closed account. */
+  authorized: boolean | null
+  label: Label | null
+}
+
+export interface TracedMovement extends Movement {
+  /** Part of `sent` that is reported money. */
+  reported: bigint
+}
+
+export interface Trace {
+  balances: AssetBalance[]
+  holdings: HeldBalance[]
+  stops: Stop[]
+  movements: TracedMovement[]
+  /** Balance-changing operations seen in followed accounts but not read. */
+  unsupported: string[]
+}
+
+const DEFAULT_MAX_HOPS = 3
+const MAX_ACCOUNTS = 40
+/** Arrivals under 1/1000 of the reported funds are counted but not followed. */
+const MINIMUM_SHARE = 1000n
+const SERVICE_TAGS = new Set(['exchange', 'anchor', 'custodian', 'wallet', 'memo-required'])
+
+interface Lot {
+  stroops: bigint
+  reported: boolean
+}
+
+interface Followed {
+  hop: number
+  history: AccountHistory
+  movements: Movement[]
+  unsupported: string[]
+}
+
+const sum = (values: Iterable<bigint>): bigint => {
+  let total = 0n
+  for (const value of values) total += value
+  return total
+}
+const reportedIn = (lots: Lot[]): bigint => sum(lots.filter((lot) => lot.reported).map((lot) => lot.stroops))
+const ledgerOf = (movement: Movement): number => Number(movement.order[0] >> 32n)
+
+/** Splits a converted amount across the lots that paid for it. The last lot takes the rounding. */
+function convertLots(lots: Lot[], sent: bigint, received: bigint): Lot[] {
+  let left = received
+  return lots.map((lot, index) => {
+    const stroops = index === lots.length - 1 ? left : (lot.stroops * received) / sent
+    left -= stroops
+    return { stroops, reported: lot.reported }
+  })
+}
+
+class Totals extends Map<string, bigint> {
+  add(key: string, stroops: bigint): void {
+    if (stroops === 0n) return
+    this.set(key, (this.get(key) ?? 0n) + stroops)
+  }
+}
+
+/** Balances of every followed account, first in first out. */
+class Books {
+  readonly lots = new Map<string, Lot[]>()
+
+  of(account: string, asset: string): Lot[] {
+    const key = `${account}|${asset}`
+    let lots = this.lots.get(key)
+    if (!lots) this.lots.set(key, (lots = []))
+    return lots
+  }
+
+  take(account: string, { asset, stroops }: Money): Lot[] {
+    const lots = this.of(account, asset)
+    const taken: Lot[] = []
+    let left = stroops
+    while (left > 0n) {
+      const first = lots[0]
+      if (!first) {
+        // Spent more than we saw arrive. It cannot be reported money, or we would have seen it.
+        taken.push({ stroops: left, reported: false })
+        break
+      }
+      const part = first.stroops < left ? first.stroops : left
+      taken.push({ stroops: part, reported: first.reported })
+      first.stroops -= part
+      left -= part
+      if (first.stroops === 0n) lots.shift()
+    }
+    return taken
+  }
+}
+
+function actualBalance(history: AccountHistory, asset: string): { stroops: bigint; authorized: boolean | null } {
+  const line = history.account?.balances.find((balance: Record<string, string>) =>
+    asset === XLM ? balance.asset_type === 'native' : `${balance.asset_code}:${balance.asset_issuer}` === asset)
+  return { stroops: line ? toStroops(line.balance) : 0n, authorized: line?.is_authorized ?? null }
+}
+
+export async function trace(source: Source, input: TraceInput): Promise<Trace> {
+  const maxHops = input.maxHops ?? DEFAULT_MAX_HOPS
+  const asOfLedger = input.asOfLedger ?? Infinity
+  const since = Date.parse(input.since)
+  if (Number.isNaN(since)) throw new Error(`Invalid date: ${input.since}`)
+
+  const isReported = (m: Movement) => m.from === input.victim && m.to === input.receiver && Date.parse(m.at) >= since
+  const followed = new Map<string, Followed>()
+  const stopped = new Map<string, StopReason>()
+  const labels = new Map<string, Label | null>()
+
+  /** Reads an account and follows it, unless there is a reason to stop there. */
+  async function visit(account: string, hop: number): Promise<void> {
+    if (account === input.victim) return void stopped.set(account, 'returned')
+    if (account === CLAIMABLE) return void stopped.set(account, 'claimable-balance')
+    if (account.startsWith('C')) return void stopped.set(account, 'contract')
+    const label = await source.label(account)
+    labels.set(account, label)
+    if (hop > 0 && label?.tags.some((tag) => SERVICE_TAGS.has(tag))) return void stopped.set(account, 'labelled-service')
+    if (hop > maxHops) return void stopped.set(account, 'max-hops')
+    if (followed.size >= MAX_ACCOUNTS) return void stopped.set(account, 'account-limit')
+    const history = await source.history(account)
+    if (history === 'too-busy') return void stopped.set(account, 'too-busy')
+    if (hop > 0 && history.account?.data?.['config.memo_required']) return void stopped.set(account, 'memo-required')
+    followed.set(account, { hop, history, ...readMovements(account, history) })
+  }
+
+  /** Runs every known movement in ledger order and says where reported money ended up. */
+  function replay() {
+    const unique = new Map<string, Movement>()
+    for (const { movements } of followed.values()) {
+      for (const movement of movements) unique.set(`${movement.order}|${movement.from}|${movement.to}`, movement)
+    }
+    const movements = [...unique.values()].filter((m) => ledgerOf(m) <= asOfLedger).sort(compareOrder)
+
+    const books = new Books()
+    const received = new Totals(), convertedIn = new Totals(), convertedOut = new Totals(), fees = new Totals()
+    const traced: TracedMovement[] = []
+    const arrivals: { movement: Movement; asset: string; stroops: bigint; hop: number }[] = []
+
+    for (const movement of movements) {
+      const { from, to, sent, received: arrived } = movement
+      const sender = followed.get(from)
+      let lots: Lot[]
+      if (isReported(movement)) {
+        lots = [{ stroops: sent.stroops, reported: true }]
+        received.add(sent.asset, sent.stroops)
+      } else {
+        lots = sender ? books.take(from, sent) : [{ stroops: sent.stroops, reported: false }]
+      }
+      const reported = reportedIn(lots)
+      if (reported > 0n) traced.push({ ...movement, reported })
+
+      if (to === null) {
+        fees.add(sent.asset, reported)
+        continue
+      }
+      if (sent.asset !== arrived.asset) {
+        lots = convertLots(lots, sent.stroops, arrived.stroops)
+        convertedOut.add(sent.asset, reported)
+        convertedIn.add(arrived.asset, reportedIn(lots))
+      }
+      if (followed.has(to)) books.of(to, arrived.asset).push(...lots.map((lot) => ({ ...lot })))
+      else if (reported > 0n) arrivals.push({ movement, asset: arrived.asset, stroops: reportedIn(lots), hop: sender!.hop + 1 })
+    }
+    return { books, received, convertedIn, convertedOut, fees, traced, arrivals }
+  }
+
+  await visit(input.receiver, 0)
+  if (!followed.has(input.receiver)) throw new Error(`Cannot follow ${input.receiver}: ${stopped.get(input.receiver)}`)
+
+  // Each pass can reveal new accounts. Reading them may change earlier results, so replay from the start.
+  let run = replay()
+  const belowMinimum = new Set<string>()
+  for (;;) {
+    const totals = new Totals()
+    const hops = new Map<string, number>()
+    for (const { movement, asset, stroops, hop } of run.arrivals) {
+      totals.add(`${movement.to}|${asset}`, stroops)
+      hops.set(movement.to!, Math.min(hop, hops.get(movement.to!) ?? hop))
+    }
+    const isMaterial = (account: string) =>
+      [...totals].some(([key, stroops]) => {
+        const asset = key.slice(account.length + 1)
+        return key.startsWith(`${account}|`)
+          && stroops * MINIMUM_SHARE >= (run.received.get(asset) ?? 0n) + (run.convertedIn.get(asset) ?? 0n)
+      })
+    const pending = [...hops].filter(([account]) => !stopped.has(account))
+    const next = pending.filter(([account]) => isMaterial(account))
+    belowMinimum.clear()
+    for (const [account] of pending) if (!isMaterial(account)) belowMinimum.add(account)
+    if (next.length === 0) break
+    for (const [account, hop] of next) await visit(account, hop)
+    run = replay()
+  }
+
+  if (run.received.size === 0) throw new Error('No transfers from victim to receiver since that time')
+  await Promise.all([...belowMinimum].map(async (account) => labels.set(account, await source.label(account))))
+
+  const stops = new Map<string, Stop>()
+  for (const { movement, asset, stroops } of run.arrivals) {
+    const account = movement.to!
+    const key = `${account}|${asset}`
+    const stop = stops.get(key)
+      ?? { account, asset, stroops: 0n, reason: stopped.get(account) ?? 'below-minimum', label: labels.get(account) ?? null, deliveries: [] }
+    stop.stroops += stroops
+    stop.deliveries.push({ tx: movement.tx, at: movement.at, from: movement.from, stroops, memo: movement.memo })
+    stops.set(key, stop)
+  }
+
+  const held = new Totals(), unexplained = new Totals()
+  const holdings: HeldBalance[] = []
+  for (const [account, { hop, history, movements }] of followed) {
+    // The ledger only gives today's balance, so it is comparable only if nothing was cut off.
+    const comparable = movements.every((m) => ledgerOf(m) <= asOfLedger)
+    const touched = new Set(run.traced.flatMap((m) => [
+      ...(m.from === account ? [m.sent.asset] : []),
+      ...(m.to === account ? [m.received.asset] : []),
+    ]))
+    for (const asset of touched) {
+      const lots = run.books.of(account, asset)
+      const reported = reportedIn(lots)
+      const { stroops, authorized } = actualBalance(history, asset)
+      const actual = comparable ? stroops : null
+      // Never claim that more is held than the ledger shows.
+      const confirmed = actual !== null && actual < reported ? actual : reported
+      held.add(asset, confirmed)
+      unexplained.add(asset, reported - confirmed)
+      holdings.push({ account, hop, asset, held: confirmed, computed: sum(lots.map((lot) => lot.stroops)), actual, authorized, label: labels.get(account) ?? null })
+    }
+  }
+
+  const delivered = new Totals()
+  for (const stop of stops.values()) delivered.add(stop.asset, stop.stroops)
+
+  const balances = [...new Set([...run.received.keys(), ...run.convertedIn.keys()])].map((asset): AssetBalance => {
+    const of = (totals: Totals) => totals.get(asset) ?? 0n
+    const balance = {
+      asset, received: of(run.received), convertedIn: of(run.convertedIn), held: of(held), delivered: of(delivered),
+      convertedOut: of(run.convertedOut), fees: of(run.fees), unexplained: of(unexplained),
+    }
+    const accounted = balance.held + balance.delivered + balance.convertedOut + balance.fees + balance.unexplained
+    if (balance.received + balance.convertedIn !== accounted) throw new Error(`Books do not balance for ${asset}`)
+    return balance
+  })
+
+  return {
+    balances,
+    holdings,
+    stops: [...stops.values()].sort((a, b) => (a.stroops > b.stroops ? -1 : 1)),
+    movements: run.traced,
+    unsupported: [...new Set([...followed.values()].flatMap((entry) => entry.unsupported))],
+  }
+}

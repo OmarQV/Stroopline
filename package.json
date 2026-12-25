@@ -1,0 +1,20 @@
+{
+  "name": "stroopline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Follow stolen funds on Stellar, balance every stroop, and hand issuers a case they can check themselves.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"engine/test/*.test.ts\"",
+    "typecheck": "tsc",
+    "trace": "node engine/src/cli.ts",
+    "fixtures": "node scripts/save-fixtures.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
