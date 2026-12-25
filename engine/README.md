@@ -1,6 +1,6 @@
 # engine
 
-TypeScript library with no runtime dependencies. Runs in Node and is written to run in the browser.
+TypeScript library. Its only runtime dependency is the Stellar SDK, used for addresses and signatures. Runs in Node and is written to run in the browser.
 
 | File | Job |
 |---|---|

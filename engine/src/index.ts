@@ -1,6 +1,7 @@
 export * from './actions.ts'
 export * from './amounts.ts'
 export * from './case.ts'
+export * from './file.ts'
 export * from './hash.ts'
 export * from './issuers.ts'
 export * from './services.ts'

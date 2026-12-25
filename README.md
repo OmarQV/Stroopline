@@ -11,9 +11,10 @@ Support and compliance teams at wallets, anchors and small exchanges, and the as
 
 ## Try it
 
-Needs Node 22.18 or newer. The engine has no runtime dependencies, so there is nothing to install.
+Needs Node 22.18 or newer.
 
 ```bash
+npm install
 npm test
 npm run trace mercado-bitcoin
 npm run trace yieldblox
