@@ -98,6 +98,16 @@ test('follows an unlabelled account and stops where memos are required', async (
   assert.equal(units(result.balances[0]!.held), '10')
 })
 
+test('money sent back to its issuer is redeemed, not lost', async () => {
+  const result = await trace(ledger([
+    pay(VICTIM, THIEF, '50', 'USD:GISSUER'),
+    pay(THIEF, 'GISSUER', '20', 'USD:GISSUER'),
+  ], { [THIEF]: { 'USD:GISSUER': '30' } }), input)
+
+  assert.deepEqual(result.stops.map((stop) => [stop.account, stop.reason, units(stop.stroops)]), [['GISSUER', 'issuer', '20']])
+  assert.equal(result.balances[0]!.unexplained, 0n)
+})
+
 test('asOfLedger ignores later movements and does not compare with today’s balance', async () => {
   const source = ledger([pay(VICTIM, THIEF, '50'), pay(THIEF, EXCHANGE, '50')], { [THIEF]: { XLM: '0' } }, { labels: exchange })
   const result = await trace(source, { ...input, asOfLedger: 1 })

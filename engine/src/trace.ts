@@ -1,5 +1,5 @@
 import { toStroops } from './amounts.ts'
-import { CLAIMABLE, XLM, compareOrder, readMovements, type Money, type Movement } from './movements.ts'
+import { CLAIMABLE, XLM, compareOrder, issuerOf, readMovements, type Money, type Movement } from './movements.ts'
 import type { AccountHistory, Label, Source } from './source.ts'
 
 export interface TraceInput {
@@ -227,7 +227,8 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
         convertedOut.add(sent.asset, reported)
         convertedIn.add(arrived.asset, reportedIn(lots))
       }
-      if (followed.has(to)) books.of(to, arrived.asset).push(...lots.map((lot) => ({ ...lot })))
+      // An issuer holds none of its own asset: what it receives stops existing.
+      if (followed.has(to) && to !== issuerOf(arrived.asset)) books.of(to, arrived.asset).push(...lots.map((lot) => ({ ...lot })))
       else if (reported > 0n) arrivals.push({ movement, asset: arrived.asset, stroops: reportedIn(lots), hop: sender!.hop + 1 })
     }
     return { books, received, convertedIn, convertedOut, fees, traced, arrivals }
@@ -238,11 +239,11 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
 
   // Each pass can reveal new accounts. Reading them may change earlier results, so replay from the start.
   let run = replay()
-  const belowMinimum = new Set<string>()
   for (;;) {
     const totals = new Totals()
     const hops = new Map<string, number>()
     for (const { movement, asset, stroops, hop } of run.arrivals) {
+      if (movement.to === issuerOf(asset)) continue
       totals.add(`${movement.to}|${asset}`, stroops)
       hops.set(movement.to!, Math.min(hop, hops.get(movement.to!) ?? hop))
     }
@@ -252,24 +253,23 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
         return key.startsWith(`${account}|`)
           && stroops * MINIMUM_SHARE >= (run.received.get(asset) ?? 0n) + (run.convertedIn.get(asset) ?? 0n)
       })
-    const pending = [...hops].filter(([account]) => !stopped.has(account))
-    const next = pending.filter(([account]) => isMaterial(account))
-    belowMinimum.clear()
-    for (const [account] of pending) if (!isMaterial(account)) belowMinimum.add(account)
+    const next = [...hops].filter(([account]) => !stopped.has(account) && isMaterial(account))
     if (next.length === 0) break
     for (const [account, hop] of next) await visit(account, hop)
     run = replay()
   }
 
   if (run.received.size === 0) throw new Error('No transfers from victim to receiver since that time')
-  await Promise.all([...belowMinimum].map(async (account) => labels.set(account, await source.label(account))))
+  const unvisited = new Set(run.arrivals.map(({ movement }) => movement.to!).filter((account) => !labels.has(account) && !stopped.has(account)))
+  await Promise.all([...unvisited].map(async (account) => labels.set(account, await source.label(account))))
 
   const stops = new Map<string, Stop>()
   for (const { movement, asset, stroops } of run.arrivals) {
     const account = movement.to!
     const key = `${account}|${asset}`
+    const reason = account === issuerOf(asset) ? 'issuer' : stopped.get(account) ?? 'below-minimum'
     const stop = stops.get(key)
-      ?? { account, asset, stroops: 0n, reason: stopped.get(account) ?? 'below-minimum', label: labels.get(account) ?? null, deliveries: [] }
+      ?? { account, asset, stroops: 0n, reason, label: labels.get(account) ?? null, deliveries: [] }
     stop.stroops += stroops
     stop.deliveries.push({ tx: movement.tx, at: movement.at, from: movement.from, stroops, memo: movement.memo })
     stops.set(key, stop)

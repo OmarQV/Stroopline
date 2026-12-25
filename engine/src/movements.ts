@@ -38,7 +38,8 @@ function assetOf(record: HorizonRecord, prefix = ''): string {
   return `${record[`${prefix}asset_code`]}:${record[`${prefix}asset_issuer`]}`
 }
 
-const issuerOf = (asset: string): string => asset.split(':')[1] ?? XLM
+/** 'XLM' for the native asset, which nobody issues. */
+export const issuerOf = (asset: string): string => asset.split(':')[1] ?? XLM
 
 function memoOf(transaction: HorizonRecord | undefined, record: HorizonRecord): string | null {
   // Muxed destinations carry the customer id in the address instead of the memo.
