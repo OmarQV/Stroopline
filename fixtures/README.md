@@ -8,4 +8,4 @@ Public Horizon mainnet data and stellar.expert directory labels for two real inc
 | `mercado-bitcoin.json` | 1 account |
 | `yieldblox.json` | 9 accounts, one of them too busy to read |
 
-Each file covers the ledger up to its `ledger` field. Only the fields the engine uses, plus their context, are kept: signatures and XDR are removed. `npm run fixtures` saves them again, but public Horizon keeps one year of history, so the YieldBlox data stops being available in February 2027.
+The issuers of the assets involved are saved too. Each file covers the ledger up to its `ledger` field. Only the fields the engine uses, plus their context, are kept: signatures and XDR are removed. `npm run fixtures` saves them again, but public Horizon keeps one year of history, so the YieldBlox data stops being available in February 2027.

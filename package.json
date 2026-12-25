@@ -10,7 +10,9 @@
   "scripts": {
     "test": "node --test \"engine/test/*.test.ts\"",
     "typecheck": "tsc",
-    "trace": "node engine/src/cli.ts",
+    "trace": "node engine/src/cli.ts trace",
+    "case:save": "node engine/src/cli.ts save",
+    "case:verify": "node engine/src/cli.ts verify",
     "fixtures": "node scripts/save-fixtures.ts"
   },
   "devDependencies": {

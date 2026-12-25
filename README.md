@@ -2,7 +2,7 @@
 
 **When money is stolen on Stellar, Stroopline shows where it is now, who can still stop it, and hands them a case they can check themselves.**
 
-> **Status: in progress.** The engine works on two real incidents. The signed case, the contract and the web app are not built yet.
+> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The contract and the web app are not built yet.
 > Being built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14–29, 2026).
 
 ## Who it is for
@@ -20,7 +20,16 @@ npm run trace mercado-bitcoin
 npm run trace yieldblox
 ```
 
-Both cases run offline on [saved public data](fixtures). What the engine finds:
+Both cases run offline on [saved public data](fixtures). Now write a case and check it as the person who receives it would. This reads the live network:
+
+```bash
+npm run case:save mercado-bitcoin mb.case.json
+npm run case:verify mb.case.json
+```
+
+Change any digit in `mb.case.json` and verify it again: it fails.
+
+What the engine finds:
 
 | | Mercado Bitcoin, 2 Nov 2026 | YieldBlox, 22 Feb 2026 |
 |---|---|---|
@@ -34,15 +43,15 @@ Both cases run offline on [saved public data](fixtures). What the engine finds:
 
 1. Follows reported funds from one account, using public ledger data. ✅
 2. Balances every asset: received + converted in = held + delivered + converted out + fees + unexplained. ✅
-3. Says who can act on each part, with the transactions and memos they need. Partly: the data is there, the report is not.
-4. Exports a signed case that anyone can re-run and compare. Planned.
+3. Says who can act on each part, with the transactions and memos they need. ✅
+4. Exports a case that anyone can re-run and compare. ✅ The engine can sign it; signing with a wallet comes with the web app.
 5. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. Planned.
 
 ## Structure
 
 | Folder | Contents |
 |---|---|
-| [`engine`](engine) | Tracing and balancing. Later, the case file and its verifier |
+| [`engine`](engine) | Tracing, balancing, who can act, the case file and its verifier |
 | [`fixtures`](fixtures) | Saved public data from two real 2026 incidents |
 | [`scripts`](scripts) | Saves the fixtures. Later, testnet deployment and full demo |
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests (not started) |
@@ -56,4 +65,7 @@ Both cases run offline on [saved public data](fixtures). What the engine finds:
 - The trail stops at services, contracts, claimable balances, accounts with over 1,000 operations and after three hops. Each stop is listed with its reason.
 - Freezing is the issuer's decision. Native XLM has no issuer and cannot be frozen that way.
 - A signature proves control of a key, not ownership of the account.
+- Balances, freezes, labels and issuer powers can only be read as they are today. A case keeps what it saw, and verifying it lists what reads differently now.
+- Labels come from the stellar.expert directory. We repeat them, we do not vouch for them.
+- Public Horizon keeps one year of history. Older cases can still be checked against their hash and signature, but not repeated.
 - Mainnet is read-only. The contract is for testnet and is unaudited.

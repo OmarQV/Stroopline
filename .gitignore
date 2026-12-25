@@ -7,3 +7,4 @@ test_snapshots/
 .env.*
 !.env.example
 *.log
+*.case.json

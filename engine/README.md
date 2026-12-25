@@ -8,7 +8,14 @@ TypeScript library. Its only runtime dependency is the Stellar SDK, used for add
 | `src/source.ts` | Reads account histories from Horizon or from a fixture |
 | `src/movements.ts` | Turns Horizon records into balance changes. The only file that knows their shape |
 | `src/trace.ts` | Follows reported funds, first in first out, and balances them |
-| `src/cli.ts` | `npm run trace <case>`; add `-- --live` to read the network |
+| `src/services.ts` | Spots unlabelled accounts that are paid like a service |
+| `src/issuers.ts` | Reads what each issuer can freeze or claw back |
+| `src/actions.ts` | Says who can act on each part, and how sure that is |
+| `src/case.ts`, `src/hash.ts` | The case, its only text form and its SHA-256 |
+| `src/file.ts` | Writes case files and strictly reads them |
+| `src/sign.ts`, `src/verify.ts` | SEP-53 signature of the hash, and the offline check of a file |
+| `src/recheck.ts` | Repeats a case from the ledger |
+| `src/cli.ts` | `npm run trace`, `case:save` and `case:verify` |
 
 ## How it checks itself
 
@@ -17,6 +24,13 @@ TypeScript library. Its only runtime dependency is the Stellar SDK, used for add
 - If the ledger shows less than expected, the gap is reported as unexplained, never as held.
 
 Every trace ends at one ledger. Later activity does not change it, so another person can repeat it on another day.
+
+## What verifying a case means
+
+1. **Contents:** the hash is computed again. It covers the whole case.
+2. **Signature:** checked against that hash, and compared with the account that lost the money.
+3. **Ledger:** the case is rebuilt from public data and compared field by field. Any difference means the case is wrong.
+4. **Today:** balances, freezes, labels and issuer powers may have changed since. These are listed apart, because the ledger cannot prove how they were.
 
 Assets are identified by code and issuer, so a fake "USDC" is never mixed with the real one.
 
