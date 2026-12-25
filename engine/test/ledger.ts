@@ -12,7 +12,8 @@ const asset = (name: string, prefix = '') => {
 }
 
 type Step = [type: string, from: string, to: string, fields: HorizonRecord]
-export const pay = (from: string, to: string, amount: string, name = 'XLM'): Step => ['payment', from, to, { amount, ...asset(name) }]
+export const pay = (from: string, to: string, amount: string, name = 'XLM', memo?: string): Step =>
+  ['payment', from, to, { amount, ...asset(name), to_muxed_id: memo }]
 export const swap = (account: string, sold: string, soldName: string, bought: string, boughtName: string): Step =>
   ['path_payment_strict_send', account, account, { source_amount: sold, amount: bought, ...asset(soldName, 'source_'), ...asset(boughtName) }]
 

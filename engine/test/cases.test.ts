@@ -1,11 +1,9 @@
 /** The two real incidents, from saved public data. */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { FixtureSource, formatStroops, trace, type Trace } from '../src/index.ts'
+import { formatStroops, type Trace } from '../src/index.ts'
+import { runCase } from './real.ts'
 
-const read = (file: string) => JSON.parse(readFileSync(new URL(`../../fixtures/${file}`, import.meta.url), 'utf8'))
-const run = (name: string): Promise<Trace> => trace(new FixtureSource(read(`${name}.json`)), read('cases.json')[name].input)
 const code = (asset: string) => asset.split(':')[0]
 
 function assertMatchesLedger(result: Trace) {
@@ -15,7 +13,7 @@ function assertMatchesLedger(result: Trace) {
 }
 
 test('Mercado Bitcoin: every stroop is accounted for and the issued assets are frozen', async () => {
-  const result = await run('mercado-bitcoin')
+  const result = await runCase('mercado-bitcoin')
   assertMatchesLedger(result)
   assert.deepEqual(
     result.holdings.map((h) => [code(h.asset), formatStroops(h.actual!), h.authorized]).sort(),
@@ -25,7 +23,7 @@ test('Mercado Bitcoin: every stroop is accounted for and the issued assets are f
 })
 
 test('YieldBlox: every stroop is accounted for across the followed accounts', async () => {
-  const result = await run('yieldblox')
+  const result = await runCase('yieldblox')
   assertMatchesLedger(result)
   assert.equal(formatStroops(result.balances.find((b) => b.asset === 'XLM')!.received), '61249278.3064502')
 
