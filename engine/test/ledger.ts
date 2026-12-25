@@ -29,7 +29,7 @@ export function ledger(steps: Step[], balances: Record<string, Record<string, st
   const histories: Record<string, AccountHistory> = {}
   const accounts: Record<string, HorizonRecord> = {}
   for (const account of new Set([...Object.keys(balances), ...steps.flatMap(([, from, to]) => [from, to])])) {
-    const lines = Object.entries(balances[account] ?? {}).map(([name, balance]) => ({ balance, ...asset(name), ...extra.fields?.[`${account} ${name}`] }))
+    const lines = Object.entries(balances[account] ?? {}).map(([name, balance]) => ({ balance, ...asset(name), ...(name !== 'XLM' && { is_authorized: true }), ...extra.fields?.[`${account} ${name}`] }))
     accounts[account] = { balances: lines, data: extra.data?.[account] ?? {}, ...extra.fields?.[account] }
     histories[account] = { operations: [], transactions: [], effects: [], movedLater: false }
   }

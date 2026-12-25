@@ -167,15 +167,19 @@ export const balanceLine = (record: HorizonRecord | null, asset: string): Horizo
   record?.balances.find((balance: HorizonRecord) =>
     asset === XLM ? balance.asset_type === 'native' : `${balance.asset_code}:${balance.asset_issuer}` === asset)
 
-function balanceToday(record: HorizonRecord | null, asset: string): { stroops: bigint; authorized: boolean | null } {
+/** Zero when the account has no line for the asset. `authorized` is null for XLM, which nobody can freeze. */
+export function balanceToday(record: HorizonRecord | null, asset: string): { stroops: bigint; authorized: boolean | null } {
   const line = balanceLine(record, asset)
   return { stroops: line ? toStroops(line.balance) : 0n, authorized: line?.is_authorized ?? null }
 }
 
+/** The ledger does not support the question that was asked. */
+export class TraceError extends Error {}
+
 export async function trace(source: Source, input: TraceInput): Promise<Trace> {
   const maxHops = input.maxHops ?? DEFAULT_MAX_HOPS
   const since = Date.parse(input.since)
-  if (Number.isNaN(since)) throw new Error(`Invalid date: ${input.since}`)
+  if (Number.isNaN(since)) throw new TraceError(`Invalid date: ${input.since}`)
 
   const isReported = (m: Movement) => m.from === input.victim && m.to === input.receiver && Date.parse(m.at) >= since
   const followed = new Map<string, Followed>()
@@ -243,7 +247,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
   }
 
   await visit(input.receiver, 0)
-  if (!followed.has(input.receiver)) throw new Error(`Cannot follow ${input.receiver}: ${stopped.get(input.receiver)}`)
+  if (!followed.has(input.receiver)) throw new TraceError(`Cannot follow ${input.receiver}: ${stopped.get(input.receiver)}`)
 
   // Each pass can reveal new accounts. Reading them may change earlier results, so replay from the start.
   let run = replay()
@@ -267,7 +271,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     run = replay()
   }
 
-  if (run.received.size === 0) throw new Error('No transfers from victim to receiver since that time')
+  if (run.received.size === 0) throw new TraceError('No transfers from victim to receiver since that time')
   const unvisited = new Set(run.arrivals.map(({ movement }) => movement.to!).filter((account) => !labels.has(account) && !stopped.has(account)))
   await Promise.all([...unvisited].map(async (account) => labels.set(account, await source.label(account))))
 
