@@ -1,4 +1,5 @@
 export * from './amounts.ts'
+export * from './issuers.ts'
 export * from './services.ts'
 export * from './source.ts'
 export * from './trace.ts'

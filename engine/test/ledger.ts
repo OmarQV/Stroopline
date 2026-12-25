@@ -21,14 +21,16 @@ export const swap = (account: string, sold: string, soldName: string, bought: st
 export function ledger(steps: Step[], balances: Record<string, Record<string, string>>, extra: {
   labels?: Record<string, Label>
   data?: Record<string, Record<string, string>>
+  /** Extra fields of an account, or of its balance when the key is 'account asset'. */
+  fields?: Record<string, HorizonRecord>
   /** Stop here instead of at the last step. */
   asOfLedger?: number
 } = {}) {
   const histories: Record<string, AccountHistory> = {}
   const accounts: Record<string, HorizonRecord> = {}
   for (const account of new Set([...Object.keys(balances), ...steps.flatMap(([, from, to]) => [from, to])])) {
-    const lines = Object.entries(balances[account] ?? {}).map(([name, balance]) => ({ balance, ...asset(name) }))
-    accounts[account] = { balances: lines, data: extra.data?.[account] ?? {} }
+    const lines = Object.entries(balances[account] ?? {}).map(([name, balance]) => ({ balance, ...asset(name), ...extra.fields?.[`${account} ${name}`] }))
+    accounts[account] = { balances: lines, data: extra.data?.[account] ?? {}, ...extra.fields?.[account] }
     histories[account] = { operations: [], transactions: [], effects: [], movedLater: false }
   }
   steps.forEach(([type, from, to, fields], index) => {

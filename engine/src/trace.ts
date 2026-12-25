@@ -162,9 +162,13 @@ class Books {
   }
 }
 
-function balanceToday(record: HorizonRecord | null, asset: string): { stroops: bigint; authorized: boolean | null } {
-  const line = record?.balances.find((balance: Record<string, string>) =>
+/** The line an account holds for an asset, if it has one. */
+export const balanceLine = (record: HorizonRecord | null, asset: string): HorizonRecord | undefined =>
+  record?.balances.find((balance: HorizonRecord) =>
     asset === XLM ? balance.asset_type === 'native' : `${balance.asset_code}:${balance.asset_issuer}` === asset)
+
+function balanceToday(record: HorizonRecord | null, asset: string): { stroops: bigint; authorized: boolean | null } {
+  const line = balanceLine(record, asset)
   return { stroops: line ? toStroops(line.balance) : 0n, authorized: line?.is_authorized ?? null }
 }
 
