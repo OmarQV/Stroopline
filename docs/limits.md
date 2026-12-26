@@ -1,0 +1,54 @@
+# Known limits
+
+## What a case means
+
+- A case is a report, not an accusation. It does not say who is behind an account, and it blocks nothing.
+- When stolen and other money share an account, it is split first in, first out. That is a convention, not proof of which coin moved.
+- A signature proves control of a key, not ownership. Whoever stole the key could sign too.
+- Labels come from the stellar.expert directory. We repeat them, we do not vouch for them.
+- An account without a label that receives payments with three or more different memos is shown as a possible service. That is a pattern, not a fact.
+
+## Where the trail stops
+
+Each stop is listed with its amount and its reason:
+
+- at a labelled service, or an account that asks for memos
+- at contracts, claimable balances and the issuer of the asset
+- after three hops or 40 accounts
+- at accounts with more than 1,000 operations
+- when less than a thousandth of the reported money arrives
+
+Liquidity pool deposits and withdrawals, and clawbacks of claimable balances, are not read. If one appears, the case names it.
+
+It follows Stellar only. If the money leaves through a bridge or an exchange, the case ends at the door and says which payments to ask about.
+
+## What public data allows
+
+- Balances, freezes, labels and issuer powers can only be read as they are today. A case keeps what it saw, and checking it lists what reads differently now.
+- Public Horizon keeps one year of history. Older cases can still be checked against their hash and signature, but not repeated. YieldBlox stops being repeatable from the network in February 2027. Its saved data stays here.
+- A long case is slow. YieldBlox follows eight accounts and takes 15 to 20 seconds live.
+
+## Freezing
+
+- Only an issuer that allows it can freeze, and it is their decision. XLM has no issuer, so nobody can freeze it.
+- Nobody has to answer a case. We have not tested this with a real issuer.
+
+## The registry contract
+
+- Testnet only, and not audited.
+- Anyone can open a case about any account. It records who reported and when, not that the report is true.
+- Any contract can say that it is an asset. Compute the address from the asset code and issuer, and compare.
+- A freeze can be undone later. The record says what the asset answered at that moment.
+- Records are kept for 120 days after the last write, and can be restored after that.
+
+## The web app
+
+- Signing needs the Varial (Freighter) extension on a computer. Everything else works without a wallet.
+- Tested in Chrome. Not tested in Safari or on a physical phone.
+- The live theft uses the public testnet, which is sometimes slow and is reset a few times a year.
+
+## The MCP server
+
+- The amounts are exact, but the agent writes the answer. Check the case file before you send anything.
+- Memos and names are written by strangers and reach the agent as text. The server tells it to treat them as data. That lowers the risk, it does not remove it.
+- A case that was not saved is forgotten when the server closes.

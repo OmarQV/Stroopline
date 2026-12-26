@@ -90,16 +90,15 @@ What the engine finds:
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
 | [`web`](web) | Live theft, tracing, case view and verifier, in the browser |
 | [`mcp`](mcp) | The engine as tools for an AI agent |
-| [`docs`](docs) | Contract and transactions on testnet |
+| [`docs`](docs) | Contract and transactions, known limits |
 
 ## Limits
 
 - A case is a report, not an accusation. It blocks nothing.
+- Freezing is the issuer's decision. XLM has no issuer, so nobody can freeze it.
+- The trail stops at exchanges, contracts, very busy accounts and after three hops. Each stop is listed with its amount and reason.
 - Mixed funds are split first in, first out. That is a convention, not proof of which coin moved.
-- The trail stops at services, contracts, claimable balances, accounts with over 1,000 operations and after three hops. Each stop is listed with its reason.
-- Freezing is the issuer's decision. Native XLM has no issuer and cannot be frozen that way.
-- A signature proves control of a key, not ownership of the account.
-- Balances, freezes, labels and issuer powers can only be read as they are today. A case keeps what it saw, and verifying it lists what reads differently now.
-- Labels come from the stellar.expert directory. We repeat them, we do not vouch for them.
-- Public Horizon keeps one year of history. Older cases can still be checked against their hash and signature, but not repeated.
-- Mainnet is read-only. The contract is for testnet and is unaudited.
+- Mainnet is read-only. The contract is for testnet and is not audited.
+- No issuer has used it yet.
+
+[All known limits](docs/limits.md)
