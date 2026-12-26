@@ -2,7 +2,7 @@
 
 **When money is stolen on Stellar, Stroopline shows where it is now, who can still stop it, and hands them a case they can check themselves.**
 
-> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The contract and the web app are not built yet.
+> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The registry contract is written and tested, but not on testnet yet. The web app is not built yet.
 > Being built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14–29, 2026).
 
 ## Who it is for
@@ -45,7 +45,7 @@ What the engine finds:
 2. Balances every asset: received + converted in = held + delivered + converted out + fees + unexplained. ✅
 3. Says who can act on each part, with the transactions and memos they need. ✅
 4. Exports a case that anyone can re-run and compare. ✅ The engine can sign it; signing with a wallet comes with the web app.
-5. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. Planned.
+5. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. Written and tested, not deployed yet.
 
 ## Structure
 
@@ -54,7 +54,7 @@ What the engine finds:
 | [`engine`](engine) | Tracing, balancing, who can act, the case file and its verifier |
 | [`fixtures`](fixtures) | Saved public data from two real 2026 incidents |
 | [`scripts`](scripts) | Saves the fixtures. Later, testnet deployment and full demo |
-| [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests (not started) |
+| [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests. Not deployed yet |
 | [`web`](web) | Report, view and verify a case (not started) |
 | [`docs`](docs) | Limits, testnet evidence and judge guide (not started) |
 
