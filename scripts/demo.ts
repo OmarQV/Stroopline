@@ -5,7 +5,7 @@ import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation }
 import { buildCase, checkFile, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
 import { amount, printCase } from '../engine/src/report.ts'
 import { openRegistry, REGISTRY, send } from './registry.ts'
-import { build, horizon, NETWORK, prepare, withKey } from './testnet.ts'
+import { build, horizon, NETWORK, prepare, Rejected, withKey } from './testnet.ts'
 
 const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151'
 
@@ -87,3 +87,12 @@ step('Someone with no part in the case asks the registry to check the freeze')
 const confirmed = await send(exchange, (options) => registry.confirm_freeze(caseId, options))
 link(confirmed)
 console.log(`   The asset itself says ${amount(confirmed.value)} ${dollar.code} are frozen`)
+
+step('The thief tries to move the money')
+const escape = await build(hideout.address, [Operation.payment({ destination: thief.address, asset: dollar, amount: MOVED })])
+const refused = await hideout.send(escape).then(() => assert.fail('The money moved after the freeze'), (error) => {
+  if (error instanceof Rejected && error.codes.includes('op_src_not_authorized')) return error
+  throw error
+})
+link(refused)
+console.log(`   Refused by the network: ${refused.codes.join(', ')}`)
