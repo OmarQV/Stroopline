@@ -1,3 +1,5 @@
+import { say } from './lang.ts'
+
 type Child = Node | string | false | null
 
 /** Creates an element. Text always goes in as text, never as HTML: case files come from strangers. */
@@ -11,10 +13,23 @@ export const find = <T extends HTMLElement>(selector: string): T => document.que
 
 export const external = (href: string, text: string) => el('a', { href, target: '_blank', rel: 'noreferrer' }, text)
 
-export const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
+/** Text that follows the language of the page from then on. */
+export function phrase(en: string, es: string, className = ''): HTMLSpanElement {
+  const span = el('span', { className }, say(en, es))
+  Object.assign(span.dataset, { en, es })
+  return span
+}
+
+/** An error already written for the person, in their language. */
+export class Said extends Error {}
+
+export function messageOf(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error)
+  return error instanceof Said ? text : say(text, `Detalle técnico, en inglés: ${text}`)
+}
 
 /** A button that shows what went wrong next to itself and can be pressed again. */
-export function action(text: string, run: () => Promise<unknown>, className = ''): HTMLElement {
+export function action(text: string | Node, run: () => Promise<unknown>, className = ''): HTMLElement {
   const problem = el('p', { className: 'problem', role: 'alert' })
   const button = el('button', {
     type: 'button', className,
