@@ -6,7 +6,8 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, xdr::ToXdr, Address, BytesN, Env,
+    contract, contracterror, contractimpl, contracttype, token::StellarAssetClient, xdr::ToXdr,
+    Address, BytesN, Env,
 };
 
 #[contracttype]
@@ -36,6 +37,10 @@ pub struct Case {
 #[repr(u32)]
 pub enum Error {
     CaseNotFound = 1,
+    /// The account was frozen before the case was opened.
+    AlreadyFrozen = 3,
+    /// Not an asset contract, or the account does not hold the asset.
+    AssetDidNotAnswer = 5,
 }
 
 #[contract]
@@ -44,6 +49,7 @@ pub struct CaseRegistry;
 #[contractimpl]
 impl CaseRegistry {
     /// Opens a case for one account and one asset, and returns its id.
+    /// Fails if the asset says the account is already frozen.
     pub fn open(
         env: Env,
         reporter: Address,
@@ -58,6 +64,9 @@ impl CaseRegistry {
             .crypto()
             .sha256(&(&reporter, &case_hash, &asset, &account).to_xdr(&env))
             .to_bytes();
+        if is_frozen(&env, &asset, &account)? {
+            return Err(Error::AlreadyFrozen);
+        }
         let case = Case {
             reporter,
             case_hash,
@@ -73,6 +82,13 @@ impl CaseRegistry {
 
     pub fn get(env: Env, case_id: BytesN<32>) -> Result<Case, Error> {
         load(&env, &case_id)
+    }
+}
+
+fn is_frozen(env: &Env, asset: &Address, account: &Address) -> Result<bool, Error> {
+    match StellarAssetClient::new(env, asset).try_authorized(account) {
+        Ok(Ok(authorized)) => Ok(!authorized),
+        _ => Err(Error::AssetDidNotAnswer),
     }
 }
 

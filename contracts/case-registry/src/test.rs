@@ -1,13 +1,15 @@
 use super::*;
-use soroban_sdk::testutils::{Address as _, Ledger, StellarAssetContract};
+use soroban_sdk::testutils::{Address as _, IssuerFlags, Ledger, StellarAssetContract};
 
 const OPENED_AT: u64 = 1_800_000_000;
 
-/// A registry, and a dollar from Stellar's own asset contract, not a mock.
+/// A registry, and a dollar whose issuer can freeze. The asset is Stellar's own
+/// asset contract, not a mock.
 struct Setup {
     env: Env,
     registry: CaseRegistryClient<'static>,
     asset: StellarAssetContract,
+    dollar: StellarAssetClient<'static>,
     reporter: Address,
     thief: Address,
     issuer: Address,
@@ -20,13 +22,17 @@ fn setup() -> Setup {
     env.ledger().set_timestamp(OPENED_AT);
     let issuer = Address::generate(&env);
     let asset = env.register_stellar_asset_contract_v2(issuer.clone());
+    asset.issuer().set_flag(IssuerFlags::RevocableFlag);
+    let dollar = StellarAssetClient::new(&env, &asset.address());
     let thief = Address::generate(&env);
+    dollar.mint(&thief, &600);
     Setup {
         registry: CaseRegistryClient::new(&env, &env.register(CaseRegistry, ())),
         reporter: Address::generate(&env),
         hash: BytesN::from_array(&env, &[7; 32]),
         env,
         asset,
+        dollar,
         thief,
         issuer,
     }
@@ -81,4 +87,41 @@ fn an_unknown_case_is_an_error() {
     let s = setup();
     let id = &s.hash;
     assert_eq!(s.registry.try_get(id), Err(Ok(Error::CaseNotFound)));
+}
+
+#[test]
+fn rejects_an_account_that_is_already_frozen() {
+    let s = setup();
+    s.dollar.set_authorized(&s.thief, &false);
+    let result = s.registry.try_open(
+        &s.reporter,
+        &s.hash,
+        &s.asset.address(),
+        &s.thief,
+        &s.issuer,
+    );
+    assert_eq!(result, Err(Ok(Error::AlreadyFrozen)));
+}
+
+#[test]
+fn rejects_what_the_asset_cannot_answer() {
+    let s = setup();
+    let open = |asset: &Address, account: &Address| {
+        s.registry
+            .try_open(&s.reporter, &s.hash, asset, account, &s.issuer)
+    };
+    let not_an_asset = Address::generate(&s.env);
+    assert_eq!(
+        open(&not_an_asset, &s.thief),
+        Err(Ok(Error::AssetDidNotAnswer))
+    );
+    // A classic account with no trustline for this asset.
+    let no_trustline = Address::from_str(
+        &s.env,
+        "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7",
+    );
+    assert_eq!(
+        open(&s.asset.address(), &no_trustline),
+        Err(Ok(Error::AssetDidNotAnswer))
+    );
 }
