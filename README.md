@@ -2,7 +2,7 @@
 
 **When money is stolen on Stellar, Stroopline shows where it is now, who can still stop it, and hands them a case they can check themselves.**
 
-> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The registry contract is [on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC), and one command runs a whole theft against it. The web app is not built yet.
+> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The registry contract is [on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC), and one button in the web app runs a whole theft against it.
 > Being built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14–29, 2026).
 
 ## Who it is for
@@ -11,7 +11,9 @@ Support and compliance teams at wallets, anchors and small exchanges, and the as
 
 ## Try it
 
-Needs Node 22.18 or newer.
+**In the browser:** open [omarqv.github.io/Stroopline](https://omarqv.github.io/Stroopline/) and press **Try it live**. It stages a theft on testnet and gets the money back, in about a minute and without a wallet.
+
+**On your computer:** needs Node 22.18 or newer.
 
 ```bash
 npm install
@@ -29,15 +31,23 @@ npm run case:verify mb.case.json
 
 Change any digit in `mb.case.json` and verify it again: it fails.
 
+### The web app
+
+```bash
+npm run web
+```
+
+It opens the two real cases, follows any account on mainnet, checks the case files people send you, and looks up cases in the registry. It has no server: everything runs in the page.
+
 ### A whole theft on testnet
 
 ```bash
 npm run demo
 ```
 
-In about a minute, on the real network: 1,000 test dollars are stolen and moved, the case is built, signed and opened in the registry, the issuer freezes the account, the thief's next payment is refused, and 900 go back to the victim. Every account is created for the run and forgotten afterwards. Every step prints its transaction. If testnet fails halfway, run it again: it starts from zero.
+The same theft as the button, in the terminal. In about a minute, on the real network: 1,000 test dollars are stolen and moved, the case is built, signed and opened in the registry, the issuer freezes the account, the thief's next payment is refused, and 900 go back to the victim. Every account is created for the run and forgotten afterwards. Every step prints its transaction. If testnet fails halfway, run it again: it starts from zero.
 
-To be the victim with your own wallet, pass your testnet address: `npm run demo G...`. You sign three transactions and one message in [Stellar Lab](https://lab.stellar.org). The key never leaves your wallet.
+To be the victim with your own wallet, use the second button of the web app. In the terminal, pass your testnet address, `npm run demo G...`, and sign in [Stellar Lab](https://lab.stellar.org). Either way you sign three transactions and one message, and the key never leaves your wallet.
 
 [Contract, transactions and costs of one run](docs/testnet.md)
 
@@ -65,9 +75,10 @@ What the engine finds:
 |---|---|
 | [`engine`](engine) | Tracing, balancing, who can act, the case file and its verifier |
 | [`fixtures`](fixtures) | Saved public data from two real 2026 incidents |
-| [`scripts`](scripts) | The full demo on testnet, and the script that saves the fixtures |
+| [`demo`](demo) | The staged theft on testnet and the calls to the registry. The terminal and the web share it |
+| [`scripts`](scripts) | The demo in the terminal, and the script that saves the fixtures |
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
-| [`web`](web) | Report, view and verify a case (not started) |
+| [`web`](web) | Live theft, tracing, case view and verifier, in the browser |
 | [`docs`](docs) | Contract and transactions on testnet |
 
 ## Limits
