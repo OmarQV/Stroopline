@@ -90,7 +90,7 @@ What the engine finds:
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
 | [`web`](web) | Live theft, tracing, case view and verifier, in the browser |
 | [`mcp`](mcp) | The engine as tools for an AI agent |
-| [`docs`](docs) | Contract and transactions, known limits |
+| [`docs`](docs) | Guide for judges, contract and transactions, known limits |
 
 ## Limits
 
