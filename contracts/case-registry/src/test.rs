@@ -1,6 +1,7 @@
 use super::*;
 use soroban_sdk::{
     testutils::{
+        storage::{Instance, Persistent},
         Address as _, Events, IssuerFlags, Ledger, MockAuth, MockAuthInvoke, StellarAssetContract,
     },
     Event, IntoVal,
@@ -306,4 +307,26 @@ fn every_change_emits_an_event() {
     s.registry.close(&case_id);
     let closed = Closed { case_id };
     assert_eq!(last(), [closed.to_xdr(&s.env, registry)]);
+}
+
+#[test]
+fn every_write_extends_the_life_of_the_case() {
+    let s = setup();
+    s.env.ledger().set_max_entry_ttl(LIFE * 2);
+    let life = |id: &BytesN<32>| {
+        s.env.as_contract(&s.registry.address, || {
+            (
+                s.env.storage().persistent().get_ttl(id),
+                s.env.storage().instance().get_ttl(),
+            )
+        })
+    };
+    let id = s.open();
+    assert_eq!(life(&id), (LIFE, LIFE));
+
+    let later = s.env.ledger().sequence() + 30 * DAY;
+    s.env.ledger().set_sequence_number(later);
+    assert_eq!(life(&id), (LIFE - 30 * DAY, LIFE - 30 * DAY));
+    s.registry.acknowledge(&id);
+    assert_eq!(life(&id), (LIFE, LIFE));
 }

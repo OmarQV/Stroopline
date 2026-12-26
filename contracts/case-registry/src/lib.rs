@@ -10,6 +10,9 @@ use soroban_sdk::{
     xdr::ToXdr, Address, BytesN, Env,
 };
 
+const DAY: u32 = 17_280; // ledgers, at 5 seconds each
+const LIFE: u32 = 120 * DAY;
+
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Status {
@@ -204,6 +207,11 @@ fn load(env: &Env, case_id: &BytesN<32>) -> Result<Case, Error> {
 
 fn save(env: &Env, case_id: &BytesN<32>, case: &Case) {
     env.storage().persistent().set(case_id, case);
+    // Keep the case and the contract readable for LIFE after the last change.
+    env.storage()
+        .persistent()
+        .extend_ttl(case_id, LIFE - DAY, LIFE);
+    env.storage().instance().extend_ttl(LIFE - DAY, LIFE);
 }
 
 #[cfg(test)]
