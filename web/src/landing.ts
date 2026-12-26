@@ -1,4 +1,4 @@
-import './style.css'
+import './landing.css'
 import type { TheftEvent } from '../../demo/theft.ts'
 import type { Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf } from './dom.ts'

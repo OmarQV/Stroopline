@@ -1,4 +1,4 @@
-import './style.css'
+import './landing.css'
 import cases from '../../fixtures/cases.json'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
