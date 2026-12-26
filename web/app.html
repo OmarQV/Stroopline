@@ -18,8 +18,25 @@
 
   <main>
     <section class="opening">
-      <h1>Two real thefts, followed to the end</h1>
+      <h1>Follow a theft</h1>
       <div class="ways">
+        <form id="follow">
+          <h2>Follow stolen money</h2>
+          <label>Network
+            <select name="network"><option value="mainnet">Mainnet (only reads)</option><option value="testnet">Testnet</option></select>
+          </label>
+          <label>Account it was taken from
+            <input name="victim" required pattern="\s*[GC][A-Z2-7]{55}\s*" title="A Stellar address: 56 characters, starting with G or C" autocomplete="off" spellcheck="false">
+          </label>
+          <label>First account that received it
+            <input name="receiver" required pattern="\s*G[A-Z2-7]{55}\s*" title="A Stellar account: 56 characters, starting with G" autocomplete="off" spellcheck="false">
+          </label>
+          <label>From this moment on, in UTC
+            <input name="since" type="datetime-local" step="1" required>
+          </label>
+          <button>Follow the money</button>
+        </form>
+
         <div>
           <h2>Open a real theft</h2>
           <p>Saved public data from two incidents of 2026.</p>

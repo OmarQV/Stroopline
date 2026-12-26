@@ -2,7 +2,7 @@ import './style.css'
 import cases from '../../fixtures/cases.json'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
-import { buildCase, FixtureSource, hashCase, type Case } from '../../engine/src/index.ts'
+import { buildCase, FixtureSource, hashCase, HorizonSource, type Case, type Network } from '../../engine/src/index.ts'
 import { caseView } from './case-view.ts'
 import { el, find, messageOf } from './dom.ts'
 
@@ -22,6 +22,18 @@ async function show(waiting: string, work: () => Promise<(Node | string)[]>): Pr
 }
 
 const withoutSignature = async (subject: Case) => caseView({ case: subject, hash: await hashCase(subject), signature: null })
+const field = (form: FormData, name: string) => String(form.get(name)).trim()
+
+find<HTMLFormElement>('#follow').onsubmit = (event) => {
+  event.preventDefault()
+  const form = new FormData(event.currentTarget as HTMLFormElement)
+  void show('Following the money. This can take a minute if many accounts are involved.', async () => {
+    const since = new Date(`${field(form, 'since')}Z`).toISOString()
+    const source = await HorizonSource.open(field(form, 'network') as Network)
+    return [await withoutSignature(await buildCase(source, { victim: field(form, 'victim'), receiver: field(form, 'receiver'), since }))]
+  })
+}
+
 /** #yieldblox and #mercado-bitcoin open a saved case. */
 function fromAddress(): void {
   const name = location.hash.slice(1)
