@@ -206,3 +206,37 @@ summary { cursor: pointer; font-weight: 600; margin: 0.6rem 0; }
 .scroll table { border-collapse: collapse; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
 .scroll caption { text-align: left; color: var(--soft); padding-bottom: 0.5rem; }
 .scroll th, .scroll td { text-align: left; white-space: nowrap; padding: 0.45rem 1.4rem 0.45rem 0; border-bottom: 1px solid var(--rule); }
+
+@media (max-width: 56rem) {
+  .hero, .ways { grid-template-columns: minmax(0, 1fr); }
+  .top nav a:not([href*=app]) { display: none; }
+  .story { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .picture { top: 4.6rem; z-index: 1; max-width: 30rem; width: 100%; margin-inline: auto; }
+  .chapters article { min-height: 62vh; }
+}
+@media (max-width: 40rem) {
+  .steps { columns: 1; }
+  .top { gap: 0.5rem; padding-left: 0.8rem; }
+  .top nav { display: none; }
+  .tools { gap: 0.4rem; }
+  .langs button { padding: 0.3rem 0.55rem; }
+  #wallet { padding: 0.55rem 0.95rem; font-size: 0.94rem; }
+  #wallet .wide { display: none; }
+  #wallet .wide + span { display: inline-block; }
+  #wallet .wide + span::first-letter { text-transform: uppercase; }
+  .pitch .big { width: 100%; text-align: center; }
+  .stage-head { justify-content: space-between; }
+  /* Room for two lines, so the dots do not jump when the sentence changes. */
+  .stage-head p { order: 1; flex-basis: 100%; min-height: 3.1em; }
+  .day { height: 7rem; }
+  .day > span { max-width: 30%; line-height: 1.3; }
+  .places > * { font-size: 0.86rem; }
+  .places b { font-size: 1.1rem; }
+  .picture .places > * { font-size: 0.76rem; }
+  .stage, .picture { border-radius: 22px; }
+  .ledger { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
