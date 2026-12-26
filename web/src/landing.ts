@@ -1,22 +1,38 @@
 import './style.css'
 import type { TheftEvent } from '../../demo/theft.ts'
+import type { Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf } from './dom.ts'
+import type { Prompt } from './wallet.ts'
 
 const TRANSACTIONS: Record<Extract<TheftEvent, { kind: 'transaction' }>['what'], string> = {
   prepared: 'Accounts', issued: 'Test dollar', stolen: 'Theft', moved: '900 moved', deposited: '100 paid', opened: 'Case opened',
   acknowledged: 'Acknowledged', frozen: 'Frozen', confirmed: 'Freeze confirmed', refused: 'Refused payment', returned: '900 returned', closed: 'Case closed',
 }
 
-const stage = find('#stage'), flow = find('#flow'), list = find('#steps'), result = find('#result')
-const run = find<HTMLButtonElement>('#run')
+const stage = find('#stage'), flow = find('#flow'), list = find('#steps'), result = find('#result'), problem = find('#problem')
+const run = find<HTMLButtonElement>('#run'), own = find<HTMLButtonElement>('#own')
 let current: HTMLElement
 
-async function play(): Promise<void> {
-  run.disabled = true
+const prompt: Prompt = (text, run) => new Promise((resolve) => {
+  const box = el('div', { className: 'prompt' }, el('p', {}, text), action('Open the wallet', async () => {
+    const answer = await run()
+    box.remove()
+    resolve(answer)
+  }))
+  current.append(box)
+  box.querySelector('button')!.focus()
+})
+
+async function play(getVictim: () => Promise<Signer | undefined>): Promise<void> {
+  run.disabled = own.disabled = true
+  problem.textContent = ''
+  let running = false
   try {
+    const victim = await getVictim()
     // The Stellar SDK is large, so it loads only when someone starts.
     const { runTheft, STEPS } = await import('../../demo/theft.ts')
     const { writeCaseFile } = await import('../../engine/src/index.ts')
+    running = true
     flow.className = 'flow'
     result.replaceChildren()
     const items = Object.fromEntries(Object.entries(STEPS).map(([step, title]) => [step, el('li', {}, el('span', {}, title))]))
@@ -24,7 +40,7 @@ async function play(): Promise<void> {
     stage.scrollIntoView({ block: 'start' })
 
     let contents = '', name = ''
-    for await (const event of runTheft()) {
+    for await (const event of runTheft(victim)) {
       if (event.kind === 'step') {
         current?.classList.replace('now', 'done')
         current = items[event.step]!
@@ -50,11 +66,14 @@ async function play(): Promise<void> {
       }
     }
   } catch (error) {
-    current.className = 'failed'
-    current.append(el('p', { className: 'problem', role: 'alert' }, `${messageOf(error)}. Only test money was involved. Press “Try it live” to start again from zero.`))
+    if (running) {
+      current.className = 'failed'
+      current.append(el('p', { className: 'problem', role: 'alert' }, `${messageOf(error)}. Only test money was involved. Press “Try it live” to start again from zero.`))
+    } else problem.textContent = messageOf(error)
   } finally {
-    run.disabled = false
+    run.disabled = own.disabled = false
   }
 }
 
-run.onclick = play
+run.onclick = () => play(async () => undefined)
+own.onclick = () => play(async () => (await import('./wallet.ts')).victimWithWallet(prompt))

@@ -21,6 +21,7 @@
   "devDependencies": {
     "@fontsource-variable/besley": "^6.0.0",
     "@fontsource-variable/public-sans": "^6.0.0",
+    "@stellar/varial-sdk": "^7.0.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
