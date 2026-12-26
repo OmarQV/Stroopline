@@ -28,7 +28,7 @@ export type TheftEvent =
   | { kind: 'step'; step: keyof typeof STEPS }
   | { kind: 'accounts'; accounts: Record<'victim' | 'issuer' | 'thief' | 'hideout' | 'exchange', string> }
   | { kind: 'transaction'; what: Happened; hash: string }
-  | { kind: 'note'; text: string }
+  | { kind: 'note'; about: 'forged' | 'frozen' | 'refused'; text: string; value: string }
   | { kind: 'traced'; case: Case }
   | { kind: 'signed'; file: CaseFile }
   | { kind: 'opened'; caseId: string }
@@ -94,7 +94,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   forged.case.balances[0]!.received += 1n
   forged.hash = await hashCase(forged.case)
   must((await checkFile(forged)).signature === 'invalid', 'A tampered case passed as signed')
-  yield { kind: 'note', text: 'A copy with one stroop more and a new hash: its signature is not valid' }
+  yield { kind: 'note', about: 'forged', text: 'A copy with one stroop more and a new hash: its signature is not valid', value: '' }
 
   yield { kind: 'step', step: 'open' }
   const registry = await openRegistry()
@@ -115,7 +115,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   yield { kind: 'step', step: 'confirm' }
   const confirmed = await send(exchange, (options) => registry.confirm_freeze(caseId, options))
   yield did('confirmed', confirmed)
-  yield { kind: 'note', text: `The asset itself says ${amount(confirmed.value)} ${DOLLAR} are frozen` }
+  yield { kind: 'note', about: 'frozen', text: `The asset itself says ${amount(confirmed.value)} ${DOLLAR} are frozen`, value: amount(confirmed.value) }
 
   yield { kind: 'step', step: 'escape' }
   const escape = await build(hideout.address, [Operation.payment({ destination: thief.address, asset: dollar, amount: MOVED })])
@@ -124,7 +124,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
     throw refused instanceof Error ? refused : new Error('The money moved after the freeze')
   }
   yield did('refused', refused)
-  yield { kind: 'note', text: `Refused by the network: ${refused.codes.join(', ')}` }
+  yield { kind: 'note', about: 'refused', text: `Refused by the network: ${refused.codes.join(', ')}`, value: refused.codes.join(', ') }
 
   yield { kind: 'step', step: 'return' }
   const recovered = formatStroops(target.stroops)
