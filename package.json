@@ -13,6 +13,7 @@
     "trace": "node engine/src/cli.ts trace",
     "case:save": "node engine/src/cli.ts save",
     "case:verify": "node engine/src/cli.ts verify",
+    "demo": "node scripts/demo.ts",
     "fixtures": "node scripts/save-fixtures.ts"
   },
   "devDependencies": {
