@@ -21,6 +21,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 'Public Sans Variable', system-ui, sans-serif; }
 body > * { max-width: 72rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+h1, h2, .name, .amounts { font-family: var(--display); letter-spacing: -0.015em; text-wrap: balance; }
 h1 { font-size: clamp(2.1rem, 5.4vw, 3.9rem); line-height: 1.06; font-weight: 640; max-width: 25ch; margin: 0; }
 h2 { font-size: 1.65rem; line-height: 1.2; font-weight: 620; margin: 2.5rem 0 0.75rem; }
 h3 { font-size: 1.125rem; margin: 1.5rem 0 0.25rem; }
@@ -37,6 +38,36 @@ footer { padding-block: 3rem; }
 .hero { padding-block: clamp(1rem, 3vw, 2.25rem) 2rem; }
 .lead { font-size: 1.25rem; margin: 1.25rem 0 2rem; max-width: 56ch; }
 
+.stage { background: var(--sheet); border-radius: 6px; padding: clamp(1rem, 3vw, 2rem); scroll-margin-top: 1rem; }
+.flow svg { display: block; width: 100%; height: auto; }
+.flow .hidden { position: absolute; width: 0; height: 0; }
+.flow .narrow { display: none; }
+.waiting path { fill: none; stroke: var(--wait); }
+.bands path { fill: none; }
+.accounts path { fill: none; stroke: var(--ink); stroke-width: 12; }
+.names text { font-size: 17px; fill: var(--ink); }
+.amounts text { font-size: 32px; font-weight: 700; fill: var(--soft); }
+.amounts .dark { font-size: 20px; }
+.names .says { font-weight: 700; visibility: hidden; }
+.names .says.frozen { fill: #2257a8; }
+.names .says.refused { fill: var(--moving); }
+/* The class of the flow is what has happened on the ledger so far. */
+.flow.stolen .bands .stolen, .flow.moved .bands .moved, .flow.deposited .bands .deposited { stroke: var(--moving); }
+.flow.returned .bands .returned { stroke: var(--returned); }
+.flow.stolen .bands .stolen, .flow.moved .bands .moved, .flow.deposited .bands .deposited, .flow.returned .bands .returned {
+  stroke-dasharray: 1; animation: draw 1.1s ease-out;
+}
+.flow.frozen .bands .moved { stroke: url(#ice); animation: none; }
+.flow.stolen .amounts .stolen, .flow.moved .amounts .moved, .flow.returned .amounts .returned { fill: #fff; }
+.flow.frozen .amounts .moved { paint-order: stroke; stroke: #1d4c94; stroke-width: 6px; }
+.flow.deposited .amounts .deposited { fill: var(--moving); }
+.flow.frozen .says.frozen, .flow.refused .says.refused { visibility: visible; }
+/* Once returned, the first bands are only the way the money went. */
+.flow.returned .bands .stolen, .flow.returned .bands .moved { stroke: #f0b9bf; animation: none; }
+.flow.returned .amounts .stolen, .flow.returned .amounts .moved { fill: var(--ink); stroke: none; }
+.flow.returned .names .says { visibility: hidden; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 .real { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem clamp(2rem, 6vw, 5rem); align-items: end; padding-top: 2.5rem; }
 .ledger { width: 100%; background: var(--sheet); border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .ledger caption { text-align: left; font-weight: 700; padding-bottom: 0.75rem; }
@@ -46,3 +77,13 @@ footer { padding-block: 3rem; }
 .ledger tbody:first-of-type tr > * { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .ledger tfoot tr > * { border-top: 2px solid var(--ink); border-bottom: 6px double var(--ink); font-weight: 700; }
 .plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 clamp(2rem, 6vw, 5rem); }
+
+@media (max-width: 40rem) {
+  .flow .wide { display: none; }
+  .flow .narrow { display: block; max-width: 26rem; margin-inline: auto; }
+  .names text { font-size: 16px; }
+  .big { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow .bands path { animation: none !important; }
+}

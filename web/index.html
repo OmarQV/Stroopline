@@ -22,6 +22,71 @@
       <p class="lead">Stroopline follows the payment on the public ledger, accounts for every stroop, and gives the issuer or the exchange a case they can check themselves.</p>
     </section>
 
+    <section id="stage" class="stage" aria-label="A theft of 1,000 test dollars">
+      <div id="flow" class="flow">
+        <!-- Each band is as wide as its money: 1,000 test dollars are 100 units. -->
+        <svg class="hidden" width="0" height="0" aria-hidden="true">
+          <defs>
+            <pattern id="ice" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="10" height="10" fill="#2F6FD0"/><path d="M0 0V10" stroke="#8FB4EE" stroke-width="5"/>
+            </pattern>
+          </defs>
+        </svg>
+        <svg class="wide" viewBox="0 0 1100 345" aria-hidden="true">
+          <g class="waiting">
+            <path stroke-width="100" d="M52 110H440"/>
+            <path stroke-width="90" d="M452 115H880"/>
+            <path stroke-width="10" d="M452 65C640 65 690 25 880 25"/>
+            <path stroke-width="90" d="M892 115H960A85 85 0 0 1 960 285H52"/>
+          </g>
+          <g class="bands">
+            <path class="stolen" pathLength="1" stroke-width="100" d="M52 110H440"/>
+            <path class="moved" pathLength="1" stroke-width="90" d="M452 115H880"/>
+            <path class="deposited" pathLength="1" stroke-width="10" d="M452 65C640 65 690 25 880 25"/>
+            <path class="returned" pathLength="1" stroke-width="90" d="M892 115H960A85 85 0 0 1 960 285H52"/>
+          </g>
+          <g class="accounts"><path d="M46 60V160M446 60V160M886 70V160M886 18V32M46 240V330"/></g>
+          <g class="amounts">
+            <text class="stolen" x="72" y="121">1,000</text><text class="moved" x="472" y="126">900</text>
+            <text class="deposited dark" x="700" y="66">100</text><text class="returned" x="72" y="296">900</text>
+          </g>
+          <g class="names">
+            <text x="40" y="46">Victim</text><text x="440" y="46">Thief</text>
+            <text x="902" y="24">Account that works</text><text x="902" y="44">like an exchange</text>
+            <text x="872" y="190" text-anchor="end">Second account of the thief</text>
+            <text class="says frozen" x="872" y="214" text-anchor="end">Frozen by the issuer</text>
+            <text class="says refused" x="640" y="214" text-anchor="end">Tried to pay: refused by the network</text>
+          </g>
+        </svg>
+        <svg class="narrow" viewBox="0 0 380 520" aria-hidden="true">
+          <g class="waiting">
+            <path stroke-width="100" d="M90 42V170"/>
+            <path stroke-width="90" d="M95 182V330"/>
+            <path stroke-width="10" d="M45 182C45 230 15 240 15 300V466"/>
+            <path stroke-width="90" d="M95 342A102.5 102.5 0 0 0 300 342V42"/>
+          </g>
+          <g class="bands">
+            <path class="stolen" pathLength="1" stroke-width="100" d="M90 42V170"/>
+            <path class="moved" pathLength="1" stroke-width="90" d="M95 182V330"/>
+            <path class="deposited" pathLength="1" stroke-width="10" d="M45 182C45 230 15 240 15 300V466"/>
+            <path class="returned" pathLength="1" stroke-width="90" d="M95 342A102.5 102.5 0 0 0 300 342V42"/>
+          </g>
+          <g class="accounts"><path d="M40 36H140M40 176H140M50 336H140M5 472H25M255 36H345"/></g>
+          <g class="amounts">
+            <text class="stolen" x="90" y="112" text-anchor="middle">1,000</text><text class="moved" x="95" y="264" text-anchor="middle">900</text>
+            <text class="deposited dark" x="24" y="446">100</text><text class="returned" x="300" y="180" text-anchor="middle">900</text>
+          </g>
+          <g class="names">
+            <text x="40" y="22">Victim</text><text x="150" y="181">Thief</text>
+            <text x="150" y="290">Second</text><text x="150" y="310">account</text>
+            <text class="says frozen" x="150" y="338">Frozen</text>
+            <text class="says refused" x="150" y="358">Refused</text>
+            <text x="5" y="511">Account that works like an exchange</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
     <section class="real">
       <div>
         <h2>Tested on two real thefts of 2026</h2>
