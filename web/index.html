@@ -13,6 +13,7 @@
     <a class="name" href="./"><img src="/favicon.svg" alt="" width="28" height="28">Stroopline</a>
     <nav>
       <a href="#stage" data-es="Demo en vivo">Live demo</a>
+      <a href="#story" data-es="Robos reales">Real thefts</a>
       <a href="./app.html" data-es="Abrir la app">Open the app</a>
     </nav>
     <div class="tools">
@@ -77,6 +78,55 @@
         <span class="stopped"><b>21:28</b> <span data-es="El emisor lo congela">The issuer freezes it</span></span>
       </div>
       <p><span data-es="Horas UTC del 2 de noviembre de 2026, leídas del ledger. Stroopline sigue ese mismo robo en unos 3 segundos y dice a quién escribir.">UTC times on 2 November 2026, read from the ledger. Stroopline follows that same theft in about 3 seconds and says whom to write to.</span> <a href="./app.html#mercado-bitcoin" data-es="Abrir el caso Mercado Bitcoin">Open the Mercado Bitcoin case</a></p>
+    </section>
+
+    <section id="story" class="story">
+      <div class="picture"><div>
+        <canvas id="pool" aria-hidden="true"></canvas>
+        <div id="shares" class="places" aria-hidden="true">
+          <div data-place="first" class="part"><span data-es="Primera cuenta">First account</span> <strong data-es="45,1 M">45.1 M</strong></div>
+          <div data-place="second" class="part"><span data-es="Segunda cuenta">Second account</span> <strong data-es="2,5 M">2.5 M</strong></div>
+          <div data-place="third" class="part"><span data-es="Tercera cuenta">Third account</span> <strong data-es="0,5 M">0.5 M</strong></div>
+          <div data-place="changenow" class="part">ChangeNow <strong data-es="3,9 M">3.9 M</strong></div>
+          <div data-place="binance" class="part">Binance <strong data-es="3,6 M">3.6 M</strong></div>
+          <div data-place="others" class="part"><span data-es="Otras cuentas">Other accounts</span> <strong data-es="0,9 M">0.9 M</strong></div>
+          <div data-place="converted" class="part"><span data-es="Cambiado">Converted</span> <strong data-es="4,8 M">4.8 M</strong></div>
+        </div>
+      </div></div>
+      <div class="chapters">
+        <article data-chapter="taken">
+          <h2 data-es="YieldBlox, 22 de febrero: salen 61,2 millones de XLM">YieldBlox, 22 February: 61.2 million XLM leave</h2>
+          <p data-es="Es un robo real, con datos públicos. Aquí cada punto son unos 61.000 XLM.">This is a real theft, from public data. Here each dot is about 61,000 XLM.</p>
+        </article>
+        <article data-chapter="followed">
+          <h2 data-es="Adónde fue">Where it went</h2>
+          <p data-es="Quedan 48,1 millones en tres cuentas. ChangeNow recibió 3,9 millones y Binance 3,6 millones. Otros 4,8 millones se cambiaron por otros activos, y el rastro sigue desde ahí.">48.1 million still sit in three accounts. ChangeNow received 3.9 million and Binance 3.6 million. Another 4.8 million were converted to other assets, and the trail goes on from there.</p>
+        </article>
+        <article data-chapter="actors">
+          <h2 data-es="Quién puede actuar todavía">Who can still act</h2>
+          <p><i class="dot moving"></i><span data-es="Nadie puede congelar XLM. Hay que vigilar esas cuentas y avisar a las casas de cambio.">Nobody can freeze XLM. Those accounts have to be watched, and exchanges warned.</span></p>
+          <p><i class="dot service"></i><span data-es="ChangeNow puede buscar 17 pagos y Binance 11. El caso les da cada transacción y cada memo.">ChangeNow can look up 17 payments and Binance 11. The case gives them every transaction and memo.</span></p>
+          <p><i class="dot unknown"></i><span data-es="En el resto, alguien tiene que revisar adónde fue.">For the rest, someone has to look at where it went.</span></p>
+        </article>
+        <article data-chapter="balanced">
+          <h2 data-es="Y tiene que cuadrar">And it has to add up</h2>
+          <table class="ledger">
+            <tbody>
+              <tr><th scope="row" data-es="Recibido">Received</th><td>61,249,278.3064502</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="row" data-es="Sigue en cuentas">Still held</th><td>48,069,094.2461119</td></tr>
+              <tr><th scope="row" data-es="Entregado a otros">Delivered to others</th><td>8,400,362.3471283</td></tr>
+              <tr><th scope="row" data-es="Cambiado a otros activos">Converted to other assets</th><td>4,779,820.0469884</td></tr>
+              <tr><th scope="row" data-es="Comisiones de la red">Network fees</th><td>1.6662216</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row" data-es="Sin explicar">Unexplained</th><td>0.0000000</td></tr>
+            </tfoot>
+          </table>
+          <p><a class="button" href="./app.html#yieldblox" data-es="Abrir el caso YieldBlox">Open the YieldBlox case</a></p>
+        </article>
+      </div>
     </section>
 
     <section class="plain">

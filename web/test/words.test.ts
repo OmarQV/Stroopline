@@ -2,14 +2,49 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildCase, FixtureSource, whoCanAct, XLM, type Action, type Case } from '../../engine/src/index.ts'
+import { amount } from '../../engine/src/report.ts'
 import { speak } from '../src/lang.ts'
-import { advice, request, tidy } from '../src/words.ts'
+import { advice, request, SHARES, tidy } from '../src/words.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const cases = JSON.parse(read('../../fixtures/cases.json'))
 const open = (name: string): Promise<Case> => buildCase(new FixtureSource(JSON.parse(read(`../../fixtures/${name}.json`))), cases[name].input)
 const yieldblox = await open('yieldblox'), mercadoBitcoin = await open('mercado-bitcoin')
 const landing = read('../index.html')
+const xlm = yieldblox.balances.find(({ asset }) => asset === XLM)!
+const parts = whoCanAct(yieldblox).filter(({ asset }) => asset === XLM)
+const named = (name: string) => parts.find((action) => action.name === name)!
+const millions = (stroops: bigint) => (Number(stroops / 10_000_000n) / 1e6).toFixed(1)
+
+test('the numbers on the first page are the ones the engine finds, in both languages', () => {
+  for (const part of [xlm.received, xlm.held, xlm.delivered, xlm.convertedOut, xlm.fees, xlm.unexplained]) {
+    assert.ok(landing.includes(`<td>${amount(part)}</td>`), amount(part))
+  }
+  const [change, binance] = [named('ChangeNow'), named('Binance Deposits')]
+  const comma = (text: string) => text.replace('.', ',')
+  const [received, held, toChange, toBinance, converted] = [xlm.received, xlm.held, change.stroops, binance.stroops, xlm.convertedOut].map(millions) as [string, string, string, string, string]
+  for (const text of [
+    `${received} million XLM leave`, `salen ${comma(received)} millones de XLM`,
+    `${held} million still sit in three accounts`, `Quedan ${comma(held)} millones en tres cuentas`,
+    `ChangeNow received ${toChange} million and Binance ${toBinance} million`, `ChangeNow recibió ${comma(toChange)} millones y Binance ${comma(toBinance)} millones`,
+    `Another ${converted} million`, `Otros ${comma(converted)} millones`,
+    `look up ${change.payments.length} payments and Binance ${binance.payments.length}`, `buscar ${change.payments.length} pagos y Binance ${binance.payments.length}`,
+  ]) assert.ok(landing.includes(text), text)
+})
+
+test('the dots of the first page are thousandths of the money', () => {
+  const [first, second, third, ...more] = parts.filter(({ step }) => step === 'watch').map(({ stroops }) => stroops)
+  assert.equal(more.length, 0)
+  const changenow = named('ChangeNow').stroops, binance = named('Binance Deposits').stroops
+  const money = { first: first!, second: second!, third: third!, changenow, binance, others: xlm.delivered - changenow - binance, converted: xlm.convertedOut }
+  const share = (stroops: bigint) => Math.round(Number(stroops) / Number(xlm.received) * 1000)
+  assert.deepEqual(SHARES, Object.fromEntries(Object.entries(money).map(([name, stroops]) => [name, share(stroops)])))
+  assert.equal(Object.values(SHARES).reduce((sum, dots) => sum + dots), 1000)
+  for (const [name, stroops] of Object.entries(money)) {
+    const label = landing.split('\n').find((line) => line.includes(`data-place="${name}"`))!
+    assert.ok(label.includes(`>${millions(stroops)} M<`), label)
+  }
+})
 
 test('every text of both pages has its Spanish', () => {
   const same = ['Stroopline', 'ChangeNow', 'Binance', 'YieldBlox', 'Mercado Bitcoin', 'EN', 'ES']
@@ -45,7 +80,7 @@ test('Spanish keeps the names and the counts', () => {
   speak('es')
   try {
     assert.equal(advice(whoCanAct(mercadoBitcoin).find(({ step }) => step === 'keep-frozen')!), 'Pide a circle.com que lo mantenga congelado.')
-    assert.match(advice(whoCanAct(yieldblox).find(({ name }) => name === 'ChangeNow')!), /ChangeNow .*17 pagos/)
+    assert.match(advice(named('ChangeNow')), /ChangeNow .*17 pagos/)
   } finally {
     speak('en')
   }
