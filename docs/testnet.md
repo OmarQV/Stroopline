@@ -26,6 +26,25 @@ Written by `npm run demo` on 26 December 2026. Run it again and you get your own
 
 The other 100 are not recovered. The case gives the payment and memo needed to claim them.
 
+## Signed with a wallet
+
+The same theft on 26 December 2026, with a person as the victim. They signed with their own wallet, from [their address](https://stellar.expert/explorer/testnet/account/GBYRB4PZIAY3DTEEK5HOB4PEB5C5QHLG5JSJWR2AE75UBZPFEEK7OOIJ), the one that deployed the contract. The program never sees that key.
+
+| What happened | Transaction | Who signed |
+|---|---|---|
+| 1,000 test dollars leave the victim | [`f36f1bd6…`](https://stellar.expert/explorer/testnet/tx/f36f1bd67b8db8b698152f76a072b6d1eb425be3f7b7af57923edf7923f26ca1) | The person |
+| The thief moves 900 to another account | [`78dc4b2c…`](https://stellar.expert/explorer/testnet/tx/78dc4b2c0527bf31af13d20ca0a0eb8330fed4ae1d041664cc0373587f64ec5e) | The program |
+| The thief pays 100 to an account that asks for memos | [`50069cb7…`](https://stellar.expert/explorer/testnet/tx/50069cb7ea9b699926c58b70cd80f0d463377262cba546a2a623114bf5afb313) | The program |
+| The victim opens the case | [`d1190c85…`](https://stellar.expert/explorer/testnet/tx/d1190c852f3879ffc2bc69429d6617df794007adb180622d91882c44181f8165) | The person |
+| The issuer acknowledges it | [`99fb045c…`](https://stellar.expert/explorer/testnet/tx/99fb045c244978b0ab8f45c7b0e384c902fb878a932d105d96a0013ca906dad0) | The program |
+| The issuer freezes the account | [`48fcb2f3…`](https://stellar.expert/explorer/testnet/tx/48fcb2f385ea5f7b9aa8d5545a29388d23be3e6537c51649b1d30420682ca9dc) | The program |
+| The registry asks the asset and records 900 frozen | [`afcc10c0…`](https://stellar.expert/explorer/testnet/tx/afcc10c0ee9337267d8b87378c31b14d68ca6437cc7bdd01f9980d758e9de0f4) | The program |
+| The thief tries to move the money and the network refuses | [`947cd728…`](https://stellar.expert/explorer/testnet/tx/947cd728c9fbb16d141d726fe1c07bfb4ab9354687794e0edf47ab5c7464ffbe) | The program |
+| The issuer claws back 900 and returns them to the victim | [`22289284…`](https://stellar.expert/explorer/testnet/tx/222892849dcc83e13a85b9d755824c41bbb4de386467a6220b8eb36d68928077) | The program |
+| The victim closes the case | [`4886bb1a…`](https://stellar.expert/explorer/testnet/tx/4886bb1acd413a90977d85925629a5fcbece91220018a5513466162923aeb0c9) | The person |
+
+The case is `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000` in the registry. Look it up in the [web app](https://stroopline.vercel.app/app.html).
+
 ## What is real and what is not
 
 - The contract, the freeze, the refused payment and the clawback are real transactions on testnet.

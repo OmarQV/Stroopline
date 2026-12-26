@@ -49,7 +49,7 @@ The same theft as the button, in the terminal. In about a minute, on the real ne
 
 To be the victim with your own wallet, use the second button of the web app. In the terminal, pass your testnet address, `npm run demo G...`, and sign in [Stellar Lab](https://lab.stellar.org). Either way you sign three transactions and one message, and the key never leaves your wallet.
 
-[Contract, transactions and costs of one run](docs/testnet.md)
+[Contract, transactions and costs](docs/testnet.md), with one case signed by a person with their own wallet.
 
 ### From an AI agent
 
