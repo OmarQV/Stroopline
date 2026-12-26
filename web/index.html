@@ -3,140 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stroopline: follow stolen money on Stellar</title>
+  <title data-es="Stroopline: sigue el dinero robado en Stellar">Stroopline: follow stolen money on Stellar</title>
   <meta name="description" content="See where stolen money is now on Stellar, who can still stop it, and hand them a case they can check themselves.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script type="module" src="/src/landing.ts"></script>
 </head>
 <body>
   <header class="top">
-    <a class="name" href="./">Stroopline</a>
+    <a class="name" href="./"><img src="/favicon.svg" alt="" width="28" height="28">Stroopline</a>
     <nav>
-      <a href="./app.html">Follow or check a case</a>
-      <a href="https://github.com/OmarQV/Stroopline">Code</a>
+      <a href="#stage" data-es="Demo en vivo">Live demo</a>
+      <a href="./app.html" data-es="Abrir la app">Open the app</a>
     </nav>
+    <div class="tools">
+      <div class="langs" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
+      </div>
+      <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
+    </div>
   </header>
+  <div id="wallet-box" class="wallet-box" popover></div>
 
   <main>
     <section class="hero">
-      <h1>Money stolen on Stellar? See where it is now, and who can still stop it.</h1>
-      <p class="lead">Stroopline follows the payment on the public ledger, accounts for every stroop, and gives the issuer or the exchange a case they can check themselves.</p>
-      <div class="start">
-        <button id="run" class="big" type="button">Try it live</button>
-        <p>Stages the theft of 1,000 test dollars on Stellar’s test network and gets the money back. It takes about a minute and needs no wallet.</p>
+      <h1 data-es="Sigue el dinero robado en Stellar mientras aún se puede detener.">Follow stolen money on Stellar while it can still be stopped.</h1>
+      <div class="pitch">
+        <p class="lead" data-es="Stroopline muestra dónde está ahora y quién puede congelarlo, y escribe un caso que esa persona puede comprobar por su cuenta.">Stroopline shows where it is now and who can freeze it, and writes a case they can check for themselves.</p>
+        <div class="actions">
+          <button id="run" class="big" type="button" data-es="Pruébalo en vivo">Try it live</button>
+          <button id="own" class="big quiet" type="button" data-es="Usar mi cartera">Use my own wallet</button>
+        </div>
+        <p class="small" data-es="Un robo completo en la red de pruebas de Stellar, con el dinero de vuelta. Un minuto, sin cartera.">A whole theft on Stellar’s test network, with the money back at the end. One minute, no wallet needed.</p>
+        <p id="problem" class="problem" role="alert"></p>
       </div>
-      <p><button id="own" class="quiet" type="button">Be the victim with your own wallet</button></p>
-      <p id="problem" class="problem" role="alert"></p>
     </section>
 
     <section id="stage" class="stage" aria-label="Live theft on testnet">
-      <div id="flow" class="flow">
-        <!-- Each band is as wide as its money: 1,000 test dollars are 100 units. -->
-        <svg class="hidden" width="0" height="0" aria-hidden="true">
-          <defs>
-            <pattern id="ice" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="10" height="10" fill="#2F6FD0"/><path d="M0 0V10" stroke="#8FB4EE" stroke-width="5"/>
-            </pattern>
-          </defs>
-        </svg>
-        <svg class="wide" viewBox="0 0 1100 345" aria-hidden="true">
-          <g class="waiting">
-            <path stroke-width="100" d="M52 110H440"/>
-            <path stroke-width="90" d="M452 115H880"/>
-            <path stroke-width="10" d="M452 65C640 65 690 25 880 25"/>
-            <path stroke-width="90" d="M892 115H960A85 85 0 0 1 960 285H52"/>
-          </g>
-          <g class="bands">
-            <path class="stolen" pathLength="1" stroke-width="100" d="M52 110H440"/>
-            <path class="moved" pathLength="1" stroke-width="90" d="M452 115H880"/>
-            <path class="deposited" pathLength="1" stroke-width="10" d="M452 65C640 65 690 25 880 25"/>
-            <path class="returned" pathLength="1" stroke-width="90" d="M892 115H960A85 85 0 0 1 960 285H52"/>
-          </g>
-          <g class="accounts"><path d="M46 60V160M446 60V160M886 70V160M886 18V32M46 240V330"/></g>
-          <g class="amounts">
-            <text class="stolen" x="72" y="121">1,000</text><text class="moved" x="472" y="126">900</text>
-            <text class="deposited dark" x="700" y="66">100</text><text class="returned" x="72" y="296">900</text>
-          </g>
-          <g class="names">
-            <text x="40" y="46">Victim</text><text x="440" y="46">Thief</text>
-            <text x="902" y="24">Account that works</text><text x="902" y="44">like an exchange</text>
-            <text x="872" y="190" text-anchor="end">Second account of the thief</text>
-            <text class="says frozen" x="872" y="214" text-anchor="end">Frozen by the issuer</text>
-            <text class="says refused" x="640" y="214" text-anchor="end">Tried to pay: refused by the network</text>
-          </g>
-        </svg>
-        <svg class="narrow" viewBox="0 0 380 520" aria-hidden="true">
-          <g class="waiting">
-            <path stroke-width="100" d="M90 42V170"/>
-            <path stroke-width="90" d="M95 182V330"/>
-            <path stroke-width="10" d="M45 182C45 230 15 240 15 300V466"/>
-            <path stroke-width="90" d="M95 342A102.5 102.5 0 0 0 300 342V42"/>
-          </g>
-          <g class="bands">
-            <path class="stolen" pathLength="1" stroke-width="100" d="M90 42V170"/>
-            <path class="moved" pathLength="1" stroke-width="90" d="M95 182V330"/>
-            <path class="deposited" pathLength="1" stroke-width="10" d="M45 182C45 230 15 240 15 300V466"/>
-            <path class="returned" pathLength="1" stroke-width="90" d="M95 342A102.5 102.5 0 0 0 300 342V42"/>
-          </g>
-          <g class="accounts"><path d="M40 36H140M40 176H140M50 336H140M5 472H25M255 36H345"/></g>
-          <g class="amounts">
-            <text class="stolen" x="90" y="112" text-anchor="middle">1,000</text><text class="moved" x="95" y="264" text-anchor="middle">900</text>
-            <text class="deposited dark" x="24" y="446">100</text><text class="returned" x="300" y="180" text-anchor="middle">900</text>
-          </g>
-          <g class="names">
-            <text x="40" y="22">Victim</text><text x="150" y="181">Thief</text>
-            <text x="150" y="290">Second</text><text x="150" y="310">account</text>
-            <text class="says frozen" x="150" y="338">Frozen</text>
-            <text class="says refused" x="150" y="358">Refused</text>
-            <text x="5" y="511">Account that works like an exchange</text>
-          </g>
-        </svg>
+      <div class="stage-head">
+        <span id="mode" class="mode"><span data-es="Vista previa">Preview</span></span>
+        <p id="now" role="status"></p>
+        <button id="pause" class="pause" type="button"></button>
       </div>
-      <ol id="steps" class="steps"></ol>
+      <div id="prompt"></div>
+      <div class="field">
+        <canvas id="dots" aria-hidden="true"></canvas>
+        <div id="places" class="places" aria-hidden="true">
+          <div data-place="victim"><span data-es="Víctima">Victim</span> <b>1000</b></div>
+          <div data-place="thief"><span data-es="Ladrón">Thief</span> <b>0</b></div>
+          <div data-place="exchange"><span data-es="Casa de cambio simulada">Simulated exchange</span> <b>0</b></div>
+          <div data-place="hideout"><span data-es="Segunda cuenta del ladrón">Second account of the thief</span> <b>0</b></div>
+        </div>
+      </div>
+      <p class="scale" data-es="Cada punto es un dólar de prueba. Hay 1000.">Each dot is one test dollar. There are 1000.</p>
+      <ol id="steps" class="steps">
+        <li data-step="prepare"><span data-es="Se crean las cuentas y un dólar de prueba que su emisor puede congelar">Create the accounts and a test dollar its issuer can freeze</span></li>
+        <li data-step="theft"><span data-es="Salen 1000 de la cuenta de la víctima, y el ladrón los reparte">1000 leave the victim’s account, and the thief splits them</span></li>
+        <li data-step="trace"><span data-es="Stroopline sigue el dinero y ve quién puede actuar">Stroopline follows the money and sees who can act</span></li>
+        <li data-step="sign"><span data-es="La víctima firma el caso">The victim signs the case</span></li>
+        <li data-step="open"><span data-es="La víctima abre el caso en el registro">The victim opens the case in the registry</span></li>
+        <li data-step="freeze"><span data-es="El emisor lo ve y congela la cuenta">The issuer sees it and freezes the account</span></li>
+        <li data-step="confirm"><span data-es="Un tercero pide al registro que compruebe el congelamiento">A third party asks the registry to check the freeze</span></li>
+        <li data-step="escape"><span data-es="El ladrón intenta mover el dinero">The thief tries to move the money</span></li>
+        <li data-step="return"><span data-es="El emisor recupera el dinero y lo devuelve a la víctima">The issuer claws the money back and returns it</span></li>
+        <li data-step="close"><span data-es="La víctima cierra el caso">The victim closes the case</span></li>
+      </ol>
       <div id="result" aria-live="polite"></div>
-    </section>
-
-    <section class="real">
-      <div>
-        <h2>Tested on two real thefts of 2026</h2>
-        <h3>YieldBlox, 22 February</h3>
-        <p>48 million XLM still sit in three accounts. ChangeNow received 3.9 million in 17 payments and Binance 3.6 million in 11. The case lists every transaction and memo they need.</p>
-        <p><a href="./app.html#yieldblox">Open the YieldBlox case</a></p>
-        <h3>Mercado Bitcoin, 2 November</h3>
-        <p>Everything is still in the first account. The issuer froze 979,527 USDC and 10,468 EURC there. The 6.7 million XLM can move at any time, because nobody can freeze XLM.</p>
-        <p><a href="./app.html#mercado-bitcoin">Open the Mercado Bitcoin case</a></p>
-      </div>
-      <table class="ledger">
-        <caption>YieldBlox, XLM: the money has to add up</caption>
-        <tbody>
-          <tr><th scope="row">Received from the pool</th><td>61,249,278.3064502</td></tr>
-        </tbody>
-        <tbody>
-          <tr><th scope="row">Still held</th><td>48,069,094.2461119</td></tr>
-          <tr><th scope="row">Delivered to others</th><td>8,400,362.3471283</td></tr>
-          <tr><th scope="row">Converted to other assets</th><td>4,779,820.0469884</td></tr>
-          <tr><th scope="row">Network fees</th><td>1.6662216</td></tr>
-        </tbody>
-        <tfoot>
-          <tr><th scope="row">Unexplained</th><td>0.0000000</td></tr>
-        </tfoot>
-      </table>
     </section>
 
     <section class="plain">
       <div>
-        <h2>Who it is for</h2>
-        <p>Support and compliance teams at wallets, anchors and small exchanges, and the issuers and services they need to reach.</p>
+        <h2 data-es="Para quién es">Who it is for</h2>
+        <p data-es="Equipos de soporte y cumplimiento de carteras, anchors y casas de cambio pequeñas, y los emisores y servicios a los que tienen que escribir.">Support and compliance teams at wallets, anchors and small exchanges, and the issuers and services they need to reach.</p>
       </div>
       <div>
-        <h2>What it does not do</h2>
-        <p>A case is a report, not an accusation, and it blocks nothing. Freezing is the issuer’s decision. On mainnet Stroopline only reads. The registry contract runs on testnet and has not been audited.</p>
+        <h2 data-es="Qué no hace">What it does not do</h2>
+        <p data-es="Un caso es un reporte, no una acusación, y no bloquea nada. Congelar es decisión del emisor. En la red principal, Stroopline solo lee. El contrato del registro está en la red de pruebas y no ha sido auditado.">A case is a report, not an accusation, and it blocks nothing. Freezing is the issuer’s decision. On mainnet Stroopline only reads. The registry contract runs on testnet and has not been audited.</p>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Built for <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail">Stellar Hacks: Full Orbit</a>. <a href="https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC">Registry contract on testnet</a></p>
+    <a href="https://github.com/OmarQV/Stroopline" data-es="Código">Code</a>
+    <a href="https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC" data-es="Contrato en testnet">Contract on testnet</a>
+    <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail" data-es="Hecho para Stellar Hacks: Full Orbit">Built for Stellar Hacks: Full Orbit</a>
   </footer>
 </body>
 </html>

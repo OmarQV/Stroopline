@@ -1,84 +1,172 @@
-import './landing.css'
+import './shell.ts'
 import type { TheftEvent } from '../../demo/theft.ts'
 import type { Signer } from '../../demo/testnet.ts'
-import { action, download, el, external, find, messageOf } from './dom.ts'
+import { action, download, el, external, find, messageOf, phrase } from './dom.ts'
+import { Dots, type Layout } from './dots.ts'
 import type { Prompt } from './wallet.ts'
 
-const TRANSACTIONS: Record<Extract<TheftEvent, { kind: 'transaction' }>['what'], string> = {
-  prepared: 'Accounts', issued: 'Test dollar', stolen: 'Theft', moved: '900 moved', deposited: '100 paid', opened: 'Case opened',
-  acknowledged: 'Acknowledged', frozen: 'Frozen', confirmed: 'Freeze confirmed', refused: 'Refused payment', returned: '900 returned', closed: 'Case closed',
+type Transaction = Extract<TheftEvent, { kind: 'transaction' }>['what']
+const TRANSACTIONS: Record<Transaction, [en: string, es: string]> = {
+  prepared: ['Accounts', 'Cuentas'], issued: ['Test dollar', 'Dólar de prueba'], stolen: ['Theft', 'Robo'], moved: ['900 moved', '900 movidos'],
+  deposited: ['100 paid', '100 pagados'], opened: ['Case opened', 'Caso abierto'], acknowledged: ['Acknowledged', 'Recibido'],
+  frozen: ['Frozen', 'Congelado'], confirmed: ['Freeze confirmed', 'Congelamiento confirmado'], refused: ['Refused payment', 'Pago rechazado'],
+  returned: ['900 returned', '900 devueltos'], closed: ['Case closed', 'Caso cerrado'],
 }
 
-const stage = find('#stage'), flow = find('#flow'), list = find('#steps'), result = find('#result'), problem = find('#problem')
-const run = find<HTMLButtonElement>('#run'), own = find<HTMLButtonElement>('#own')
-let current: HTMLElement
+const ROOM = { victim: 1000, thief: 1000, exchange: 100, hideout: 900 }
+const WIDE: Layout = {
+  width: 1120, height: 440, radius: 2.3,
+  places: {
+    victim: { x: 40, y: 132, cols: 40, gap: 7 }, thief: { x: 420, y: 132, cols: 40, gap: 7 },
+    exchange: { x: 820, y: 60, cols: 20, gap: 7 }, hideout: { x: 820, y: 172, cols: 36, gap: 7 },
+  },
+  necks: { 'hideout>victim': { x: 560, y: 530 } },
+  room: ROOM,
+}
+const NARROW: Layout = {
+  width: 360, height: 612, radius: 1.7,
+  places: {
+    victim: { x: 20, y: 44, cols: 40, gap: 5 }, thief: { x: 140, y: 226, cols: 40, gap: 5 },
+    exchange: { x: 20, y: 404, cols: 20, gap: 5 }, hideout: { x: 84, y: 474, cols: 36, gap: 5 },
+  },
+  necks: { 'hideout>victim': { x: 460, y: 290 } },
+  room: ROOM,
+}
+const dots = new Dots(find<HTMLCanvasElement>('#dots'), 1000, (width) => (width < 640 ? NARROW : WIDE), 'victim', find('#places'))
+const DEPOSITED: [number, number] = [0, 100], MOVED: [number, number] = [100, 1000]
 
-const prompt: Prompt = (text, run) => new Promise((resolve) => {
-  const box = el('div', { className: 'prompt' }, el('p', {}, text), action('Open the wallet', async () => {
+/** What the dots do when something reaches the ledger. */
+const SHOW: Partial<Record<Transaction, () => void>> = {
+  stolen: () => dots.send([0, 1000], 'thief', { paint: 'moving' }),
+  moved: () => dots.send(MOVED, 'hideout'),
+  deposited: () => dots.send(DEPOSITED, 'exchange'),
+  frozen: () => dots.colour(MOVED, 'frozen'),
+  refused: () => dots.shake(MOVED, -16),
+  returned: () => dots.send(MOVED, 'victim', { paint: 'returned', takes: 2000 }),
+}
+
+const stage = find('#stage'), now = find('#now'), mode = find('#mode'), asked = find('#prompt'), result = find('#result'), problem = find('#problem')
+const run = find<HTMLButtonElement>('#run'), own = find<HTMLButtonElement>('#own'), pause = find<HTMLButtonElement>('#pause')
+const steps = Object.fromEntries([...document.querySelectorAll<HTMLElement>('#steps li')].map((item) => [item.dataset.step!, item]))
+let running = false
+
+/** The same story without the network, over and over, until someone starts the real one. */
+async function preview(): Promise<void> {
+  const scenes: [en: string, es: string, show: () => void, time: number][] = [
+    ['1000 test dollars, safe with the victim', '1000 dólares de prueba, a salvo con la víctima', () => dots.reset('victim'), 1800],
+    ['Someone steals them', 'Alguien los roba', SHOW.stolen!, 2900],
+    ['The thief splits them between two accounts', 'El ladrón los reparte en dos cuentas', () => { SHOW.moved!(); SHOW.deposited!() }, 2900],
+    ['Stroopline finds them, and the issuer freezes 900', 'Stroopline los encuentra y el emisor congela 900', () => { dots.colour(DEPOSITED, 'service'); SHOW.frozen!() }, 2400],
+    ['The thief tries to move them: refused', 'El ladrón intenta moverlos: rechazado', SHOW.refused!, 2200],
+    ['The issuer returns them to the victim', 'El emisor los devuelve a la víctima', SHOW.returned!, 5200],
+  ]
+  for (let next = 0; !running; next = (next + 1) % scenes.length) {
+    const [en, es, show, time] = scenes[next]!
+    now.replaceChildren(phrase(en, es))
+    show()
+    await dots.wait(time)
+  }
+}
+
+const prompt: Prompt = (en, es, run) => new Promise((resolve) => {
+  const box = el('div', { className: 'prompt' }, el('p', {}, phrase(en, es)), action(phrase('Open the wallet', 'Abrir la cartera'), async () => {
     const answer = await run()
     box.remove()
     resolve(answer)
   }))
-  current.append(box)
+  asked.replaceChildren(box)
   box.querySelector('button')!.focus()
 })
+
+const NOTES = {
+  forged: () => phrase('A copy with one more stroop and a new hash: its signature is not valid', 'Una copia con un stroop de más y otra huella: su firma no es válida'),
+  frozen: (amount: string, value = amount.replace(/\.0+$/, '')) => phrase(`The asset itself says ${value} are frozen`, `El propio activo dice que hay ${value} congelados`),
+  refused: (value: string) => phrase(`Refused by the network: ${value}`, `Rechazado por la red: ${value}`),
+}
 
 async function play(getVictim: () => Promise<Signer | undefined>): Promise<void> {
   run.disabled = own.disabled = true
   problem.textContent = ''
-  let running = false
+  let current: HTMLElement | undefined
   try {
     const victim = await getVictim()
     // The Stellar SDK is large, so it loads only when someone starts.
-    const { runTheft, STEPS } = await import('../../demo/theft.ts')
+    const { runTheft } = await import('../../demo/theft.ts')
     const { writeCaseFile } = await import('../../engine/src/index.ts')
     running = true
-    flow.className = 'flow'
+    dots.reset('victim')
     result.replaceChildren()
-    const items = Object.fromEntries(Object.entries(STEPS).map(([step, title]) => [step, el('li', {}, el('span', {}, title))]))
-    list.replaceChildren(...Object.values(items))
+    for (const item of Object.values(steps)) {
+      item.className = ''
+      item.replaceChildren(item.firstElementChild!)
+    }
+    mode.classList.add('live')
+    mode.replaceChildren(phrase('Live on Stellar testnet', 'En vivo en la testnet de Stellar'))
     stage.scrollIntoView({ block: 'start' })
 
     let contents = '', name = '', caseId = ''
     for await (const event of runTheft(victim)) {
       if (event.kind === 'step') {
         current?.classList.replace('now', 'done')
-        current = items[event.step]!
-        current.className = 'now'
+        const item = current = steps[event.step]!
+        item.className = 'now'
+        const { en, es } = (item.firstElementChild as HTMLElement).dataset
+        now.replaceChildren(phrase(en!, es!))
       } else if (event.kind === 'transaction') {
-        flow.classList.add(event.what)
-        current.append(external(`https://stellar.expert/explorer/testnet/tx/${event.hash}`, TRANSACTIONS[event.what]))
+        SHOW[event.what]?.()
+        const link = external(`https://stellar.expert/explorer/testnet/tx/${event.hash}`, '')
+        link.append(phrase(...TRANSACTIONS[event.what]))
+        current!.append(link)
+      } else if (event.kind === 'traced') {
+        dots.colour(DEPOSITED, 'service')
       } else if (event.kind === 'note') {
-        current.append(el('p', {}, event.text))
+        current!.append(el('p', {}, NOTES[event.about](event.value)))
       } else if (event.kind === 'signed') {
         contents = writeCaseFile(event.file)
         name = `stroopline-${event.file.hash.slice(0, 8)}.case.json`
       } else if (event.kind === 'opened') {
         caseId = event.caseId
       } else if (event.kind === 'closed') {
-        current.classList.replace('now', 'done')
+        current!.classList.replace('now', 'done')
+        now.replaceChildren(phrase('Done: 900 of the 1000 are back with the victim', 'Listo: 900 de los 1000 volvieron a la víctima'))
         // The app page opens it from here. It stays in this tab.
         sessionStorage.setItem('case', JSON.stringify({ contents, caseId }))
+        const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
         result.replaceChildren(
-          el('h2', {}, '900 of the 1,000 are back with the victim'),
-          el('p', {}, `The registry confirmed the freeze ${event.frozen} seconds after the case was opened. The other 100 reached the account that works like an exchange, and the case has the payment and the memo to claim them.`),
-          el('p', { className: 'small' }, 'One program played every part, so these seconds say nothing about how fast a real issuer answers.'),
-          el('div', { className: 'actions' },
-            el('a', { className: 'button', href: './app.html#mine' }, 'Open this case and check it'),
-            action('Download it', async () => download(name, contents), 'quiet'),
-          ),
+          el('h2', {}, phrase('900 of the 1000 are back with the victim', '900 de los 1000 volvieron a la víctima')),
+          el('p', {}, phrase(
+            `The registry confirmed the freeze ${event.frozen} seconds after the case was opened. The other 100 reached the simulated exchange, and the case has the payment and the memo to claim them.`,
+            `El registro confirmó el congelamiento ${event.frozen} segundos después de abrirse el caso. Los otros 100 llegaron a la casa de cambio simulada, y el caso tiene el pago y el memo para reclamarlos.`,
+          )),
+          el('p', { className: 'small' }, phrase(
+            'One program played every part, so these seconds say nothing about how fast a real issuer answers.',
+            'Un solo programa hizo todos los papeles, así que estos segundos no dicen cuánto tarda un emisor real.',
+          )),
+          el('div', { className: 'actions' }, open, action(phrase('Download it', 'Descargarlo'), async () => download(name, contents), 'quiet')),
         )
       }
     }
   } catch (error) {
-    if (running) {
+    if (current) {
       current.className = 'failed'
-      current.append(el('p', { className: 'problem', role: 'alert' }, `${messageOf(error)}. Only test money was involved. Press “Try it live” to start again from zero.`))
+      now.replaceChildren(phrase('It stopped halfway', 'Se detuvo a medio camino'))
+      current.append(el('p', { className: 'problem', role: 'alert' }, `${messageOf(error)}. `, phrase(
+        'Only test money was involved. Press “Try it live” to start again from zero.', 'Solo había dinero de prueba. Pulsa «Pruébalo en vivo» para empezar de cero.',
+      )))
     } else problem.textContent = messageOf(error)
   } finally {
+    asked.replaceChildren()
     run.disabled = own.disabled = false
   }
 }
 
 run.onclick = () => play(async () => undefined)
 own.onclick = () => play(async () => (await import('./wallet.ts')).victimWithWallet(prompt))
+
+function setPause(still: boolean): void {
+  dots.setStill(still)
+  pause.replaceChildren(still ? phrase('Play movement', 'Activar movimiento') : phrase('Pause movement', 'Pausar movimiento'))
+}
+pause.onclick = () => setPause(!dots.still)
+setPause(dots.still)
+void preview()

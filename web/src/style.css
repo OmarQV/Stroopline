@@ -76,6 +76,48 @@ button:disabled { cursor: progress; opacity: 0.55; }
 #run { background: linear-gradient(#dd3e2e, #c42d20); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(120 24 14 / 0.3), 0 12px 26px -8px rgb(207 51 37 / 0.55); }
 .actions { display: flex; flex-wrap: wrap; align-items: start; gap: 0.75rem; }
 
+/* First screen */
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 4vw, 3.5rem); align-items: end; padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(1.5rem, 3vw, 2.25rem); }
+.lead { font-size: 1.22rem; line-height: 1.45; margin-bottom: 1.4rem; }
+.pitch .small { margin: 1rem 0 0; max-width: 46ch; }
+
+/* The live theft */
+.stage {
+  --dot-waiting: #b8c4ea; --dot-moving: #ff6a5a; --dot-frozen: #7cc0ff; --dot-service: #ffbd59; --dot-unknown: #8d98bd; --dot-returned: #45dca0; --dot-room: #33447a;
+  background: radial-gradient(90% 70% at 50% 0, #17265a, var(--night)); color: #e9edfb; border-radius: 30px; padding: clamp(1rem, 2.4vw, 1.75rem); box-shadow: var(--float);
+}
+.stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 2.5rem; }
+.stage-head p { flex: 1 1 14rem; max-width: none; margin: 0; font-size: 1.12rem; font-weight: 550; }
+.mode { font-size: 0.86rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--night-line); }
+.mode.live { background: #ff6a5a; color: #2b0703; }
+.pause { font-size: 0.86rem; padding: 0.4rem 0.85rem; background: transparent; color: #b9c3e4; box-shadow: inset 0 0 0 1px var(--night-line); }
+.field { position: relative; margin-top: 0.75rem; }
+canvas { display: block; width: 100%; }
+.places { position: absolute; inset: 0; pointer-events: none; }
+.places > * { position: absolute; translate: 0 calc(-100% - 0.5rem); white-space: nowrap; line-height: 1.2; font-size: 0.95rem; color: #b9c3e4; transition: opacity 0.4s; }
+.places b { font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: #fff; margin-left: 0.35rem; font-variant-numeric: tabular-nums; }
+.field .empty { opacity: 0.65; }
+.scale { font-size: 0.92rem; color: #b9c3e4; margin: 0.75rem 0 0; }
+.steps { list-style: none; counter-reset: step; margin: 1.5rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--night-line); columns: 2; column-gap: 3rem; }
+.steps li { counter-increment: step; break-inside: avoid; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; padding: 0.4rem 0 0.4rem 2.4rem; color: #b9c3e4; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0.42rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.84rem; font-weight: 600; background: var(--night-line); font-variant-numeric: tabular-nums;
+}
+.steps a { font-size: 0.92rem; color: #9fd0ff; }
+.steps li p { flex-basis: 100%; margin: 0; font-size: 0.92rem; }
+.steps .now, .steps .done, .steps .failed { color: #fff; }
+.steps .now::before { background: #ff6a5a; color: #2b0703; animation: beat 1.2s ease-in-out infinite alternate; }
+.steps .done::before { content: '✓'; background: #45dca0; color: #04301f; }
+.steps .failed::before { content: '✕'; background: #ff6a5a; color: #2b0703; }
+.stage .problem { color: #ffb0a6; }
+@keyframes beat { to { box-shadow: 0 0 0 5px rgb(255 106 90 / 0.22); } }
+.prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.9rem; padding: 0.9rem 1.1rem; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: var(--float); }
+.prompt p { margin: 0; flex: 1 1 18rem; }
+.prompt .problem { color: #b3261e; }
+#result:not(:empty) { margin-top: 1.5rem; padding: clamp(1.1rem, 2.5vw, 1.75rem); border-radius: 22px; background: var(--sheet); color: var(--ink); }
+#result .actions { margin-top: 1.1rem; }
+
 /* The end */
 .plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 7vw, 5rem) 0; }
 .plain h2 { font-size: 1.5rem; }
