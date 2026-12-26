@@ -125,3 +125,21 @@ fn rejects_what_the_asset_cannot_answer() {
         Err(Ok(Error::AssetDidNotAnswer))
     );
 }
+
+#[test]
+fn rejects_the_same_case_twice() {
+    let s = setup();
+    let first = s.open();
+    let open = |reporter: &Address, account: &Address| {
+        s.registry
+            .try_open(reporter, &s.hash, &s.asset.address(), account, &s.issuer)
+    };
+    assert_eq!(open(&s.reporter, &s.thief), Err(Ok(Error::CaseExists)));
+
+    // Another account in the same case file, and another reporter, are new cases.
+    let second = open(&s.reporter, &Address::generate(&s.env));
+    let third = open(&Address::generate(&s.env), &s.thief);
+    assert_ne!(second, Ok(Ok(first.clone())));
+    assert_ne!(third, Ok(Ok(first)));
+    assert!(second.is_ok() && third.is_ok());
+}

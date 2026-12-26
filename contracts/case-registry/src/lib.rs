@@ -37,6 +37,7 @@ pub struct Case {
 #[repr(u32)]
 pub enum Error {
     CaseNotFound = 1,
+    CaseExists = 2,
     /// The account was frozen before the case was opened.
     AlreadyFrozen = 3,
     /// Not an asset contract, or the account does not hold the asset.
@@ -64,6 +65,9 @@ impl CaseRegistry {
             .crypto()
             .sha256(&(&reporter, &case_hash, &asset, &account).to_xdr(&env))
             .to_bytes();
+        if env.storage().persistent().has(&case_id) {
+            return Err(Error::CaseExists);
+        }
         if is_frozen(&env, &asset, &account)? {
             return Err(Error::AlreadyFrozen);
         }
