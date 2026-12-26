@@ -14,6 +14,7 @@ use soroban_sdk::{
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Status {
     Open,
+    Acknowledged,
 }
 
 #[contracttype]
@@ -30,6 +31,7 @@ pub struct Case {
     pub responder: Address,
     pub status: Status,
     pub opened_at: u64,
+    pub acknowledged_at: Option<u64>,
 }
 
 #[contracterror]
@@ -42,6 +44,8 @@ pub enum Error {
     AlreadyFrozen = 3,
     /// Not an asset contract, or the account does not hold the asset.
     AssetDidNotAnswer = 5,
+    /// The case is not in a state that allows this step.
+    WrongStatus = 6,
 }
 
 #[contract]
@@ -79,9 +83,23 @@ impl CaseRegistry {
             responder,
             status: Status::Open,
             opened_at: env.ledger().timestamp(),
+            acknowledged_at: None,
         };
         save(&env, &case_id, &case);
         Ok(case_id)
+    }
+
+    /// The responder says it has seen the case.
+    pub fn acknowledge(env: Env, case_id: BytesN<32>) -> Result<(), Error> {
+        let mut case = load(&env, &case_id)?;
+        case.responder.require_auth();
+        if case.status != Status::Open {
+            return Err(Error::WrongStatus);
+        }
+        case.status = Status::Acknowledged;
+        case.acknowledged_at = Some(env.ledger().timestamp());
+        save(&env, &case_id, &case);
+        Ok(())
     }
 
     pub fn get(env: Env, case_id: BytesN<32>) -> Result<Case, Error> {

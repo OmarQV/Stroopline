@@ -1,5 +1,10 @@
 use super::*;
-use soroban_sdk::testutils::{Address as _, IssuerFlags, Ledger, StellarAssetContract};
+use soroban_sdk::{
+    testutils::{
+        Address as _, IssuerFlags, Ledger, MockAuth, MockAuthInvoke, StellarAssetContract,
+    },
+    IntoVal,
+};
 
 const OPENED_AT: u64 = 1_800_000_000;
 
@@ -48,6 +53,19 @@ impl Setup {
             &self.issuer,
         )
     }
+
+    /// Only `who` signs, and only this call.
+    fn signed_by(&self, who: &Address, call: &'static str, case_id: &BytesN<32>) {
+        self.env.mock_auths(&[MockAuth {
+            address: who,
+            invoke: &MockAuthInvoke {
+                contract: &self.registry.address,
+                fn_name: call,
+                args: (case_id,).into_val(&self.env),
+                sub_invokes: &[],
+            },
+        }]);
+    }
 }
 
 #[test]
@@ -64,6 +82,7 @@ fn opens_a_case() {
             responder: s.issuer.clone(),
             status: Status::Open,
             opened_at: OPENED_AT,
+            acknowledged_at: None,
         }
     );
 }
@@ -87,6 +106,7 @@ fn an_unknown_case_is_an_error() {
     let s = setup();
     let id = &s.hash;
     assert_eq!(s.registry.try_get(id), Err(Ok(Error::CaseNotFound)));
+    assert_eq!(s.registry.try_acknowledge(id), Err(Ok(Error::CaseNotFound)));
 }
 
 #[test]
@@ -142,4 +162,22 @@ fn rejects_the_same_case_twice() {
     assert_ne!(second, Ok(Ok(first.clone())));
     assert_ne!(third, Ok(Ok(first)));
     assert!(second.is_ok() && third.is_ok());
+}
+
+#[test]
+fn only_the_responder_acknowledges() {
+    let s = setup();
+    let id = s.open();
+    s.signed_by(&s.reporter, "acknowledge", &id);
+    assert!(matches!(s.registry.try_acknowledge(&id), Err(Err(_))));
+
+    s.env.ledger().set_timestamp(OPENED_AT + 60);
+    s.signed_by(&s.issuer, "acknowledge", &id);
+    s.registry.acknowledge(&id);
+    let case = s.registry.get(&id);
+    assert_eq!(case.status, Status::Acknowledged);
+    assert_eq!(case.acknowledged_at, Some(OPENED_AT + 60));
+
+    s.signed_by(&s.issuer, "acknowledge", &id);
+    assert_eq!(s.registry.try_acknowledge(&id), Err(Ok(Error::WrongStatus)));
 }
