@@ -1,9 +1,8 @@
 /** Signs with a person's own wallet through Stellar Lab. The key never leaves the wallet. */
 import { createInterface } from 'node:readline/promises'
-import { setTimeout as sleep } from 'node:timers/promises'
 import type { Transaction } from '@stellar/stellar-sdk'
 import { isSignatureValid, messageFor } from '../engine/src/index.ts'
-import { horizon, included, NETWORK, Rejected, SECONDS_TO_SIGN, type Sent, type Signer } from './testnet.ts'
+import { horizon, included, NETWORK, Rejected, SECONDS_TO_SIGN, sleep, type Sent, type Signer } from '../demo/testnet.ts'
 
 const LAB = 'https://lab.stellar.org'
 

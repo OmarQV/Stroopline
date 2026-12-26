@@ -1,7 +1,6 @@
 /** Builds, signs and sends transactions on testnet. Nothing here can reach mainnet. */
-import { setTimeout as sleep } from 'node:timers/promises'
 import { Horizon, Memo, Networks, rpc, TransactionBuilder, TransactionFailedError, type Keypair, type Transaction, type xdr } from '@stellar/stellar-sdk'
-import { signHash, type CaseSignature } from '../engine/src/index.ts'
+import { signHash, toHex, type CaseSignature } from '../engine/src/index.ts'
 
 export const RPC_URL = 'https://soroban-testnet.stellar.org'
 export const NETWORK = Networks.TESTNET
@@ -11,6 +10,8 @@ const soroban = new rpc.Server(RPC_URL)
 /** Long enough for a person to read a transaction and approve it in their wallet. */
 export const SECONDS_TO_SIGN = 900
 const FEE = '10000' // stroops per operation
+
+export const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds))
 
 export interface Sent {
   hash: string
@@ -65,14 +66,14 @@ export async function prepare(tx: Transaction): Promise<Transaction> {
   return soroban.prepareTransaction(tx)
 }
 
-async function submit(tx: Transaction): Promise<Sent> {
+export async function submit(tx: Transaction): Promise<Sent> {
   try {
     const { hash } = await horizon.submitTransaction(tx)
     return included(await horizon.transactions().transaction(hash).call())
   } catch (error) {
     if (!(error instanceof TransactionFailedError)) throw error
     const { transaction, operations = [] } = error.getResultCodes()
-    throw new Rejected(Buffer.from(tx.hash()).toString('hex'), [transaction, ...operations])
+    throw new Rejected(toHex(tx.hash()), [transaction, ...operations])
   }
 }
 
