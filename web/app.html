@@ -44,6 +44,12 @@
               <input name="file" type="file" accept=".json,application/json" required>
             </label>
           </form>
+          <form id="lookup">
+            <label>Case number in the testnet registry
+              <input name="id" required pattern="\s*[0-9a-f]{64}\s*" title="64 hexadecimal digits" autocomplete="off" spellcheck="false">
+            </label>
+            <button>Look it up</button>
+          </form>
           <h2>Open a real theft</h2>
           <p>Saved public data from two incidents of 2026.</p>
           <p><a href="#yieldblox">YieldBlox, 22 February</a></p>

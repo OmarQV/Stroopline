@@ -2,11 +2,13 @@ import './style.css'
 import cases from '../../fixtures/cases.json'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
+import { openRegistry } from '../../demo/registry.ts'
 import {
-  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, readCaseFile, recheck, type Case, type Network,
+  buildCase, checkFile, FixtureSource, fromHex, hashCase, HorizonSource, readCaseFile, recheck, toHex, type Case, type Network,
 } from '../../engine/src/index.ts'
 import { caseView } from './case-view.ts'
 import { el, find, messageOf } from './dom.ts'
+import { when } from './words.ts'
 
 const output = find('#output')
 const SAVED = { yieldblox, 'mercado-bitcoin': mercadoBitcoin }
@@ -48,6 +50,20 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
   return [el('h2', {}, 'Can you trust this file?'), checks, await caseView(file)]
 }
 
+async function registered(id: string): Promise<Node[]> {
+  const registry = await openRegistry()
+  const found = (await registry.get({ case_id: fromHex(id) }, {})).result
+  if (found.isErr()) throw new Error('There is no case with that number in the testnet registry')
+  const { status, case_hash, opened_at, acknowledged_at, freeze_confirmed_at, closed_at } = found.unwrap()
+  const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text} on ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
+  return [
+    el('h2', {}, `In the registry: ${status.tag.toLowerCase()}`),
+    el('ul', { className: 'checks' }, at('Opened', opened_at), at('Acknowledged by the issuer', acknowledged_at),
+      at('Freeze confirmed by the asset itself', freeze_confirmed_at), at('Closed', closed_at)),
+    el('p', { className: 'small hash' }, `SHA-256 of the case: ${toHex(case_hash)}`),
+  ]
+}
+
 const field = (form: FormData, name: string) => String(form.get(name)).trim()
 
 find<HTMLFormElement>('#follow').onsubmit = (event) => {
@@ -65,7 +81,13 @@ find<HTMLInputElement>('#check input').onchange = (event) => {
   if (file) void show('Reading the file', async () => openFile(await file.text()))
 }
 
-/** #yieldblox and #mercado-bitcoin open a saved case. */
+find<HTMLFormElement>('#lookup').onsubmit = (event) => {
+  event.preventDefault()
+  const id = field(new FormData(event.currentTarget as HTMLFormElement), 'id')
+  void show('Asking the registry', () => registered(id))
+}
+
+/** #yieldblox and #mercado-bitcoin open a saved case. #mine opens the one the live theft has just written. */
 function fromAddress(): void {
   const name = location.hash.slice(1)
   if (name === 'yieldblox' || name === 'mercado-bitcoin') {
@@ -78,6 +100,11 @@ function fromAddress(): void {
         await withoutSignature(await buildCase(new FixtureSource(fixture), input)),
       ]
     })
+  } else if (name === 'mine') {
+    const saved = sessionStorage.getItem('case')
+    if (!saved) return output.replaceChildren(el('p', {}, 'Run the live theft on the first page to get a case here.'))
+    const { contents, caseId } = JSON.parse(saved) as { contents: string; caseId: string }
+    void show('Reading the case', async () => [...await registered(caseId), ...await openFile(contents)])
   }
 }
 window.onhashchange = fromAddress

@@ -39,7 +39,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     list.replaceChildren(...Object.values(items))
     stage.scrollIntoView({ block: 'start' })
 
-    let contents = '', name = ''
+    let contents = '', name = '', caseId = ''
     for await (const event of runTheft(victim)) {
       if (event.kind === 'step') {
         current?.classList.replace('now', 'done')
@@ -53,14 +53,19 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
       } else if (event.kind === 'signed') {
         contents = writeCaseFile(event.file)
         name = `stroopline-${event.file.hash.slice(0, 8)}.case.json`
+      } else if (event.kind === 'opened') {
+        caseId = event.caseId
       } else if (event.kind === 'closed') {
         current.classList.replace('now', 'done')
+        // The app page opens it from here. It stays in this tab.
+        sessionStorage.setItem('case', JSON.stringify({ contents, caseId }))
         result.replaceChildren(
           el('h2', {}, '900 of the 1,000 are back with the victim'),
           el('p', {}, `The registry confirmed the freeze ${event.frozen} seconds after the case was opened. The other 100 reached the account that works like an exchange, and the case has the payment and the memo to claim them.`),
           el('p', { className: 'small' }, 'One program played every part, so these seconds say nothing about how fast a real issuer answers.'),
           el('div', { className: 'actions' },
-            action('Download the case', async () => download(name, contents)),
+            el('a', { className: 'button', href: './app.html#mine' }, 'Open this case and check it'),
+            action('Download it', async () => download(name, contents), 'quiet'),
           ),
         )
       }
