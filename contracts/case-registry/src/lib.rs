@@ -15,6 +15,7 @@ use soroban_sdk::{
 pub enum Status {
     Open,
     Acknowledged,
+    Frozen,
 }
 
 #[contracttype]
@@ -32,6 +33,10 @@ pub struct Case {
     pub status: Status,
     pub opened_at: u64,
     pub acknowledged_at: Option<u64>,
+    /// When the freeze was confirmed here. The freeze itself happened earlier.
+    pub freeze_confirmed_at: Option<u64>,
+    /// Balance at that moment. Zero means the money had already left.
+    pub frozen_amount: Option<i128>,
 }
 
 #[contracterror]
@@ -42,6 +47,8 @@ pub enum Error {
     CaseExists = 2,
     /// The account was frozen before the case was opened.
     AlreadyFrozen = 3,
+    /// The asset says the account can still move its balance.
+    NotFrozen = 4,
     /// Not an asset contract, or the account does not hold the asset.
     AssetDidNotAnswer = 5,
     /// The case is not in a state that allows this step.
@@ -84,6 +91,8 @@ impl CaseRegistry {
             status: Status::Open,
             opened_at: env.ledger().timestamp(),
             acknowledged_at: None,
+            freeze_confirmed_at: None,
+            frozen_amount: None,
         };
         save(&env, &case_id, &case);
         Ok(case_id)
@@ -100,6 +109,27 @@ impl CaseRegistry {
         case.acknowledged_at = Some(env.ledger().timestamp());
         save(&env, &case_id, &case);
         Ok(())
+    }
+
+    /// Asks the asset whether the account is frozen, and records it if so.
+    /// Anyone can call it: the answer comes from the asset, not from the caller.
+    pub fn confirm_freeze(env: Env, case_id: BytesN<32>) -> Result<i128, Error> {
+        let mut case = load(&env, &case_id)?;
+        if !matches!(case.status, Status::Open | Status::Acknowledged) {
+            return Err(Error::WrongStatus);
+        }
+        if !is_frozen(&env, &case.asset, &case.account)? {
+            return Err(Error::NotFrozen);
+        }
+        let amount = match StellarAssetClient::new(&env, &case.asset).try_balance(&case.account) {
+            Ok(Ok(amount)) => amount,
+            _ => return Err(Error::AssetDidNotAnswer),
+        };
+        case.status = Status::Frozen;
+        case.freeze_confirmed_at = Some(env.ledger().timestamp());
+        case.frozen_amount = Some(amount);
+        save(&env, &case_id, &case);
+        Ok(amount)
     }
 
     pub fn get(env: Env, case_id: BytesN<32>) -> Result<Case, Error> {

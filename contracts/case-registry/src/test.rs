@@ -83,6 +83,8 @@ fn opens_a_case() {
             status: Status::Open,
             opened_at: OPENED_AT,
             acknowledged_at: None,
+            freeze_confirmed_at: None,
+            frozen_amount: None,
         }
     );
 }
@@ -107,6 +109,10 @@ fn an_unknown_case_is_an_error() {
     let id = &s.hash;
     assert_eq!(s.registry.try_get(id), Err(Ok(Error::CaseNotFound)));
     assert_eq!(s.registry.try_acknowledge(id), Err(Ok(Error::CaseNotFound)));
+    assert_eq!(
+        s.registry.try_confirm_freeze(id),
+        Err(Ok(Error::CaseNotFound))
+    );
 }
 
 #[test]
@@ -180,4 +186,58 @@ fn only_the_responder_acknowledges() {
 
     s.signed_by(&s.issuer, "acknowledge", &id);
     assert_eq!(s.registry.try_acknowledge(&id), Err(Ok(Error::WrongStatus)));
+}
+
+#[test]
+fn a_freeze_is_confirmed_by_the_asset_and_not_by_the_caller() {
+    let s = setup();
+    let id = s.open();
+    assert_eq!(
+        s.registry.try_confirm_freeze(&id),
+        Err(Ok(Error::NotFrozen))
+    );
+    assert_eq!(s.registry.get(&id).status, Status::Open);
+
+    s.dollar.set_authorized(&s.thief, &false);
+    s.env.ledger().set_timestamp(OPENED_AT + 90);
+    s.env.set_auths(&[]); // nobody signs
+    assert_eq!(s.registry.confirm_freeze(&id), 600);
+    let case = s.registry.get(&id);
+    assert_eq!(case.status, Status::Frozen);
+    assert_eq!(case.freeze_confirmed_at, Some(OPENED_AT + 90));
+    assert_eq!(case.frozen_amount, Some(600));
+    assert_eq!(
+        s.registry.try_confirm_freeze(&id),
+        Err(Ok(Error::WrongStatus))
+    );
+}
+
+#[test]
+fn a_freeze_can_be_confirmed_after_the_acknowledgement() {
+    let s = setup();
+    let id = s.open();
+    s.registry.acknowledge(&id);
+    s.dollar.set_authorized(&s.thief, &false);
+    s.registry.confirm_freeze(&id);
+    let case = s.registry.get(&id);
+    assert_eq!(case.status, Status::Frozen);
+    assert_eq!(case.acknowledged_at, Some(OPENED_AT));
+}
+
+/// With an asset that requires approval, a thief can empty the account and
+/// recreate it unapproved. It looks frozen, so the amount has to say it is empty.
+#[test]
+fn an_emptied_account_is_recorded_with_zero() {
+    let s = setup();
+    let emptied = Address::generate(&s.env);
+    let id = s.registry.open(
+        &s.reporter,
+        &s.hash,
+        &s.asset.address(),
+        &emptied,
+        &s.issuer,
+    );
+    s.asset.issuer().set_flag(IssuerFlags::RequiredFlag);
+    assert_eq!(s.registry.confirm_freeze(&id), 0);
+    assert_eq!(s.registry.get(&id).frozen_amount, Some(0));
 }
