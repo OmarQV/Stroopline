@@ -16,6 +16,7 @@ pub enum Status {
     Open,
     Acknowledged,
     Frozen,
+    Closed,
 }
 
 #[contracttype]
@@ -37,6 +38,7 @@ pub struct Case {
     pub freeze_confirmed_at: Option<u64>,
     /// Balance at that moment. Zero means the money had already left.
     pub frozen_amount: Option<i128>,
+    pub closed_at: Option<u64>,
 }
 
 #[contracterror]
@@ -93,6 +95,7 @@ impl CaseRegistry {
             acknowledged_at: None,
             freeze_confirmed_at: None,
             frozen_amount: None,
+            closed_at: None,
         };
         save(&env, &case_id, &case);
         Ok(case_id)
@@ -130,6 +133,19 @@ impl CaseRegistry {
         case.frozen_amount = Some(amount);
         save(&env, &case_id, &case);
         Ok(amount)
+    }
+
+    /// The reporter closes or withdraws the case. What was recorded stays.
+    pub fn close(env: Env, case_id: BytesN<32>) -> Result<(), Error> {
+        let mut case = load(&env, &case_id)?;
+        case.reporter.require_auth();
+        if case.status == Status::Closed {
+            return Err(Error::WrongStatus);
+        }
+        case.status = Status::Closed;
+        case.closed_at = Some(env.ledger().timestamp());
+        save(&env, &case_id, &case);
+        Ok(())
     }
 
     pub fn get(env: Env, case_id: BytesN<32>) -> Result<Case, Error> {

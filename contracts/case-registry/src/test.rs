@@ -85,6 +85,7 @@ fn opens_a_case() {
             acknowledged_at: None,
             freeze_confirmed_at: None,
             frozen_amount: None,
+            closed_at: None,
         }
     );
 }
@@ -113,6 +114,7 @@ fn an_unknown_case_is_an_error() {
         s.registry.try_confirm_freeze(id),
         Err(Ok(Error::CaseNotFound))
     );
+    assert_eq!(s.registry.try_close(id), Err(Ok(Error::CaseNotFound)));
 }
 
 #[test]
@@ -240,4 +242,34 @@ fn an_emptied_account_is_recorded_with_zero() {
     s.asset.issuer().set_flag(IssuerFlags::RequiredFlag);
     assert_eq!(s.registry.confirm_freeze(&id), 0);
     assert_eq!(s.registry.get(&id).frozen_amount, Some(0));
+}
+
+#[test]
+fn only_the_reporter_closes_and_the_record_stays() {
+    let s = setup();
+    let id = s.open();
+    s.dollar.set_authorized(&s.thief, &false);
+    s.registry.confirm_freeze(&id);
+    s.signed_by(&s.issuer, "close", &id);
+    assert!(matches!(s.registry.try_close(&id), Err(Err(_))));
+
+    s.env.ledger().set_timestamp(OPENED_AT + 120);
+    s.signed_by(&s.reporter, "close", &id);
+    s.registry.close(&id);
+    let case = s.registry.get(&id);
+    assert_eq!(case.status, Status::Closed);
+    assert_eq!(case.closed_at, Some(OPENED_AT + 120));
+    assert_eq!(case.frozen_amount, Some(600));
+}
+
+#[test]
+fn a_closed_case_does_not_change() {
+    let s = setup();
+    let id = s.open();
+    s.registry.close(&id);
+    s.dollar.set_authorized(&s.thief, &false);
+    let wrong = Error::WrongStatus;
+    assert_eq!(s.registry.try_acknowledge(&id), Err(Ok(wrong)));
+    assert_eq!(s.registry.try_confirm_freeze(&id), Err(Ok(wrong)));
+    assert_eq!(s.registry.try_close(&id), Err(Ok(wrong)));
 }
