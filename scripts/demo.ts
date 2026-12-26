@@ -4,13 +4,15 @@ import { writeFileSync } from 'node:fs'
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
 import { buildCase, checkFile, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
 import { printCase } from '../engine/src/report.ts'
-import { build, horizon, prepare, withKey } from './testnet.ts'
+import { openRegistry, REGISTRY, send } from './registry.ts'
+import { build, horizon, NETWORK, prepare, withKey } from './testnet.ts'
 
 const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151'
 
 let steps = 0
 const step = (title: string) => console.log(`\n${++steps}. ${title}`)
 const link = ({ hash }: { hash: string }) => console.log(`   https://stellar.expert/explorer/testnet/tx/${hash}`)
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex')
 
 // Disposable accounts. Their keys live only while this runs.
 const issuerKey = Keypair.random(), thiefKey = Keypair.random(), hideoutKey = Keypair.random(), exchangeKey = Keypair.random()
@@ -64,3 +66,13 @@ forged.case.balances[0]!.received += 1n
 forged.hash = await hashCase(forged.case)
 assert.equal((await checkFile(forged)).signature, 'invalid')
 console.log('   A copy with one stroop more and a new hash: its signature is not valid')
+
+step('The victim opens the case in the registry')
+const registry = await openRegistry()
+const report = {
+  reporter: victim.address, case_hash: Buffer.from(hash, 'hex'), asset: dollar.contractId(NETWORK), account: target.account, responder: issuer.address,
+}
+const opened = await send(victim, (options) => registry.open(report, options))
+const caseId = { case_id: opened.value }
+link(opened)
+console.log(`   Registry ${REGISTRY}\n   Case     ${hex(opened.value)}`)
