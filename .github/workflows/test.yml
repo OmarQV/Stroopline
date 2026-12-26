@@ -17,3 +17,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/case-registry
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.98.1 --profile minimal --component clippy,rustfmt --target wasm32v1-none
+      - run: rustup default 1.98.1
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - uses: stellar/stellar-cli@v30.1.0
+      - run: stellar contract build --locked
