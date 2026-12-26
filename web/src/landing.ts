@@ -3,6 +3,7 @@ import type { TheftEvent } from '../../demo/theft.ts'
 import type { Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf, phrase } from './dom.ts'
 import { Dots, type Layout } from './dots.ts'
+import './story.ts'
 import type { Prompt } from './wallet.ts'
 
 type Transaction = Extract<TheftEvent, { kind: 'transaction' }>['what']
