@@ -6,8 +6,8 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, token::StellarAssetClient, xdr::ToXdr,
-    Address, BytesN, Env,
+    contract, contracterror, contractevent, contractimpl, contracttype, token::StellarAssetClient,
+    xdr::ToXdr, Address, BytesN, Env,
 };
 
 #[contracttype]
@@ -57,6 +57,34 @@ pub enum Error {
     WrongStatus = 6,
 }
 
+#[contractevent]
+pub struct Opened {
+    #[topic]
+    pub case_id: BytesN<32>,
+    #[topic]
+    pub responder: Address,
+    pub case_hash: BytesN<32>,
+}
+
+#[contractevent]
+pub struct Acknowledged {
+    #[topic]
+    pub case_id: BytesN<32>,
+}
+
+#[contractevent]
+pub struct FreezeConfirmed {
+    #[topic]
+    pub case_id: BytesN<32>,
+    pub amount: i128,
+}
+
+#[contractevent]
+pub struct Closed {
+    #[topic]
+    pub case_id: BytesN<32>,
+}
+
 #[contract]
 pub struct CaseRegistry;
 
@@ -86,10 +114,10 @@ impl CaseRegistry {
         }
         let case = Case {
             reporter,
-            case_hash,
+            case_hash: case_hash.clone(),
             asset,
             account,
-            responder,
+            responder: responder.clone(),
             status: Status::Open,
             opened_at: env.ledger().timestamp(),
             acknowledged_at: None,
@@ -98,6 +126,12 @@ impl CaseRegistry {
             closed_at: None,
         };
         save(&env, &case_id, &case);
+        Opened {
+            case_id: case_id.clone(),
+            responder,
+            case_hash,
+        }
+        .publish(&env);
         Ok(case_id)
     }
 
@@ -111,6 +145,7 @@ impl CaseRegistry {
         case.status = Status::Acknowledged;
         case.acknowledged_at = Some(env.ledger().timestamp());
         save(&env, &case_id, &case);
+        Acknowledged { case_id }.publish(&env);
         Ok(())
     }
 
@@ -132,6 +167,7 @@ impl CaseRegistry {
         case.freeze_confirmed_at = Some(env.ledger().timestamp());
         case.frozen_amount = Some(amount);
         save(&env, &case_id, &case);
+        FreezeConfirmed { case_id, amount }.publish(&env);
         Ok(amount)
     }
 
@@ -145,6 +181,7 @@ impl CaseRegistry {
         case.status = Status::Closed;
         case.closed_at = Some(env.ledger().timestamp());
         save(&env, &case_id, &case);
+        Closed { case_id }.publish(&env);
         Ok(())
     }
 

@@ -1,9 +1,9 @@
 use super::*;
 use soroban_sdk::{
     testutils::{
-        Address as _, IssuerFlags, Ledger, MockAuth, MockAuthInvoke, StellarAssetContract,
+        Address as _, Events, IssuerFlags, Ledger, MockAuth, MockAuthInvoke, StellarAssetContract,
     },
-    IntoVal,
+    Event, IntoVal,
 };
 
 const OPENED_AT: u64 = 1_800_000_000;
@@ -272,4 +272,38 @@ fn a_closed_case_does_not_change() {
     assert_eq!(s.registry.try_acknowledge(&id), Err(Ok(wrong)));
     assert_eq!(s.registry.try_confirm_freeze(&id), Err(Ok(wrong)));
     assert_eq!(s.registry.try_close(&id), Err(Ok(wrong)));
+}
+
+#[test]
+fn every_change_emits_an_event() {
+    let s = setup();
+    let registry = &s.registry.address;
+    // Each check reads the events of the last call only.
+    let last = || s.env.events().all().filter_by_contract(registry);
+
+    let case_id = s.open();
+    let opened = Opened {
+        case_id: case_id.clone(),
+        responder: s.issuer.clone(),
+        case_hash: s.hash.clone(),
+    };
+    assert_eq!(last(), [opened.to_xdr(&s.env, registry)]);
+
+    s.registry.acknowledge(&case_id);
+    let acknowledged = Acknowledged {
+        case_id: case_id.clone(),
+    };
+    assert_eq!(last(), [acknowledged.to_xdr(&s.env, registry)]);
+
+    s.dollar.set_authorized(&s.thief, &false);
+    s.registry.confirm_freeze(&case_id);
+    let confirmed = FreezeConfirmed {
+        case_id: case_id.clone(),
+        amount: 600,
+    };
+    assert_eq!(last(), [confirmed.to_xdr(&s.env, registry)]);
+
+    s.registry.close(&case_id);
+    let closed = Closed { case_id };
+    assert_eq!(last(), [closed.to_xdr(&s.env, registry)]);
 }
