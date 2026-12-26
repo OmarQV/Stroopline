@@ -1,6 +1,7 @@
 {
   "name": "stroopline",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Follow stolen funds on Stellar, balance every stroop, and hand issuers a case they can check themselves.",
   "type": "module",
