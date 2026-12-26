@@ -1,7 +1,8 @@
 /** A whole theft on testnet: the stolen payment, the case, the freeze and the money back. */
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
-import { buildCase, HorizonSource, whoCanAct } from '../engine/src/index.ts'
+import { buildCase, checkFile, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
 import { printCase } from '../engine/src/report.ts'
 import { build, horizon, prepare, withKey } from './testnet.ts'
 
@@ -49,3 +50,17 @@ printCase(subject)
 assert.ok(subject.balances.every(({ unexplained }) => unexplained === 0n), 'Some of the money is unexplained')
 const target = whoCanAct(subject).find((action) => action.step === 'freeze')
 assert.ok(target, 'There is nothing to freeze')
+
+step('The victim signs the case')
+const hash = await hashCase(subject)
+const file: CaseFile = { case: subject, hash, signature: await victim.signCase(hash) }
+assert.deepEqual(await checkFile(file), { hashMatches: true, signature: 'valid', signedByVictim: true })
+const path = `demo-${hash.slice(0, 8)}.case.json`
+writeFileSync(path, writeCaseFile(file), { flag: 'wx' })
+console.log(`   Saved ${path}`)
+
+const forged = structuredClone(file)
+forged.case.balances[0]!.received += 1n
+forged.hash = await hashCase(forged.case)
+assert.equal((await checkFile(forged)).signature, 'invalid')
+console.log('   A copy with one stroop more and a new hash: its signature is not valid')
