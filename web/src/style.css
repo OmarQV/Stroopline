@@ -36,4 +36,13 @@ footer { padding-block: 3rem; }
 
 .hero { padding-block: clamp(1rem, 3vw, 2.25rem) 2rem; }
 .lead { font-size: 1.25rem; margin: 1.25rem 0 2rem; max-width: 56ch; }
+
+.real { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem clamp(2rem, 6vw, 5rem); align-items: end; padding-top: 2.5rem; }
+.ledger { width: 100%; background: var(--sheet); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ledger caption { text-align: left; font-weight: 700; padding-bottom: 0.75rem; }
+.ledger th, .ledger td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--rule); }
+.ledger th { text-align: left; font-weight: 400; }
+.ledger td { text-align: right; white-space: nowrap; }
+.ledger tbody:first-of-type tr > * { border-bottom: 2px solid var(--ink); font-weight: 700; }
+.ledger tfoot tr > * { border-top: 2px solid var(--ink); border-bottom: 6px double var(--ink); font-weight: 700; }
 .plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 clamp(2rem, 6vw, 5rem); }

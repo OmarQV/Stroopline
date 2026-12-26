@@ -2,12 +2,32 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildCase, FixtureSource, whoCanAct, XLM, type Action, type Case } from '../../engine/src/index.ts'
+import { amount } from '../../engine/src/report.ts'
 import { advice, request, tidy } from '../src/words.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const cases = JSON.parse(read('../../fixtures/cases.json'))
 const open = (name: string): Promise<Case> => buildCase(new FixtureSource(JSON.parse(read(`../../fixtures/${name}.json`))), cases[name].input)
-const yieldblox = await open('yieldblox')
+const yieldblox = await open('yieldblox'), mercadoBitcoin = await open('mercado-bitcoin')
+const landing = read('../index.html')
+
+test('the numbers on the first page are the ones the engine finds', () => {
+  const xlm = yieldblox.balances.find(({ asset }) => asset === XLM)!
+  for (const part of [xlm.received, xlm.held, xlm.delivered, xlm.convertedOut, xlm.fees, xlm.unexplained]) {
+    assert.ok(landing.includes(`<td>${amount(part)}</td>`), amount(part))
+  }
+  const millions = (stroops: bigint) => (Number(stroops / 10_000_000n) / 1e6).toFixed(1)
+  const actions = whoCanAct(yieldblox)
+  const named = (name: string) => actions.find((action) => action.name === name)!
+  assert.ok(landing.includes(`ChangeNow received ${millions(named('ChangeNow').stroops)} million in ${named('ChangeNow').payments.length} payments`))
+  assert.ok(landing.includes(`Binance ${millions(named('Binance Deposits').stroops)} million in ${named('Binance Deposits').payments.length}.`))
+  assert.equal(actions.filter(({ step, asset }) => step === 'watch' && asset === XLM).length, 3)
+
+  const held = Object.fromEntries(whoCanAct(mercadoBitcoin).map(({ asset, stroops }) => [asset.split(':')[0], stroops]))
+  const whole = (stroops: bigint) => tidy(stroops - stroops % 10_000_000n)
+  assert.ok(landing.includes(`The issuer froze ${whole(held.USDC!)} USDC and ${whole(held.EURC!)} EURC`))
+  assert.ok(landing.includes(`The ${millions(held.XLM!)} million XLM can move`))
+})
 
 test('a request carries every transaction and memo the service needs', () => {
   for (const action of whoCanAct(yieldblox).filter(({ step }) => step === 'locate-orders')) {
