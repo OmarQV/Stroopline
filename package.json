@@ -8,7 +8,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test \"engine/test/*.test.ts\"",
+    "test": "node --test \"engine/test/*.test.ts\" \"web/test/*.test.ts\"",
     "typecheck": "tsc",
     "trace": "node engine/src/cli.ts trace",
     "case:save": "node engine/src/cli.ts save",
