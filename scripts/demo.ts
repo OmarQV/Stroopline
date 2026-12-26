@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
-import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
+import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Claimant, Keypair, Operation } from '@stellar/stellar-sdk'
 import { buildCase, checkFile, formatStroops, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
 import { amount, printCase, short } from '../engine/src/report.ts'
 import { openRegistry, REGISTRY, send } from '../demo/registry.ts'
@@ -38,6 +38,8 @@ const setup = await build(issuer.address, [
   ...[thief, hideout, exchange].map(({ address }) => Operation.changeTrust({ asset: dollar, source: address })),
   // SEP-29: this account asks for a memo with every payment, as exchanges do.
   Operation.manageData({ name: 'config.memo_required', value: '1', source: exchange.address }),
+  // Waits for the victim, so that the next transaction needs no signature but theirs.
+  Operation.createClaimableBalance({ asset: dollar, amount: STOLEN, claimants: [new Claimant(victim.address)] }),
 ])
 setup.sign(thiefKey, hideoutKey, exchangeKey)
 link(await issuer.send(setup))
@@ -47,10 +49,9 @@ console.table({ victim: victim.address, issuer: issuer.address, thief: thief.add
 step(`${STOLEN} ${dollar.code} leave the victim's account, and the thief moves them on`)
 const theft = await build(victim.address, [
   Operation.changeTrust({ asset: dollar }),
-  Operation.payment({ destination: victim.address, asset: dollar, amount: STOLEN, source: issuer.address }),
+  Operation.claimClaimableBalance({ balanceId: setup.getClaimableBalanceId(setup.operations.length - 1) }),
   Operation.payment({ destination: thief.address, asset: dollar, amount: STOLEN }),
 ])
-theft.sign(issuerKey)
 const stolen = await victim.send(theft)
 link(stolen)
 link(await thief.send(await build(thief.address, [Operation.payment({ destination: hideout.address, asset: dollar, amount: MOVED })])))
