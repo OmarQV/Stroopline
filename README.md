@@ -2,14 +2,15 @@
 
 **When money is stolen on Stellar, Stroopline shows where it is now, who can still stop it, and hands them a case they can check themselves.**
 
-> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The registry contract is [on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC), and one button in the web app runs a whole theft against it.
-> Being built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14–29, 2026).
+**[Try it live](https://stroopline.vercel.app/)** · [Guide for judges](docs/judges.md) · [Contract on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) · [Known limits](docs/limits.md)
+
+It works today: it reads mainnet, and the registry runs on testnet. Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), December 2026.
 
 ## Who it is for
 
 Support and compliance teams at wallets, anchors and small exchanges, and the asset issuers and services they need to reach.
 
-## Try it
+## How to run
 
 **In the browser:** open [stroopline.vercel.app](https://stroopline.vercel.app/) and press **Try it live**. It stages a theft on testnet and gets the money back, in about a minute and without a wallet. The page is in English and Spanish.
 
@@ -60,6 +61,8 @@ claude mcp add stroopline -- node /full/path/to/Stroopline/mcp/src/server.ts
 ```
 
 [Other agents, and what it cannot do](mcp/README.md)
+
+## Two real cases
 
 What the engine finds:
 
