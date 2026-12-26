@@ -14,7 +14,8 @@ export interface FileCheck {
   signedByVictim: boolean
 }
 
-function isValid(hash: string, { account, value }: CaseSignature): boolean {
+/** True if the account signed this case hash. */
+export function isSignatureValid(hash: string, { account, value }: CaseSignature): boolean {
   try {
     const signature = Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
     return Keypair.fromPublicKey(account).verifyMessage(messageFor(hash), signature)
@@ -27,7 +28,7 @@ function isValid(hash: string, { account, value }: CaseSignature): boolean {
 export async function checkFile({ case: subject, hash, signature }: CaseFile): Promise<FileCheck> {
   // Always against the hash of the contents, never the one the file claims.
   const actual = await hashCase(subject)
-  const valid = signature !== null && isValid(actual, signature)
+  const valid = signature !== null && isSignatureValid(actual, signature)
   return {
     hashMatches: actual === hash,
     signature: signature === null ? 'missing' : valid ? 'valid' : 'invalid',
