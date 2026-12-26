@@ -15,6 +15,7 @@ TypeScript library. Its only runtime dependency is the Stellar SDK, used for add
 | `src/file.ts` | Writes case files and strictly reads them |
 | `src/sign.ts`, `src/verify.ts` | SEP-53 signature of the hash, and the offline check of a file |
 | `src/recheck.ts` | Repeats a case from the ledger |
+| `src/report.ts` | Prints a case in the terminal |
 | `src/cli.ts` | `npm run trace`, `case:save` and `case:verify` |
 
 ## How it checks itself
