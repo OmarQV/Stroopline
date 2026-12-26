@@ -8,7 +8,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test \"engine/test/*.test.ts\" \"web/test/*.test.ts\"",
+    "test": "node --test \"engine/test/*.test.ts\" \"web/test/*.test.ts\" \"mcp/test/*.test.ts\"",
     "typecheck": "tsc",
     "trace": "node engine/src/cli.ts trace",
     "case:save": "node engine/src/cli.ts save",
@@ -21,13 +21,16 @@
   "devDependencies": {
     "@fontsource-variable/funnel-display": "^6.0.0",
     "@fontsource-variable/funnel-sans": "^6.0.0",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@stellar/varial-sdk": "^7.0.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^17.5.0"
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "axios": "^1.23.0",
