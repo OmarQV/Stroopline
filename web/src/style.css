@@ -1,0 +1,39 @@
+@import '@fontsource-variable/besley';
+@import '@fontsource-variable/public-sans';
+
+/* Ledger paper and ink. Colours say where money is: red moves, blue is frozen, green is back. */
+:root {
+  color-scheme: light;
+  --paper: #dfecdd;
+  --sheet: #f3f8f1;
+  --rule: #a9c4aa;
+  --wait: #cfe0ce;
+  --ink: #123a30;
+  --soft: #41635a;
+  --moving: #c8102e;
+  --frozen: #2f6fd0;
+  --service: #b87a00;
+  --unknown: #71827a;
+  --returned: #1b7f5c;
+  --display: 'Besley Variable', Rockwell, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 'Public Sans Variable', system-ui, sans-serif; }
+body > * { max-width: 72rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+h1 { font-size: clamp(2.1rem, 5.4vw, 3.9rem); line-height: 1.06; font-weight: 640; max-width: 25ch; margin: 0; }
+h2 { font-size: 1.65rem; line-height: 1.2; font-weight: 620; margin: 2.5rem 0 0.75rem; }
+h3 { font-size: 1.125rem; margin: 1.5rem 0 0.25rem; }
+p { margin: 0 0 0.75rem; max-width: 65ch; }
+a { color: inherit; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--frozen); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 2rem; padding-block: 1.25rem; }
+.top nav { display: flex; gap: 1.5rem; }
+.name { font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+footer { padding-block: 3rem; }
+
+.hero { padding-block: clamp(1rem, 3vw, 2.25rem) 2rem; }
+.lead { font-size: 1.25rem; margin: 1.25rem 0 2rem; max-width: 56ch; }
+.plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 clamp(2rem, 6vw, 5rem); }

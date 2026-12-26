@@ -14,11 +14,16 @@
     "case:save": "node engine/src/cli.ts save",
     "case:verify": "node engine/src/cli.ts verify",
     "demo": "node scripts/demo.ts",
+    "web": "vite web",
+    "web:build": "vite build web",
     "fixtures": "node scripts/save-fixtures.ts"
   },
   "devDependencies": {
+    "@fontsource-variable/besley": "^6.0.0",
+    "@fontsource-variable/public-sans": "^6.0.0",
     "@types/node": "^26.6.12",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
