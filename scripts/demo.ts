@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
 import { buildCase, checkFile, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
-import { printCase } from '../engine/src/report.ts'
+import { amount, printCase } from '../engine/src/report.ts'
 import { openRegistry, REGISTRY, send } from './registry.ts'
 import { build, horizon, NETWORK, prepare, withKey } from './testnet.ts'
 
@@ -76,3 +76,14 @@ const opened = await send(victim, (options) => registry.open(report, options))
 const caseId = { case_id: opened.value }
 link(opened)
 console.log(`   Registry ${REGISTRY}\n   Case     ${hex(opened.value)}`)
+
+step('The issuer sees it and freezes the account')
+link(await send(issuer, (options) => registry.acknowledge(caseId, options)))
+link(await issuer.send(await build(issuer.address, [
+  Operation.setTrustLineFlags({ trustor: target.account, asset: dollar, flags: { authorized: false } }),
+])))
+
+step('Someone with no part in the case asks the registry to check the freeze')
+const confirmed = await send(exchange, (options) => registry.confirm_freeze(caseId, options))
+link(confirmed)
+console.log(`   The asset itself says ${amount(confirmed.value)} ${dollar.code} are frozen`)
