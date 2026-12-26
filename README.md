@@ -102,3 +102,7 @@ What the engine finds:
 - No issuer has used it yet.
 
 [All known limits](docs/limits.md)
+
+## What is new
+
+Everything in this repository was written for this hackathon, from 24 December 2026 on. The idea of a blockchain case that others can check comes from Vector52, an earlier project of the author on Ethereum. No code was taken from it.
