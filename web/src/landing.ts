@@ -1,1 +1,60 @@
 import './style.css'
+import type { TheftEvent } from '../../demo/theft.ts'
+import { action, download, el, external, find, messageOf } from './dom.ts'
+
+const TRANSACTIONS: Record<Extract<TheftEvent, { kind: 'transaction' }>['what'], string> = {
+  prepared: 'Accounts', issued: 'Test dollar', stolen: 'Theft', moved: '900 moved', deposited: '100 paid', opened: 'Case opened',
+  acknowledged: 'Acknowledged', frozen: 'Frozen', confirmed: 'Freeze confirmed', refused: 'Refused payment', returned: '900 returned', closed: 'Case closed',
+}
+
+const stage = find('#stage'), flow = find('#flow'), list = find('#steps'), result = find('#result')
+const run = find<HTMLButtonElement>('#run')
+let current: HTMLElement
+
+async function play(): Promise<void> {
+  run.disabled = true
+  try {
+    // The Stellar SDK is large, so it loads only when someone starts.
+    const { runTheft, STEPS } = await import('../../demo/theft.ts')
+    const { writeCaseFile } = await import('../../engine/src/index.ts')
+    flow.className = 'flow'
+    result.replaceChildren()
+    const items = Object.fromEntries(Object.entries(STEPS).map(([step, title]) => [step, el('li', {}, el('span', {}, title))]))
+    list.replaceChildren(...Object.values(items))
+    stage.scrollIntoView({ block: 'start' })
+
+    let contents = '', name = ''
+    for await (const event of runTheft()) {
+      if (event.kind === 'step') {
+        current?.classList.replace('now', 'done')
+        current = items[event.step]!
+        current.className = 'now'
+      } else if (event.kind === 'transaction') {
+        flow.classList.add(event.what)
+        current.append(external(`https://stellar.expert/explorer/testnet/tx/${event.hash}`, TRANSACTIONS[event.what]))
+      } else if (event.kind === 'note') {
+        current.append(el('p', {}, event.text))
+      } else if (event.kind === 'signed') {
+        contents = writeCaseFile(event.file)
+        name = `stroopline-${event.file.hash.slice(0, 8)}.case.json`
+      } else if (event.kind === 'closed') {
+        current.classList.replace('now', 'done')
+        result.replaceChildren(
+          el('h2', {}, '900 of the 1,000 are back with the victim'),
+          el('p', {}, `The registry confirmed the freeze ${event.frozen} seconds after the case was opened. The other 100 reached the account that works like an exchange, and the case has the payment and the memo to claim them.`),
+          el('p', { className: 'small' }, 'One program played every part, so these seconds say nothing about how fast a real issuer answers.'),
+          el('div', { className: 'actions' },
+            action('Download the case', async () => download(name, contents)),
+          ),
+        )
+      }
+    }
+  } catch (error) {
+    current.className = 'failed'
+    current.append(el('p', { className: 'problem', role: 'alert' }, `${messageOf(error)}. Only test money was involved. Press “Try it live” to start again from zero.`))
+  } finally {
+    run.disabled = false
+  }
+}
+
+run.onclick = play

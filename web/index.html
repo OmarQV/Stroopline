@@ -20,9 +20,13 @@
     <section class="hero">
       <h1>Money stolen on Stellar? See where it is now, and who can still stop it.</h1>
       <p class="lead">Stroopline follows the payment on the public ledger, accounts for every stroop, and gives the issuer or the exchange a case they can check themselves.</p>
+      <div class="start">
+        <button id="run" class="big" type="button">Try it live</button>
+        <p>Stages the theft of 1,000 test dollars on Stellar’s test network and gets the money back. It takes about a minute and needs no wallet.</p>
+      </div>
     </section>
 
-    <section id="stage" class="stage" aria-label="A theft of 1,000 test dollars">
+    <section id="stage" class="stage" aria-label="Live theft on testnet">
       <div id="flow" class="flow">
         <!-- Each band is as wide as its money: 1,000 test dollars are 100 units. -->
         <svg class="hidden" width="0" height="0" aria-hidden="true">
@@ -85,6 +89,8 @@
           </g>
         </svg>
       </div>
+      <ol id="steps" class="steps"></ol>
+      <div id="result" aria-live="polite"></div>
     </section>
 
     <section class="real">

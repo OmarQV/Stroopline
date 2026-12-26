@@ -1,0 +1,35 @@
+type Child = Node | string | false | null
+
+/** Creates an element. Text always goes in as text, never as HTML: case files come from strangers. */
+export function el<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, props: Partial<HTMLElementTagNameMap[Tag]> = {}, ...children: Child[]): HTMLElementTagNameMap[Tag] {
+  const element = Object.assign(document.createElement(tag), props)
+  element.append(...children.filter((child) => child !== false && child !== null))
+  return element
+}
+
+export const find = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector)!
+
+export const external = (href: string, text: string) => el('a', { href, target: '_blank', rel: 'noreferrer' }, text)
+
+export const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
+
+/** A button that shows what went wrong next to itself and can be pressed again. */
+export function action(text: string, run: () => Promise<unknown>, className = ''): HTMLElement {
+  const problem = el('p', { className: 'problem', role: 'alert' })
+  const button = el('button', {
+    type: 'button', className,
+    async onclick() {
+      button.disabled = true
+      problem.textContent = ''
+      await run().catch((error) => (problem.textContent = messageOf(error)))
+      button.disabled = false
+    },
+  }, text)
+  return el('div', { className: 'action' }, button, problem)
+}
+
+export function download(name: string, contents: string): void {
+  const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }))
+  el('a', { href: url, download: name }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
