@@ -1,6 +1,11 @@
 /** A whole theft on testnet: the stolen payment, the case, the freeze and the money back. */
+import assert from 'node:assert/strict'
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
+import { buildCase, HorizonSource, whoCanAct } from '../engine/src/index.ts'
+import { printCase } from '../engine/src/report.ts'
 import { build, horizon, prepare, withKey } from './testnet.ts'
+
+const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151'
 
 let steps = 0
 const step = (title: string) => console.log(`\n${++steps}. ${title}`)
@@ -25,3 +30,22 @@ setup.sign(thiefKey, hideoutKey, exchangeKey)
 link(await issuer.send(setup))
 link(await issuer.send(await prepare(await build(issuer.address, [Operation.createStellarAssetContract({ asset: dollar })]))))
 console.table({ victim: victim.address, issuer: issuer.address, thief: thief.address, hideout: hideout.address, exchange: exchange.address })
+
+step(`${STOLEN} ${dollar.code} leave the victim's account, and the thief moves them on`)
+const theft = await build(victim.address, [
+  Operation.changeTrust({ asset: dollar }),
+  Operation.payment({ destination: victim.address, asset: dollar, amount: STOLEN, source: issuer.address }),
+  Operation.payment({ destination: thief.address, asset: dollar, amount: STOLEN }),
+])
+theft.sign(issuerKey)
+const stolen = await victim.send(theft)
+link(stolen)
+link(await thief.send(await build(thief.address, [Operation.payment({ destination: hideout.address, asset: dollar, amount: MOVED })])))
+link(await thief.send(await build(thief.address, [Operation.payment({ destination: exchange.address, asset: dollar, amount: DEPOSITED })], ORDER)))
+
+step('Follow the money and see who can act')
+const subject = await buildCase(await HorizonSource.open('testnet'), { victim: victim.address, receiver: thief.address, since: stolen.at })
+printCase(subject)
+assert.ok(subject.balances.every(({ unexplained }) => unexplained === 0n), 'Some of the money is unexplained')
+const target = whoCanAct(subject).find((action) => action.step === 'freeze')
+assert.ok(target, 'There is nothing to freeze')
