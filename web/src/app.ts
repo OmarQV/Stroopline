@@ -2,9 +2,9 @@ import './shell.ts'
 import cases from '../../fixtures/cases.json'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
-import { openRegistry } from '../../demo/registry.ts'
+import { findCase } from '../../demo/registry.ts'
 import {
-  buildCase, checkFile, FixtureSource, fromHex, hashCase, HorizonSource, readCaseFile, recheck, toHex, type Case, type Network,
+  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, readCaseFile, recheck, toHex, type Case, type Network,
 } from '../../engine/src/index.ts'
 import { caseView } from './case-view.ts'
 import { connected } from './connect.ts'
@@ -68,10 +68,9 @@ const STATUS = () => ({
 })
 
 async function registered(id: string): Promise<Node[]> {
-  const registry = await openRegistry()
-  const found = (await registry.get({ case_id: fromHex(id) }, {})).result
-  if (found.isErr()) throw new Said(say('There is no case with that number in the testnet registry', 'No hay ningún caso con ese número en el registro de testnet'))
-  const { status, case_hash, opened_at, acknowledged_at, freeze_confirmed_at, closed_at } = found.unwrap()
+  const found = await findCase(id)
+  if (!found) throw new Said(say('There is no case with that number in the testnet registry', 'No hay ningún caso con ese número en el registro de testnet'))
+  const { status, case_hash, opened_at, acknowledged_at, freeze_confirmed_at, closed_at } = found
   const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text}: ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
   return [
     el('h2', {}, `${say('In the registry', 'En el registro')}: ${STATUS()[status.tag]}`),
