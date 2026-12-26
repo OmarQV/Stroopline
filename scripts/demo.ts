@@ -1,4 +1,7 @@
-/** A whole theft on testnet: the stolen payment, the case, the freeze and the money back. */
+/**
+ * A whole theft on testnet: the stolen payment, the case, the freeze and the money back.
+ * With an address, the victim is that account and signs with its own wallet.
+ */
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
@@ -6,6 +9,7 @@ import { buildCase, checkFile, formatStroops, hashCase, HorizonSource, whoCanAct
 import { amount, printCase, short } from '../engine/src/report.ts'
 import { openRegistry, REGISTRY, send } from './registry.ts'
 import { build, horizon, NETWORK, prepare, Rejected, withKey } from './testnet.ts'
+import { withWallet } from './wallet.ts'
 
 const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151'
 
@@ -17,14 +21,20 @@ const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex')
 // Disposable accounts. Their keys live only while this runs.
 const issuerKey = Keypair.random(), thiefKey = Keypair.random(), hideoutKey = Keypair.random(), exchangeKey = Keypair.random()
 const issuer = withKey(issuerKey), thief = withKey(thiefKey), hideout = withKey(hideoutKey), exchange = withKey(exchangeKey)
-const victim = withKey(Keypair.random())
+const wallet = process.argv[2]
+const victim = wallet ? withWallet(wallet) : withKey(Keypair.random())
 const dollar = new Asset('TESTUSD', issuer.address)
+
+if (wallet && !(await horizon.loadAccount(wallet).then(() => true, () => false))) {
+  console.error(`Could not find the account ${wallet} on testnet`)
+  process.exit(1)
+}
 
 step('Create the accounts and a test dollar that its issuer can freeze and claw back')
 await horizon.friendbot(issuer.address).call()
 const setup = await build(issuer.address, [
   Operation.setOptions({ setFlags: AuthRevocableFlag | AuthClawbackEnabledFlag }),
-  ...[victim, thief, hideout, exchange].map(({ address }) => Operation.createAccount({ destination: address, startingBalance: '20' })),
+  ...[...(wallet ? [] : [victim]), thief, hideout, exchange].map(({ address }) => Operation.createAccount({ destination: address, startingBalance: '20' })),
   ...[thief, hideout, exchange].map(({ address }) => Operation.changeTrust({ asset: dollar, source: address })),
   // SEP-29: this account asks for a memo with every payment, as exchanges do.
   Operation.manageData({ name: 'config.memo_required', value: '1', source: exchange.address }),
