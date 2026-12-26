@@ -2,7 +2,7 @@
 
 **When money is stolen on Stellar, Stroopline shows where it is now, who can still stop it, and hands them a case they can check themselves.**
 
-> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The registry contract is written and tested, but not on testnet yet. The web app is not built yet.
+> **Status: in progress.** The engine follows two real incidents, says who can act, and writes cases that anyone can verify. The registry contract is [on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC), and one command runs a whole theft against it. The web app is not built yet.
 > Being built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (December 14–29, 2026).
 
 ## Who it is for
@@ -29,6 +29,18 @@ npm run case:verify mb.case.json
 
 Change any digit in `mb.case.json` and verify it again: it fails.
 
+### A whole theft on testnet
+
+```bash
+npm run demo
+```
+
+In about a minute, on the real network: 1,000 test dollars are stolen and moved, the case is built, signed and opened in the registry, the issuer freezes the account, the thief's next payment is refused, and 900 go back to the victim. Every account is created for the run and forgotten afterwards. Every step prints its transaction. If testnet fails halfway, run it again: it starts from zero.
+
+To be the victim with your own wallet, pass your testnet address: `npm run demo G...`. You sign three transactions and one message in [Stellar Lab](https://lab.stellar.org). The key never leaves your wallet.
+
+[Contract, transactions and costs of one run](docs/testnet.md)
+
 What the engine finds:
 
 | | Mercado Bitcoin, 2 Nov 2026 | YieldBlox, 22 Feb 2026 |
@@ -44,8 +56,8 @@ What the engine finds:
 1. Follows reported funds from one account, using public ledger data. ✅
 2. Balances every asset: received + converted in = held + delivered + converted out + fees + unexplained. ✅
 3. Says who can act on each part, with the transactions and memos they need. ✅
-4. Exports a case that anyone can re-run and compare. ✅ The engine can sign it; signing with a wallet comes with the web app.
-5. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. Written and tested, not deployed yet.
+4. Exports a case that anyone can re-run and compare. ✅ The victim signs it with their own key or wallet.
+5. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. ✅ On testnet.
 
 ## Structure
 
@@ -53,10 +65,10 @@ What the engine finds:
 |---|---|
 | [`engine`](engine) | Tracing, balancing, who can act, the case file and its verifier |
 | [`fixtures`](fixtures) | Saved public data from two real 2026 incidents |
-| [`scripts`](scripts) | Saves the fixtures. Later, testnet deployment and full demo |
-| [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests. Not deployed yet |
+| [`scripts`](scripts) | The full demo on testnet, and the script that saves the fixtures |
+| [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
 | [`web`](web) | Report, view and verify a case (not started) |
-| [`docs`](docs) | Limits, testnet evidence and judge guide (not started) |
+| [`docs`](docs) | Contract and transactions on testnet |
 
 ## Limits
 
