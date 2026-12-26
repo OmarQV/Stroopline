@@ -2,7 +2,7 @@ import { hashCase, whoCanAct, writeCaseFile, type Action, type Case, type CaseFi
 import { amount, short } from '../../engine/src/report.ts'
 import { action as button, download, el, external } from './dom.ts'
 import { signCase } from './wallet.ts'
-import { advice, code, request, STATE_OF, STATES, tidy, when, type State } from './words.ts'
+import { advice, code, nameOf, request, STATE_OF, STATES, tidy, when } from './words.ts'
 
 const explorer = ({ network }: Case) => `https://stellar.expert/explorer/${network === 'mainnet' ? 'public' : 'testnet'}`
 const total = (parts: Action[]) => parts.reduce((sum, { stroops }) => sum + stroops, 0n)
@@ -26,11 +26,11 @@ function table(caption: string, headings: string[], rows: (Node | string)[][]): 
 /** One bar per asset: every part of the reported money, by what can be done about it. */
 function bar(asset: string, actions: Action[]): HTMLElement {
   const all = total(actions)
-  const parts = (Object.keys(STATES) as State[])
+  const parts = STATES
     .map((state) => ({ state, stroops: total(actions.filter(({ step }) => STATE_OF[step] === state)) }))
     .filter(({ stroops }) => stroops > 0n)
   const strip = el('div', { className: 'strip', ariaHidden: 'true' }, ...parts.map(({ state, stroops }) => {
-    const part = el('span', { className: state, title: `${STATES[state]}: ${tidy(stroops)}` })
+    const part = el('span', { className: state, title: `${nameOf(state)}: ${tidy(stroops)}` })
     part.style.flexGrow = String(Number(stroops * 10_000n / all))
     return part
   }))
@@ -38,7 +38,7 @@ function bar(asset: string, actions: Action[]): HTMLElement {
     el('h3', { title: asset }, `${tidy(all)} ${code(asset)}`),
     strip,
     el('ul', { className: 'key' }, ...parts.map(({ state, stroops }) =>
-      el('li', { className: state }, `${STATES[state]}: `, el('b', {}, tidy(stroops))))),
+      el('li', { className: state }, `${nameOf(state)}: `, el('b', {}, tidy(stroops))))),
   )
 }
 
@@ -50,7 +50,7 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
   }, 'quiet')
   return el('li', { className: STATE_OF[step] },
     el('h3', {}, `${tidy(stroops)} ${code(asset)}`),
-    el('p', {}, STATES[STATE_OF[step]], ', in ', accountLink(subject, account), name ? ` (${name})` : ''),
+    el('p', {}, nameOf(STATE_OF[step]), ', in ', accountLink(subject, account), name ? ` (${name})` : ''),
     el('p', {}, advice(action)),
     otherMoney !== null && otherMoney > 0n && el('p', { className: 'small' }, `The same balance holds ${tidy(otherMoney)} that is not part of the report.`),
     payments.length > 0 && el('details', {},

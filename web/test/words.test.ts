@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildCase, FixtureSource, whoCanAct, XLM, type Action, type Case } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
+import { speak } from '../src/lang.ts'
 import { advice, request, tidy } from '../src/words.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -48,4 +49,14 @@ test('nobody is asked to freeze what cannot be frozen, and a guess is said to be
 
 test('amounts lose their trailing zeros and nothing else', () => {
   assert.deepEqual([10_000_000_000n, 10_005_000_000n, 1n, 0n].map(tidy), ['1,000', '1,000.5', '0.0000001', '0'])
+})
+
+test('Spanish keeps the names and the counts', () => {
+  speak('es')
+  try {
+    assert.equal(advice(whoCanAct(mercadoBitcoin).find(({ step }) => step === 'keep-frozen')!), 'Pide a circle.com que lo mantenga congelado.')
+    assert.match(advice(whoCanAct(yieldblox).find(({ name }) => name === 'ChangeNow')!), /ChangeNow .*17 pagos/)
+  } finally {
+    speak('en')
+  }
 })

@@ -1,15 +1,19 @@
 /** What a case says, in plain sentences. No page here, so the tests run in Node. */
 import { XLM, type Action, type Case, type Step } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
+import { say } from './lang.ts'
 
-export const STATES = {
-  moving: 'Can still move',
-  frozen: 'Frozen by its issuer',
-  service: 'Someone can look it up',
-  unknown: 'The trail stops here',
-  returned: 'Back with the victim',
-} as const
-export type State = keyof typeof STATES
+/** What can be done about a part of the money, in the order it is shown. */
+export const STATES = ['moving', 'frozen', 'service', 'unknown', 'returned'] as const
+export type State = (typeof STATES)[number]
+
+export const nameOf = (state: State): string => ({
+  moving: say('Can still move', 'Todavía se puede mover'),
+  frozen: say('Frozen by its issuer', 'Congelado por su emisor'),
+  service: say('Someone can look it up', 'Alguien puede buscarlo'),
+  unknown: say('The trail stops here', 'El rastro termina aquí'),
+  returned: say('Back with the victim', 'De vuelta con la víctima'),
+})[state]
 
 export const STATE_OF: Record<Step, State> = {
   freeze: 'moving', watch: 'moving', 'claw-back': 'frozen', 'keep-frozen': 'frozen', 'locate-orders': 'service', review: 'unknown', none: 'returned',
@@ -21,37 +25,43 @@ export const tidy = (stroops: bigint): string => amount(stroops).replace(/\.?0+$
 export const when = (iso: string): string => `${iso.slice(0, 10)} ${iso.slice(11, 19)}`
 
 export function advice({ step, who, name, certainty, asset, payments }: Action): string {
-  const issuer = name ?? 'the issuer'
-  const lookUp = payments.length === 1 ? 'this payment' : `these ${payments.length} payments`
+  const issuer = name ?? say('the issuer', 'el emisor'), aIssuer = name ? `a ${name}` : 'al emisor'
+  const lookUp = payments.length === 1 ? say('this payment', 'este pago') : say(`these ${payments.length} payments`, `estos ${payments.length} pagos`)
   switch (step) {
-    case 'freeze': return `Ask ${issuer} to freeze it now, before it moves again.`
-    case 'claw-back': return `Ask ${issuer} to take it back. It is already frozen.`
-    case 'keep-frozen': return `Ask ${issuer} to keep it frozen.`
-    case 'watch': return `${asset === XLM ? 'Nobody can freeze XLM' : 'Its issuer cannot freeze it'}. Watch the account, and warn exchanges before it reaches them.`
+    case 'freeze': return say(`Ask ${issuer} to freeze it now, before it moves again.`, `Pide ${aIssuer} que lo congele ya, antes de que se mueva otra vez.`)
+    case 'claw-back': return say(`Ask ${issuer} to take it back. It is already frozen.`, `Pide ${aIssuer} que lo recupere. Ya está congelado.`)
+    case 'keep-frozen': return say(`Ask ${issuer} to keep it frozen.`, `Pide ${aIssuer} que lo mantenga congelado.`)
+    case 'watch': return asset === XLM
+      ? say('Nobody can freeze XLM. Watch the account, and warn exchanges before it reaches them.', 'Nadie puede congelar XLM. Vigila la cuenta y avisa a las casas de cambio antes de que les llegue.')
+      : say('Its issuer cannot freeze it. Watch the account, and warn exchanges before it reaches them.', 'Su emisor no puede congelarlo. Vigila la cuenta y avisa a las casas de cambio antes de que les llegue.')
     case 'locate-orders':
-      if (who === 'issuer') return `The tokens went back to their issuer. Ask it about ${lookUp}.`
-      if (certainty === 'labelled') return `Ask ${name} to look up ${lookUp}.`
-      return `This account is used the way exchanges use theirs, but nobody has confirmed it. Find out who runs it and ask about ${lookUp}.`
-    case 'review': return 'Someone has to look at where it went from here.'
-    case 'none': return 'Nothing to do.'
+      if (who === 'issuer') return say(`The tokens went back to their issuer. Ask it about ${lookUp}.`, `Los tokens volvieron a su emisor. Pregúntale por ${lookUp}.`)
+      if (certainty === 'labelled') return say(`Ask ${name} to look up ${lookUp}.`, `Pide a ${name} que busque ${lookUp}.`)
+      return say(
+        `This account is used the way exchanges use theirs, but nobody has confirmed it. Find out who runs it and ask about ${lookUp}.`,
+        `Esta cuenta se usa como las de una casa de cambio, pero nadie lo ha confirmado. Averigua quién la maneja y pregunta por ${lookUp}.`,
+      )
+    case 'review': return say('Someone has to look at where it went from here.', 'Alguien tiene que revisar adónde fue desde aquí.')
+    case 'none': return say('Nothing to do.', 'No hay nada que hacer.')
   }
 }
 
 /** Ready to paste into an email or a support form. */
 export function request(action: Action, subject: Case, hash: string): string {
+  const none = say('none', 'ninguno'), missing = say('not recorded', 'sin registrar')
   return [
-    `Reported theft on Stellar ${subject.network}`,
+    say(`Reported theft on Stellar ${subject.network}`, `Robo reportado en Stellar ${subject.network}`),
     '',
     `${amount(action.stroops)} ${action.asset}`,
-    `Account: ${action.account}`,
+    `${say('Account', 'Cuenta')}: ${action.account}`,
     advice(action),
-    ...(action.payments.length ? ['', 'Payments:'] : []),
+    ...(action.payments.length ? ['', say('Payments:', 'Pagos:')] : []),
     ...action.payments.map(({ at, stroops, memo, tx }) =>
-      `- ${when(at)} UTC, ${amount(stroops)} ${code(action.asset)}, memo ${memo ?? 'none'}, transaction ${tx ?? 'not recorded'}`),
+      `- ${when(at)} UTC, ${amount(stroops)} ${code(action.asset)}, memo ${memo ?? none}, ${say('transaction', 'transacción')} ${tx ?? missing}`),
     '',
-    `Taken from ${subject.input.victim}`,
-    `First received by ${subject.input.receiver}`,
-    `Read up to ledger ${subject.asOfLedger}. SHA-256 of the case: ${hash}`,
-    'This is a report, not an accusation. Check it yourself: https://github.com/OmarQV/Stroopline',
+    `${say('Taken from', 'Salió de')} ${subject.input.victim}`,
+    `${say('First received by', 'Lo recibió primero')} ${subject.input.receiver}`,
+    say(`Read up to ledger ${subject.asOfLedger}. SHA-256 of the case: ${hash}`, `Leído hasta el ledger ${subject.asOfLedger}. SHA-256 del caso: ${hash}`),
+    say('This is a report, not an accusation. Check it yourself:', 'Esto es un reporte, no una acusación. Compruébalo tú mismo:') + ' https://github.com/OmarQV/Stroopline',
   ].join('\n')
 }
