@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Keypair, Operation } from '@stellar/stellar-sdk'
-import { buildCase, checkFile, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
-import { amount, printCase } from '../engine/src/report.ts'
+import { buildCase, checkFile, formatStroops, hashCase, HorizonSource, whoCanAct, writeCaseFile, type CaseFile } from '../engine/src/index.ts'
+import { amount, printCase, short } from '../engine/src/report.ts'
 import { openRegistry, REGISTRY, send } from './registry.ts'
 import { build, horizon, NETWORK, prepare, Rejected, withKey } from './testnet.ts'
 
@@ -96,3 +96,25 @@ const refused = await hideout.send(escape).then(() => assert.fail('The money mov
 })
 link(refused)
 console.log(`   Refused by the network: ${refused.codes.join(', ')}`)
+
+step('The issuer claws the money back and returns it to the victim')
+const recovered = formatStroops(target.stroops)
+link(await issuer.send(await build(issuer.address, [
+  Operation.clawback({ asset: dollar, from: target.account, amount: recovered }),
+  Operation.payment({ destination: victim.address, asset: dollar, amount: recovered }),
+])))
+
+step('The victim closes the case')
+link(await send(victim, (options) => registry.close(caseId, options)))
+const closed = (await registry.get(caseId, {})).result.unwrap()
+assert.equal(closed.status.tag, 'Closed')
+assert.equal(hex(closed.case_hash), hash)
+const after = (time?: bigint) => `${time! - closed.opened_at} s after opening`
+console.table({
+  acknowledged: after(closed.acknowledged_at),
+  'freeze confirmed': after(closed.freeze_confirmed_at),
+  closed: after(closed.closed_at),
+  returned: `${amount(target.stroops)} ${dollar.code}`,
+  'still to claim': `${DEPOSITED} ${dollar.code} from ${short(exchange.address)}, "${ORDER}"`,
+})
+console.log(`Check the case yourself: npm run case:verify ${path}`)
