@@ -51,6 +51,16 @@ To be the victim with your own wallet, use the second button of the web app. In 
 
 [Contract, transactions and costs of one run](docs/testnet.md)
 
+### From an AI agent
+
+[`mcp`](mcp) is a local server that gives an agent four tools: follow a theft, save the case, check a case and look one up. It reads public data, asks for no key and signs nothing.
+
+```bash
+claude mcp add stroopline -- node /full/path/to/Stroopline/mcp/src/server.ts
+```
+
+[Other agents, and what it cannot do](mcp/README.md)
+
 What the engine finds:
 
 | | Mercado Bitcoin, 2 Nov 2026 | YieldBlox, 22 Feb 2026 |
@@ -79,6 +89,7 @@ What the engine finds:
 | [`scripts`](scripts) | The demo in the terminal, and the script that saves the fixtures |
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
 | [`web`](web) | Live theft, tracing, case view and verifier, in the browser |
+| [`mcp`](mcp) | The engine as tools for an AI agent |
 | [`docs`](docs) | Contract and transactions on testnet |
 
 ## Limits
