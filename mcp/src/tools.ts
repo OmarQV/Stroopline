@@ -3,8 +3,9 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { extname, isAbsolute } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod'
+import { findCase } from '../../demo/registry.ts'
 import {
-  buildCase, checkFile, hashCase, HorizonSource, readCaseFile, recheck, whoCanAct, writeCaseFile, type Case, type Source,
+  buildCase, checkFile, hashCase, HorizonSource, readCaseFile, recheck, toHex, whoCanAct, writeCaseFile, type Case, type Source,
 } from '../../engine/src/index.ts'
 import { advice, nameOf, STATE_OF, tidy } from '../../web/src/words.ts'
 
@@ -106,6 +107,28 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
       first_differences: differences.slice(0, 10),
       different_today: changes,
       what_the_file_says: summary(received.case, received.hash),
+    })
+  })
+
+  server.registerTool('find_case', {
+    title: 'Look up a case in the registry',
+    description: 'Looks up a case by its number in the Stroopline registry on Stellar testnet: when it was opened, seen by the issuer, confirmed as frozen and closed.',
+    inputSchema: z.object({ case_id: sha256.describe('Number of the case in the registry') }),
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, async ({ case_id }) => {
+    const found = await findCase(case_id)
+    if (!found) return text('There is no case with that number in the testnet registry.')
+    const time = (seconds?: bigint) => (seconds === undefined ? null : new Date(Number(seconds) * 1000).toISOString())
+    return text({
+      status: found.status.tag,
+      sha256_of_the_case: toHex(found.case_hash),
+      account: found.account,
+      asset_contract: found.asset,
+      opened_at: time(found.opened_at),
+      acknowledged_at: time(found.acknowledged_at),
+      freeze_confirmed_at: time(found.freeze_confirmed_at),
+      frozen_amount: found.frozen_amount === undefined ? null : tidy(found.frozen_amount),
+      closed_at: time(found.closed_at),
     })
   })
 
