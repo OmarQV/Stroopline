@@ -11,7 +11,7 @@ Support and compliance teams at wallets, anchors and small exchanges, and the as
 
 ## Try it
 
-**In the browser:** open [omarqv.github.io/Stroopline](https://omarqv.github.io/Stroopline/) and press **Try it live**. It stages a theft on testnet and gets the money back, in about a minute and without a wallet.
+**In the browser:** open [stroopline.vercel.app](https://stroopline.vercel.app/) and press **Try it live**. It stages a theft on testnet and gets the money back, in about a minute and without a wallet. The page is in English and Spanish.
 
 **On your computer:** needs Node 22.18 or newer.
 
@@ -37,7 +37,7 @@ Change any digit in `mb.case.json` and verify it again: it fails.
 npm run web
 ```
 
-It opens the two real cases, follows any account on mainnet, checks the case files people send you, and looks up cases in the registry. It has no server: everything runs in the page.
+It opens the two real cases, follows any account on mainnet, checks the case files people send you, and looks up cases in the registry. It has no server: everything runs in the page. Each dot you see is money: one test dollar in the live theft, a thousandth of the reported amount in a case.
 
 ### A whole theft on testnet
 
