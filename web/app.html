@@ -3,66 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Follow or check a case: Stroopline</title>
+  <title data-es="Seguir o comprobar un caso: Stroopline">Follow or check a case: Stroopline</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script type="module" src="/src/app.ts"></script>
 </head>
 <body>
   <header class="top">
-    <a class="name" href="./">Stroopline</a>
+    <a class="name" href="./"><img src="/favicon.svg" alt="" width="28" height="28">Stroopline</a>
     <nav>
-      <a href="./app.html" aria-current="page">Follow or check a case</a>
-      <a href="https://github.com/OmarQV/Stroopline">Code</a>
+      <a href="./#stage" data-es="Demo en vivo">Live demo</a>
+      <a href="./app.html" aria-current="page" data-es="Abrir la app">Open the app</a>
     </nav>
+    <div class="tools">
+      <div class="langs" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
+      </div>
+      <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
+    </div>
   </header>
+  <div id="wallet-box" class="wallet-box" popover></div>
 
   <main>
     <section class="opening">
-      <h1>Follow a theft, or check a case someone sent you</h1>
+      <h1 data-es="Sigue un robo, o comprueba un caso que te enviaron">Follow a theft, or check a case someone sent you</h1>
       <div class="ways">
-        <form id="follow">
-          <h2>Follow stolen money</h2>
-          <label>Network
-            <select name="network"><option value="mainnet">Mainnet (only reads)</option><option value="testnet">Testnet</option></select>
+        <form id="follow" class="card">
+          <h2 data-es="Seguir dinero robado">Follow stolen money</h2>
+          <label><span data-es="Cuenta de donde salió">Account it was taken from</span>
+            <input name="victim" required pattern="\s*[GC][A-Z2-7]{55}\s*" title="A Stellar address: 56 characters, starting with G or C" data-es-title="Una dirección de Stellar: 56 caracteres, empieza con G o C" placeholder="G…" autocomplete="off" spellcheck="false">
           </label>
-          <label>Account it was taken from
-            <input name="victim" required pattern="\s*[GC][A-Z2-7]{55}\s*" title="A Stellar address: 56 characters, starting with G or C" autocomplete="off" spellcheck="false">
+          <label><span data-es="Primera cuenta que lo recibió">First account that received it</span>
+            <input name="receiver" required pattern="\s*G[A-Z2-7]{55}\s*" title="A Stellar account: 56 characters, starting with G" data-es-title="Una cuenta de Stellar: 56 caracteres, empieza con G" placeholder="G…" autocomplete="off" spellcheck="false">
           </label>
-          <label>First account that received it
-            <input name="receiver" required pattern="\s*G[A-Z2-7]{55}\s*" title="A Stellar account: 56 characters, starting with G" autocomplete="off" spellcheck="false">
-          </label>
-          <label>From this moment on, in UTC
-            <input name="since" type="datetime-local" step="1" required>
-          </label>
-          <button>Follow the money</button>
+          <div class="pair">
+            <label><span data-es="Desde este momento, en UTC">From this moment on, in UTC</span>
+              <input name="since" type="datetime-local" step="1" required>
+            </label>
+            <label><span data-es="Red">Network</span>
+              <select name="network"><option value="mainnet" data-es="Principal (solo lee)">Mainnet (only reads)</option><option value="testnet" data-es="De pruebas">Testnet</option></select>
+            </label>
+          </div>
+          <button data-es="Seguir el dinero">Follow the money</button>
         </form>
 
-        <div>
+        <div class="card">
+          <h2 data-es="Comprobar un caso">Check a case</h2>
           <form id="check">
-            <h2>Check a case</h2>
-            <label>Case file you received
+            <label class="drop"><span data-es="Archivo del caso que recibiste">Case file you received</span>
               <input name="file" type="file" accept=".json,application/json" required>
             </label>
           </form>
           <form id="lookup">
-            <label>Case number in the testnet registry
-              <input name="id" required pattern="\s*[0-9a-f]{64}\s*" title="64 hexadecimal digits" autocomplete="off" spellcheck="false">
+            <label><span data-es="Número de caso en el registro de testnet">Case number in the testnet registry</span>
+              <input name="id" required pattern="\s*[0-9a-f]{64}\s*" title="64 characters, digits and the letters a to f" data-es-title="64 caracteres: números y letras de la a a la f" autocomplete="off" spellcheck="false">
             </label>
-            <button>Look it up</button>
+            <button class="quiet" data-es="Buscarlo">Look it up</button>
           </form>
-          <h2>Open a real theft</h2>
-          <p>Saved public data from two incidents of 2026.</p>
-          <p><a href="#yieldblox">YieldBlox, 22 February</a></p>
-          <p><a href="#mercado-bitcoin">Mercado Bitcoin, 2 November</a></p>
         </div>
       </div>
+      <p class="saved"><span data-es="O abre un robo real de 2026:">Or open a real theft of 2026:</span> <a class="button quiet" href="#yieldblox">YieldBlox</a> <a class="button quiet" href="#mercado-bitcoin">Mercado Bitcoin</a></p>
     </section>
 
     <section id="output"></section>
   </main>
 
   <footer>
-    <p>Everything runs in this page. It asks public Stellar servers for ledger data, and nothing you open or type is uploaded anywhere else.</p>
+    <p data-es="Todo funciona en esta página. Pide datos del ledger a servidores públicos de Stellar, y nada de lo que abres o escribes se envía a otro lugar.">Everything runs in this page. It asks public Stellar servers for ledger data, and nothing you open or type is uploaded anywhere else.</p>
   </footer>
 </body>
 </html>

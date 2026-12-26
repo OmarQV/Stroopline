@@ -1,4 +1,4 @@
-import './landing.css'
+import './shell.ts'
 import cases from '../../fixtures/cases.json'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
@@ -7,17 +7,20 @@ import {
   buildCase, checkFile, FixtureSource, fromHex, hashCase, HorizonSource, readCaseFile, recheck, toHex, type Case, type Network,
 } from '../../engine/src/index.ts'
 import { caseView } from './case-view.ts'
-import { el, find, messageOf } from './dom.ts'
+import { connected } from './connect.ts'
+import { el, external, find, messageOf, Said } from './dom.ts'
+import { say } from './lang.ts'
 import { when } from './words.ts'
 
 const output = find('#output')
 const SAVED = { yieldblox, 'mercado-bitcoin': mercadoBitcoin }
 
 /** Shows the last thing asked for, even if an earlier one answers later. */
-let asked = 0
-async function show(waiting: string, work: () => Promise<(Node | string)[]>): Promise<void> {
+let asked = 0, again = () => {}
+async function show(waiting: () => string, work: () => Promise<(Node | string)[]>): Promise<void> {
   const turn = ++asked
-  output.replaceChildren(el('p', { role: 'status' }, waiting))
+  again = () => void show(waiting, work)
+  output.replaceChildren(el('p', { role: 'status', className: 'waiting' }, waiting()))
   output.scrollIntoView({ block: 'start' })
   const nodes = await work().catch((error) => [el('p', { className: 'problem', role: 'alert' }, messageOf(error))])
   if (turn !== asked) return
@@ -32,35 +35,51 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
   const file = readCaseFile(contents)
   const { hashMatches, signature, signedByVictim } = await checkFile(file)
   const checks = el('ul', { className: 'checks' },
-    check(hashMatches ? 'yes' : 'no', hashMatches ? 'Nobody changed it after its hash was written' : 'It was changed after its hash was written'),
-    signature === 'missing' ? check('no', 'Nobody signed it')
-      : signature === 'invalid' ? check('no', 'Its signature is not valid for these contents')
-        : signedByVictim ? check('yes', 'Signed with the key of the account that lost the money')
-          : check('no', `Signed with the key of another account: ${file.signature!.account}`),
+    check(hashMatches ? 'yes' : 'no', hashMatches ? say('Nobody changed it after its hash was written', 'Nadie lo cambió después de escribir su huella') : say('It was changed after its hash was written', 'Lo cambiaron después de escribir su huella')),
+    signature === 'missing' ? check('no', say('Nobody signed it', 'Nadie lo firmó'))
+      : signature === 'invalid' ? check('no', say('Its signature is not valid for these contents', 'Su firma no es válida para este contenido'))
+        : signedByVictim ? check('yes', say('Signed with the key of the account that lost the money', 'Firmado con la clave de la cuenta que perdió el dinero'))
+          : check('no', say(`Signed with the key of another account: ${file.signature!.account}`, `Firmado con la clave de otra cuenta: ${file.signature!.account}`)),
   )
-  const ledger = check('open', `Repeating it on ${file.case.network}, from public data`)
+  const ledger = check('open', say(`Repeating it on ${file.case.network}, from public data`, `Repitiéndolo en ${file.case.network}, con datos públicos`))
   checks.append(ledger)
   HorizonSource.open(file.case.network, file.case.asOfLedger).then((source) => recheck(source, file.case)).then(({ differences, changes }) => {
     ledger.replaceWith(
-      differences.length === 0 ? check('yes', 'The ledger gives the same case')
-        : check('no', `The ledger does not give this case. First difference, in ${differences[0]!.where}: the case says ${differences[0]!.inCase}, the ledger ${differences[0]!.onLedger}`),
-      ...changes.map(({ account, what, inCase, today }) => check('open', `Changed since: ${what} of ${account.slice(0, 8)}…, from “${inCase}” to “${today}”`)),
+      differences.length === 0 ? check('yes', say('The ledger gives the same case', 'El ledger da el mismo caso'))
+        : check('no', say(
+          `The ledger does not give this case. First difference, in ${differences[0]!.where}: the case says ${differences[0]!.inCase}, the ledger ${differences[0]!.onLedger}`,
+          `El ledger no da este caso. Primera diferencia, en ${differences[0]!.where}: el caso dice ${differences[0]!.inCase} y el ledger ${differences[0]!.onLedger}`,
+        )),
+      ...changes.map(({ account, what, inCase, today }) => check('open', say(
+        `Changed since: ${what} of ${account.slice(0, 8)}…, from “${inCase}” to “${today}”`,
+        `Cambió desde entonces: ${CHANGED[what]} de ${account.slice(0, 8)}…, de «${inSpanish(inCase)}» a «${inSpanish(today)}»`,
+      ))),
     )
-  }, (error) => ledger.replaceWith(check('open', `Could not repeat it: ${messageOf(error)}`)))
-  return [el('h2', {}, 'Can you trust this file?'), checks, await caseView(file)]
+  }, (error) => ledger.replaceWith(check('open', `${say('Could not repeat it', 'No se pudo repetir')}. ${messageOf(error)}`)))
+  return [el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks, await caseView(file)]
 }
+
+/** What the engine says about a change, for the Spanish page. */
+const CHANGED = { balance: 'el saldo', freeze: 'el congelamiento', label: 'la etiqueta', issuer: 'el emisor' }
+const inSpanish = (state: string) => state.replace('not frozen', 'sin congelar').replace('frozen', 'congelado').replace('does not apply', 'no aplica')
+
+const STATUS = () => ({
+  Open: say('open', 'abierto'), Acknowledged: say('acknowledged', 'recibido'), Frozen: say('frozen', 'congelado'), Closed: say('closed', 'cerrado'),
+})
 
 async function registered(id: string): Promise<Node[]> {
   const registry = await openRegistry()
   const found = (await registry.get({ case_id: fromHex(id) }, {})).result
-  if (found.isErr()) throw new Error('There is no case with that number in the testnet registry')
+  if (found.isErr()) throw new Said(say('There is no case with that number in the testnet registry', 'No hay ningún caso con ese número en el registro de testnet'))
   const { status, case_hash, opened_at, acknowledged_at, freeze_confirmed_at, closed_at } = found.unwrap()
-  const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text} on ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
+  const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text}: ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
   return [
-    el('h2', {}, `In the registry: ${status.tag.toLowerCase()}`),
-    el('ul', { className: 'checks' }, at('Opened', opened_at), at('Acknowledged by the issuer', acknowledged_at),
-      at('Freeze confirmed by the asset itself', freeze_confirmed_at), at('Closed', closed_at)),
-    el('p', { className: 'small hash' }, `SHA-256 of the case: ${toHex(case_hash)}`),
+    el('h2', {}, `${say('In the registry', 'En el registro')}: ${STATUS()[status.tag]}`),
+    el('ul', { className: 'checks' }, at(say('Opened', 'Abierto'), opened_at),
+      at(say('Acknowledged by the issuer', 'Recibido por el emisor'), acknowledged_at),
+      at(say('Freeze confirmed by the asset itself', 'Congelamiento confirmado por el propio activo'), freeze_confirmed_at),
+      at(say('Closed', 'Cerrado'), closed_at)),
+    el('p', { className: 'small hash' }, `${say('SHA-256 of the case', 'SHA-256 del caso')}: ${toHex(case_hash)}`),
   ]
 }
 
@@ -69,7 +88,9 @@ const field = (form: FormData, name: string) => String(form.get(name)).trim()
 find<HTMLFormElement>('#follow').onsubmit = (event) => {
   event.preventDefault()
   const form = new FormData(event.currentTarget as HTMLFormElement)
-  void show('Following the money. This can take a minute if many accounts are involved.', async () => {
+  void show(() => say(
+    'Following the money. This can take a minute if many accounts are involved.', 'Siguiendo el dinero. Puede tardar un minuto si hay muchas cuentas.',
+  ), async () => {
     const since = new Date(`${field(form, 'since')}Z`).toISOString()
     const source = await HorizonSource.open(field(form, 'network') as Network)
     return [await withoutSignature(await buildCase(source, { victim: field(form, 'victim'), receiver: field(form, 'receiver'), since }))]
@@ -78,34 +99,41 @@ find<HTMLFormElement>('#follow').onsubmit = (event) => {
 
 find<HTMLInputElement>('#check input').onchange = (event) => {
   const file = (event.currentTarget as HTMLInputElement).files?.[0]
-  if (file) void show('Reading the file', async () => openFile(await file.text()))
+  if (file) void show(() => say('Reading the file', 'Leyendo el archivo'), async () => openFile(await file.text()))
 }
 
 find<HTMLFormElement>('#lookup').onsubmit = (event) => {
   event.preventDefault()
   const id = field(new FormData(event.currentTarget as HTMLFormElement), 'id')
-  void show('Asking the registry', () => registered(id))
+  void show(() => say('Asking the registry', 'Preguntando al registro'), () => registered(id))
 }
 
 /** #yieldblox and #mercado-bitcoin open a saved case. #mine opens the one the live theft has just written. */
 function fromAddress(): void {
   const name = location.hash.slice(1)
   if (name === 'yieldblox' || name === 'mercado-bitcoin') {
-    void show('Following the money', async () => {
-      const { title, source, input } = cases[name]
+    void show(() => say('Following the money', 'Siguiendo el dinero'), async () => {
+      const { title, titleEs, source, input } = cases[name]
       const fixture = await (await fetch(SAVED[name])).json()
       return [
-        el('h2', {}, title),
-        el('p', {}, 'From public data saved on 25 December 2026. ', el('a', { href: source, target: '_blank', rel: 'noreferrer' }, 'What was reported about it')),
+        el('h2', {}, say(title, titleEs)),
+        el('p', {}, say('From public data saved on 25 December 2026.', 'Con datos públicos guardados el 25 de diciembre de 2026.'), ' ', external(source, say('What was reported about it', 'Lo que se publicó sobre él'))),
         await withoutSignature(await buildCase(new FixtureSource(fixture), input)),
       ]
     })
   } else if (name === 'mine') {
     const saved = sessionStorage.getItem('case')
-    if (!saved) return output.replaceChildren(el('p', {}, 'Run the live theft on the first page to get a case here.'))
+    if (!saved) return output.replaceChildren(el('p', {}, say('Run the live theft on the first page to get a case here.', 'Ejecuta el robo en vivo de la primera página para tener un caso aquí.')))
     const { contents, caseId } = JSON.parse(saved) as { contents: string; caseId: string }
-    void show('Reading the case', async () => [...await registered(caseId), ...await openFile(contents)])
+    void show(() => say('Reading the case', 'Leyendo el caso'), async () => [...await registered(caseId), ...await openFile(contents)])
   }
 }
 window.onhashchange = fromAddress
 fromAddress()
+addEventListener('language', () => again())
+
+// Most people who connect a wallet here are the ones who lost the money.
+addEventListener('wallet', () => {
+  const victim = find<HTMLInputElement>('#follow [name=victim]')
+  victim.value ||= connected()
+})

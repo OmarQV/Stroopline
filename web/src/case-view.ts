@@ -1,12 +1,14 @@
 import { hashCase, whoCanAct, writeCaseFile, type Action, type Case, type CaseFile } from '../../engine/src/index.ts'
 import { amount, short } from '../../engine/src/report.ts'
 import { action as button, download, el, external } from './dom.ts'
+import { Dots } from './dots.ts'
+import { say } from './lang.ts'
 import { signCase } from './wallet.ts'
 import { advice, code, nameOf, request, STATE_OF, STATES, tidy, when } from './words.ts'
 
 const explorer = ({ network }: Case) => `https://stellar.expert/explorer/${network === 'mainnet' ? 'public' : 'testnet'}`
 const total = (parts: Action[]) => parts.reduce((sum, { stroops }) => sum + stroops, 0n)
-const plural = (count: number, one: string) => `${count.toLocaleString('en')} ${one}${count === 1 ? '' : 's'}`
+const counted = (count: number, en: string, es: string) => `${count} ${say(en, es)}${count === 1 ? '' : 's'}`
 
 function accountLink(subject: Case, account: string): Node | string {
   if (!/^[GC][A-Z2-7]{55}$/.test(account)) return account
@@ -23,45 +25,58 @@ function table(caption: string, headings: string[], rows: (Node | string)[][]): 
   ))
 }
 
-/** One bar per asset: every part of the reported money, by what can be done about it. */
-function bar(asset: string, actions: Action[]): HTMLElement {
+/** One picture per asset: a thousand dots, each one a thousandth of the reported money, by what can be done about it. */
+function picture(asset: string, actions: Action[]): HTMLElement {
   const all = total(actions)
   const parts = STATES
     .map((state) => ({ state, stroops: total(actions.filter(({ step }) => STATE_OF[step] === state)) }))
     .filter(({ stroops }) => stroops > 0n)
-  const strip = el('div', { className: 'strip', ariaHidden: 'true' }, ...parts.map(({ state, stroops }) => {
-    const part = el('span', { className: state, title: `${nameOf(state)}: ${tidy(stroops)}` })
-    part.style.flexGrow = String(Number(stroops * 10_000n / all))
-    return part
-  }))
-  return el('div', { className: 'asset' },
+  const canvas = el('canvas', { className: 'thousand', ariaHidden: 'true' })
+  const view = el('div', { className: 'asset' },
     el('h3', { title: asset }, `${tidy(all)} ${code(asset)}`),
-    strip,
+    canvas,
     el('ul', { className: 'key' }, ...parts.map(({ state, stroops }) =>
       el('li', { className: state }, `${nameOf(state)}: `, el('b', {}, tidy(stroops))))),
   )
+  // The canvas takes its colours and size from the page, so it is drawn once it is there.
+  requestAnimationFrame(() => {
+    const dots = new Dots(canvas, 1000, (width) => {
+      const cols = width < 640 ? 50 : 100
+      return { width: cols * 10, height: 10_000 / cols, radius: 3.6, places: { all: { x: 0, y: 0, cols, gap: 10 } } }
+    }, 'all')
+    let first = 0, passed = 0n
+    for (const { state, stroops } of parts) {
+      passed += stroops
+      // Even the smallest part gets a dot.
+      const end = Math.max(first + 1, Number(passed * 1000n / all))
+      dots.colour([first, end], state)
+      first = end
+    }
+  })
+  return view
 }
 
 function part(action: Action, subject: Case, hash: string): HTMLElement {
   const { account, asset, stroops, name, payments, otherMoney, step } = action
-  const copy = button('Copy the request', async () => {
+  const copy = button(say('Copy the request', 'Copiar la solicitud'), async () => {
     await navigator.clipboard.writeText(request(action, subject, hash))
-    copy.querySelector('button')!.textContent = 'Copied'
+    copy.querySelector('button')!.textContent = say('Copied', 'Copiada')
   }, 'quiet')
   return el('li', { className: STATE_OF[step] },
     el('h3', {}, `${tidy(stroops)} ${code(asset)}`),
-    el('p', {}, nameOf(STATE_OF[step]), ', in ', accountLink(subject, account), name ? ` (${name})` : ''),
+    el('p', {}, nameOf(STATE_OF[step]), say(', in ', ', en '), accountLink(subject, account), name ? ` (${name})` : ''),
     el('p', {}, advice(action)),
-    otherMoney !== null && otherMoney > 0n && el('p', { className: 'small' }, `The same balance holds ${tidy(otherMoney)} that is not part of the report.`),
+    otherMoney !== null && otherMoney > 0n && el('p', { className: 'small' }, say(`The same balance holds ${tidy(otherMoney)} that is not part of the report.`, `El mismo saldo tiene ${tidy(otherMoney)} que no son parte del reporte.`)),
     payments.length > 0 && el('details', {},
-      el('summary', {}, `${plural(payments.length, 'payment')} to look up`),
-      table('Times are UTC', ['Time', 'Amount', 'Memo', 'Transaction'], payments.map(({ at, stroops: sent, memo, tx }) =>
-        [when(at), amount(sent), memo ?? 'none', tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
+      el('summary', {}, `${counted(payments.length, 'payment', 'pago')} ${say('to look up', 'por buscar')}`),
+      table(utc(), [say('Time', 'Hora'), say('Amount', 'Monto'), 'Memo', say('Transaction', 'Transacción')], payments.map(({ at, stroops: sent, memo, tx }) =>
+        [when(at), amount(sent), memo ?? say('none', 'ninguno'), tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
     ),
     step !== 'none' && copy,
   )
 }
 
+const utc = () => say('Times are UTC', 'Las horas son UTC')
 const short8 = (hash: string) => `${hash.slice(0, 8)}…`
 
 export async function caseView(file: CaseFile): Promise<HTMLElement> {
@@ -74,26 +89,26 @@ export async function caseView(file: CaseFile): Promise<HTMLElement> {
 
   return el('article', { className: 'case' },
     el('header', {},
-      el('p', {}, 'Taken from ', accountLink(subject, subject.input.victim), ', first received by ', accountLink(subject, subject.input.receiver),
-        `, from ${when(subject.input.since)} UTC. Read on ${subject.network} up to ledger ${subject.asOfLedger.toLocaleString('en')}.`),
+      el('p', {}, say('Taken from ', 'Salió de '), accountLink(subject, subject.input.victim), say(', first received by ', ', lo recibió primero '), accountLink(subject, subject.input.receiver),
+        say(`, from ${when(subject.input.since)} UTC. Read on ${subject.network} up to ledger ${subject.asOfLedger}.`, `, desde ${when(subject.input.since)} UTC. Leído en ${subject.network} hasta el ledger ${subject.asOfLedger}.`)),
       el('div', { className: 'actions' },
-        button('Download the case', async () => save(file)),
-        !file.signature && button('Sign it with your wallet', async () => save({ case: subject, hash, signature: await signCase(hash) }), 'quiet'),
+        button(say('Download the case', 'Descargar el caso'), async () => save(file)),
+        !file.signature && button(say('Sign it with your wallet', 'Firmarlo con tu cartera'), async () => save({ case: subject, hash, signature: await signCase(hash) }), 'quiet'),
       ),
     ),
-    el('h2', {}, 'Where the money is'),
-    ...assets.map((asset) => bar(asset, actions.filter((action) => action.asset === asset))),
-    el('h2', {}, 'Who can act, most urgent first'),
+    el('h2', {}, say('Where the money is', 'Dónde está el dinero')),
+    ...assets.map((asset) => picture(asset, actions.filter((action) => action.asset === asset))),
+    el('h2', {}, say('Who can act, most urgent first', 'Quién puede actuar, lo más urgente primero')),
     el('ol', { className: 'parts' }, ...actions.map((action) => part(action, subject, hash))),
-    el('h2', {}, 'Does it add up?'),
-    table('Received + converted in = held + delivered + converted out + fees + unexplained',
-      ['Asset', 'Received', 'Converted in', 'Held', 'Delivered', 'Converted out', 'Fees', 'Unexplained'],
+    el('h2', {}, say('Does it add up?', '¿Cuadra?')),
+    table(say('Received + converted in = held + delivered + converted out + fees + unexplained', 'Recibido + cambiado a este activo = en cuentas + entregado + cambiado a otros + comisiones + sin explicar'),
+      say('Asset|Received|Converted in|Held|Delivered|Converted out|Fees|Unexplained', 'Activo|Recibido|Cambiado a este|En cuentas|Entregado|Cambiado a otros|Comisiones|Sin explicar').split('|'),
       subject.balances.map((b) => [code(b.asset), ...[b.received, b.convertedIn, b.held, b.delivered, b.convertedOut, b.fees, b.unexplained].map(amount)])),
-    subject.unsupported.length > 0 && el('p', {}, `Operations it could not read: ${subject.unsupported.join(', ')}.`),
+    subject.unsupported.length > 0 && el('p', {}, `${say('Operations it could not read', 'Operaciones que no pudo leer')}: ${subject.unsupported.join(', ')}.`),
     el('details', {},
-      el('summary', {}, `Every step: ${plural(subject.movements.length, 'movement')}`),
-      table('Times are UTC', ['Time', 'From', 'To', 'Sent', 'Of it, reported', 'Memo', 'Transaction'], subject.movements.map((m) => [
-        when(m.at), accountLink(subject, m.from), m.to === null ? 'network fee' : accountLink(subject, m.to), `${amount(m.sent.stroops)} ${code(m.sent.asset)}`,
+      el('summary', {}, `${say('Every step', 'Cada paso')}: ${counted(subject.movements.length, 'movement', 'movimiento')}`),
+      table(utc(), say('Time|From|To|Sent|Of it, reported|Memo|Transaction', 'Hora|De|A|Enviado|De eso, reportado|Memo|Transacción').split('|'), subject.movements.map((m) => [
+        when(m.at), accountLink(subject, m.from), m.to === null ? say('network fee', 'comisión de la red') : accountLink(subject, m.to), `${amount(m.sent.stroops)} ${code(m.sent.asset)}`,
         amount(m.reported), m.memo ?? '', m.tx ? external(`${explorer(subject)}/tx/${m.tx}`, short8(m.tx)) : '',
       ])),
     ),
