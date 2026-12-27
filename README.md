@@ -23,7 +23,9 @@ npm run trace mercado-bitcoin
 npm run trace yieldblox
 ```
 
-Both cases run offline on [saved public data](fixtures). Now write a case and check it as the person who receives it would. This reads the live network:
+Three real cases run offline on [saved public data](fixtures): `mercado-bitcoin`, `yieldblox` and `aquarius`. To follow another theft, give its transactions instead of a name.
+
+Now write a case and check it as the person who receives it would. Checking reads the live network:
 
 ```bash
 npm run case:save mercado-bitcoin mb.case.json
@@ -32,13 +34,20 @@ npm run case:verify mb.case.json
 
 Change any digit in `mb.case.json` and verify it again: it fails.
 
+With the same file, draft the proposal to freeze by a vote of the validators, or wait for the money to move:
+
+```bash
+npm run case:propose mb.case.json
+npm run watch mb.case.json
+```
+
 ### The web app
 
 ```bash
 npm run web
 ```
 
-It opens the two real cases, follows any account on mainnet, checks the case files people send you, and looks up cases in the registry. It has no server: everything runs in the page. Each dot you see is money: one test dollar in the live theft, a thousandth of the reported amount in a case.
+It opens the three real cases, follows a theft from its transactions, watches the accounts that hold the money, checks the case files people send you, and looks up cases in the registry. It has no server: everything runs in the page. Each dot you see is money: one test dollar in the live theft, a thousandth of the reported amount in a case.
 
 ### A whole theft on testnet
 
@@ -54,7 +63,7 @@ To be the victim with your own wallet, use the second button of the web app. In 
 
 ### From an AI agent
 
-[`mcp`](mcp) is a local server that gives an agent four tools: follow a theft, save the case, check a case and look one up. It reads public data, asks for no key and signs nothing.
+[`mcp`](mcp) is a local server that gives an agent six tools: follow a theft, draft a freeze by vote, see if the money moved, save the case, check a case and look one up. It reads public data, asks for no key and signs nothing.
 
 ```bash
 claude mcp add stroopline -- node /full/path/to/Stroopline/mcp/src/server.ts
@@ -62,43 +71,49 @@ claude mcp add stroopline -- node /full/path/to/Stroopline/mcp/src/server.ts
 
 [Other agents, and what it cannot do](mcp/README.md)
 
-## Two real cases
+## Three real cases
 
 What the engine finds:
 
-| | Mercado Bitcoin, 2 Nov 2026 | YieldBlox, 22 Feb 2026 |
-|---|---|---|
-| Accounts followed | 1 | 8 |
-| Unexplained funds | 0 | 0 |
-| Difference from the ledger | 0 stroops | 0 stroops |
-| Where it is | Still in the first account. USDC and EURC are frozen, XLM is not | 48.1M XLM still in three accounts |
-| Who received the rest | Nobody | ChangeNow (3.92M XLM, 17 memos) and Binance (3.61M XLM), among others |
+| | Mercado Bitcoin, 2 Nov 2026 | YieldBlox, 22 Feb 2026 | Aquarius pools, 6 Dec 2026 |
+|---|---|---|---|
+| Accounts followed | 1 | 8 | 1 |
+| Unexplained funds | 0 | 0 | 0 |
+| Difference from the ledger | 0 stroops | 0 stroops | 0 stroops |
+| Where it is | Still in the first account. Circle froze the USDC and EURC, and the validators the XLM | 48.1M XLM in three accounts, frozen by the validators | It all left as XLM |
+| Who received the rest | Nobody | ChangeNow (3.92M XLM, 17 memos) and Binance (3.61M XLM), among others | NearIntents and Changelly, and three accounts without a public name |
+
+**XLM has no issuer, but Stellar's validators can freeze it by a vote** ([CAP-77](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0077.md)). They did it for the first two thefts. From public data alone, Stroopline writes the same network setting they voted on, byte for byte: [SLP-0006](https://github.com/stellar/stellar-protocol/blob/master/limits/slp-0006.md) for YieldBlox and [SLP-0008](https://github.com/stellar/stellar-protocol/blob/master/limits/slp-0008.md) for Mercado Bitcoin. [A test](engine/test/proposal.test.ts) compares them.
+
+In the third, it finds one payment of 236,626.4 XLM to NearIntents, with its memo. [The team that was robbed](https://x.com/ultrastellar/status/2131078621083419090) says that NEAR froze a swap of 236,626 XLM.
 
 ## What it does
 
-1. Follows reported funds from one account, using public ledger data. ✅
+1. Follows reported funds from the transactions that took them, also through trades inside contracts, using public ledger data. ✅
 2. Balances every asset: received + converted in = held + delivered + converted out + fees + unexplained. ✅
-3. Says who can act on each part, with the transactions and memos they need. ✅
-4. Exports a case that anyone can re-run and compare. ✅ The victim signs it with their own key or wallet.
-5. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. ✅ On testnet.
+3. Says who can act on each part, how long the money took to get there, and the transactions and memos they need. ✅
+4. Drafts the freeze by vote where no issuer can act. A person has to finish and defend it. ✅
+5. Watches the accounts that hold the money and says when it moves. ✅
+6. Exports a case that anyone can re-run and compare. ✅ The victim signs it with their own key or wallet.
+7. Records the case on Soroban, where a freeze is confirmed by asking the asset itself. ✅ On testnet.
 
 ## Structure
 
 | Folder | Contents |
 |---|---|
 | [`engine`](engine) | Tracing, balancing, who can act, the case file and its verifier |
-| [`fixtures`](fixtures) | Saved public data from two real 2026 incidents |
+| [`fixtures`](fixtures) | Saved public data from three real 2026 incidents |
 | [`demo`](demo) | The staged theft on testnet and the calls to the registry. The terminal and the web share it |
-| [`scripts`](scripts) | The demo in the terminal, and the script that saves the fixtures |
+| [`scripts`](scripts) | The demo in the terminal, and the scripts that save the fixtures and measure the stability |
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
 | [`web`](web) | Live theft, tracing, case view and verifier, in the browser |
 | [`mcp`](mcp) | The engine as tools for an AI agent |
-| [`docs`](docs) | Guide for judges, contract and transactions, known limits |
+| [`docs`](docs) | Guide for judges, contract and transactions, stability, known limits |
 
 ## Limits
 
 - A case is a report, not an accusation. It blocks nothing.
-- Freezing is the issuer's decision. XLM has no issuer, so nobody can freeze it.
+- Freezing is the issuer's decision, or a vote of the validators. The vote is exceptional: they did it twice in 2026, for millions of XLM.
 - The trail stops at exchanges, contracts, very busy accounts and after three hops. Each stop is listed with its amount and reason.
 - Mixed funds are split first in, first out. That is a convention, not proof of which coin moved.
 - Mainnet is read-only. The contract is for testnet and is not audited.
