@@ -8,7 +8,7 @@ import {
 } from '../../engine/src/index.ts'
 import { caseView } from './case-view.ts'
 import { connected } from './connect.ts'
-import { el, external, find, messageOf, Said } from './dom.ts'
+import { el, external, find, loading, messageOf, Said } from './dom.ts'
 import { say } from './lang.ts'
 import { sea } from './scenery.ts'
 import { onSearch } from './shell.ts'
@@ -23,7 +23,7 @@ async function show(waiting: () => string, work: () => Promise<(Node | string)[]
   const turn = ++asked
   again = () => void show(waiting, work)
   checking.hidden = true
-  output.replaceChildren(el('p', { role: 'status', className: 'waiting' }, waiting()))
+  output.replaceChildren(loading(waiting()))
   const nodes = await work().catch((error) => [el('p', { className: 'problem', role: 'alert' }, messageOf(error))])
   if (turn !== asked) return
   output.replaceChildren(...nodes)

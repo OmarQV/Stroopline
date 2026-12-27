@@ -21,6 +21,10 @@ export const find = <T extends HTMLElement>(selector: string): T => document.que
 
 export const external = (href: string, text: string) => el('a', { href, target: '_blank', rel: 'noreferrer' }, text)
 
+/** What is shown while something is on its way. */
+export const loading = (text: string): HTMLElement =>
+  el('div', { className: 'waiting', role: 'status' }, el('div', { className: 'loader', ariaHidden: 'true' }, ...Array.from({ length: 7 }, () => el('i'))), text)
+
 /** Text that follows the language of the page from then on. */
 export function phrase(en: string, es: string, className = ''): HTMLSpanElement {
   const span = el('span', { className }, say(en, es))
