@@ -19,7 +19,8 @@
     "demo": "node scripts/demo.ts",
     "web": "vite web",
     "web:build": "vite build web",
-    "fixtures": "node scripts/save-fixtures.ts"
+    "fixtures": "node scripts/save-fixtures.ts",
+    "stability": "node scripts/stability.ts"
   },
   "devDependencies": {
     "@fontsource-variable/funnel-display": "^6.0.0",

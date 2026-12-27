@@ -182,7 +182,8 @@ export function balanceToday(record: HorizonRecord | null, asset: string): { str
 /** The ledger does not support the question that was asked. */
 export class TraceError extends Error {}
 
-export async function trace(source: Source, input: TraceInput): Promise<Trace> {
+/** `minimumShare` is only for measuring how much the result depends on it. Cases always use the default. */
+export async function trace(source: Source, input: TraceInput, minimumShare = MINIMUM_SHARE): Promise<Trace> {
   const maxHops = input.maxHops ?? DEFAULT_MAX_HOPS
   const since = Date.parse(input.since)
   if (Number.isNaN(since)) throw new TraceError(`Invalid date: ${input.since}`)
@@ -270,7 +271,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
       [...totals].some(([key, stroops]) => {
         const asset = key.slice(account.length + 1)
         return key.startsWith(`${account}|`)
-          && stroops * MINIMUM_SHARE >= (run.received.get(asset) ?? 0n) + (run.convertedIn.get(asset) ?? 0n)
+          && stroops * minimumShare >= (run.received.get(asset) ?? 0n) + (run.convertedIn.get(asset) ?? 0n)
       })
     const next = [...hops].filter(([account]) => !stopped.has(account) && isMaterial(account))
     if (next.length === 0) break
