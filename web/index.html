@@ -3,19 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1128">
   <title data-es="Stroopline: sigue el dinero robado en Stellar">Stroopline: follow stolen money on Stellar</title>
   <meta name="description" content="See where stolen money is now on Stellar, who can still stop it, and hand them a case they can check themselves.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script type="module" src="/src/landing.ts"></script>
+  <script type="module" src="/src/app.ts"></script>
 </head>
 <body>
+  <nav class="rail" aria-label="Stroopline">
+    <a class="name" href="./"><img src="/favicon.svg" alt="" width="32" height="32">Stroopline</a>
+    <a href="#yieldblox" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.3 11 15.8 7M7.3 13l8.5 4"/></svg><span data-es="Mapa">Map</span></a>
+    <a href="./lab.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.6L14 9V3M7.5 15h9"/></svg><span data-es="Laboratorio">Live lab</span></a>
+    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 13.5l2.2 2.2 4.3-4.4"/></svg><span data-es="Comprobar">Check a case</span></a>
+    <button type="button" popovertarget="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg><span data-es="Acerca de">About</span></button>
+  </nav>
   <header class="top">
-    <a class="name" href="./"><img src="/favicon.svg" alt="" width="28" height="28">Stroopline</a>
-    <nav>
-      <a href="#stage" data-es="Demo en vivo">Live demo</a>
-      <a href="#story" data-es="Robos reales">Real thefts</a>
-      <a href="./app.html" data-es="Abrir la app">Open the app</a>
-    </nav>
+    <h1 data-es="Sigue el dinero robado en Stellar y mira quién puede detenerlo todavía.">Follow stolen money on Stellar, and see who can still stop it.</h1>
+    <form id="start" class="search">
+      <input name="transactions" required autocomplete="off" spellcheck="false" aria-label="Transaction of the theft, one or more" placeholder="Paste the theft transaction" data-es-placeholder="Pega la transacción del robo" data-es-aria-label="Transacción del robo, una o varias">
+      <select name="network" aria-label="Network" data-es-aria-label="Red"><option value="mainnet" data-es="Mainnet">Mainnet</option><option value="testnet" data-es="Testnet">Testnet</option></select>
+      <button data-es="Seguir">Follow</button>
+    </form>
+    <a class="button quiet try" href="./lab.html#run" data-es="Pruébalo en vivo">Try it live</a>
     <div class="tools">
       <div class="langs" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
@@ -23,128 +32,61 @@
       <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
     </div>
   </header>
-  <div id="wallet-box" class="wallet-box" popover></div>
 
   <main>
-    <section class="hero">
-      <h1 data-es="Sigue el dinero robado en Stellar mientras aún se puede detener.">Follow stolen money on Stellar while it can still be stopped.</h1>
-      <div class="pitch">
-        <p class="lead" data-es="Stroopline muestra dónde está ahora y quién puede congelarlo, y escribe un caso que esa persona puede comprobar por su cuenta.">Stroopline shows where it is now and who can freeze it, and writes a case they can check for themselves.</p>
-        <div class="actions">
-          <button id="run" class="big" type="button" data-es="Pruébalo en vivo">Try it live</button>
-          <button id="own" class="big quiet" type="button" data-es="Usar mi cartera">Use my own wallet</button>
+    <div id="output"></div>
+    <section id="checking" class="checking" hidden>
+      <form id="check">
+        <h2 data-es="Comprobar un archivo que te enviaron">Check a file someone sent you</h2>
+        <p data-es="Dice si alguien lo cambió, quién lo firmó y si el ledger da el mismo caso.">It says if anyone changed it, who signed it, and if the ledger gives the same case.</p>
+        <label class="drop"><span data-es="Archivo del caso">Case file</span>
+          <input name="file" type="file" accept=".json,application/json" required>
+        </label>
+      </form>
+      <form id="lookup">
+        <h2 data-es="Buscar un caso en el registro">Look up a case in the registry</h2>
+        <p data-es="Dice cuándo se abrió, si el emisor lo recibió y si el activo confirmó el congelamiento.">It says when it was opened, if the issuer acknowledged it, and if the asset confirmed the freeze.</p>
+        <label><span data-es="Número de caso en testnet">Case number on testnet</span>
+          <input name="id" required pattern="\s*[0-9a-f]{64}\s*" title="64 characters, digits and the letters a to f" data-es-title="64 caracteres: números y letras de la a a la f" autocomplete="off" spellcheck="false">
+        </label>
+        <button data-es="Buscarlo">Look it up</button>
+      </form>
+      <form id="follow">
+        <h2 data-es="Seguir un robo sin la transacción">Follow a theft without its transaction</h2>
+        <label><span data-es="Cuenta de donde salió">Account it was taken from</span>
+          <input name="victim" required pattern="\s*[GC][A-Z2-7]{55}\s*" title="A Stellar address: 56 characters, starting with G or C" data-es-title="Una dirección de Stellar: 56 caracteres, empieza con G o C" placeholder="G…" autocomplete="off" spellcheck="false">
+        </label>
+        <label><span data-es="Primera cuenta que lo recibió">First account that received it</span>
+          <input name="receiver" required pattern="\s*G[A-Z2-7]{55}\s*" title="A Stellar account: 56 characters, starting with G" data-es-title="Una cuenta de Stellar: 56 caracteres, empieza con G" placeholder="G…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="pair">
+          <label><span data-es="Desde este momento, en UTC">From this moment on, in UTC</span>
+            <input name="since" type="datetime-local" step="1" required>
+          </label>
+          <label><span data-es="Red">Network</span>
+            <select name="network"><option value="mainnet" data-es="Mainnet">Mainnet</option><option value="testnet" data-es="Testnet">Testnet</option></select>
+          </label>
         </div>
-        <p class="small" data-es="Un robo completo en la red de pruebas de Stellar, con el dinero de vuelta. Un minuto, sin cartera.">A whole theft on Stellar’s test network, with the money back at the end. One minute, no wallet needed.</p>
-        <p id="problem" class="problem" role="alert"></p>
-      </div>
-    </section>
-
-    <section id="stage" class="stage" aria-label="Live theft on testnet">
-      <div class="stage-head">
-        <span id="mode" class="mode"><span data-es="Vista previa">Preview</span></span>
-        <p id="now" role="status"></p>
-        <button id="pause" class="pause" type="button"></button>
-      </div>
-      <div id="prompt"></div>
-      <div class="field">
-        <canvas id="dots" aria-hidden="true"></canvas>
-        <div id="places" class="places" aria-hidden="true">
-          <div data-place="victim"><span data-es="Víctima">Victim</span> <b>1000</b></div>
-          <div data-place="thief"><span data-es="Ladrón">Thief</span> <b>0</b></div>
-          <div data-place="exchange"><span data-es="Casa de cambio simulada">Simulated exchange</span> <b>0</b></div>
-          <div data-place="hideout"><span data-es="Segunda cuenta del ladrón">Second account of the thief</span> <b>0</b></div>
-        </div>
-      </div>
-      <p class="scale" data-es="Cada punto es un dólar de prueba. Hay 1000.">Each dot is one test dollar. There are 1000.</p>
-      <ol id="steps" class="steps">
-        <li data-step="prepare"><span data-es="Se crean las cuentas y un dólar de prueba que su emisor puede congelar">Create the accounts and a test dollar its issuer can freeze</span></li>
-        <li data-step="theft"><span data-es="Salen 1000 de la cuenta de la víctima, y el ladrón los reparte">1000 leave the victim’s account, and the thief splits them</span></li>
-        <li data-step="trace"><span data-es="Stroopline sigue el dinero y ve quién puede actuar">Stroopline follows the money and sees who can act</span></li>
-        <li data-step="sign"><span data-es="La víctima firma el caso">The victim signs the case</span></li>
-        <li data-step="open"><span data-es="La víctima abre el caso en el registro">The victim opens the case in the registry</span></li>
-        <li data-step="freeze"><span data-es="El emisor lo ve y congela la cuenta">The issuer sees it and freezes the account</span></li>
-        <li data-step="confirm"><span data-es="Un tercero pide al registro que compruebe el congelamiento">A third party asks the registry to check the freeze</span></li>
-        <li data-step="escape"><span data-es="El ladrón intenta mover el dinero">The thief tries to move the money</span></li>
-        <li data-step="return"><span data-es="El emisor recupera el dinero y lo devuelve a la víctima">The issuer claws the money back and returns it</span></li>
-        <li data-step="close"><span data-es="La víctima cierra el caso">The victim closes the case</span></li>
-      </ol>
-      <div id="result" aria-live="polite"></div>
-    </section>
-
-    <section class="delay">
-      <h2 data-es="Congelar el USDC robado a Mercado Bitcoin tomó 14 horas y 51 minutos.">Freezing the USDC stolen from Mercado Bitcoin took 14 hours and 51 minutes.</h2>
-      <div id="day" class="day" aria-hidden="true">
-        <span class="gone"><b>06:37</b> <span data-es="Sale el USDC">The USDC leaves</span></span>
-        <span class="stopped"><b>21:28</b> <span data-es="El emisor lo congela">The issuer freezes it</span></span>
-      </div>
-      <p><span data-es="Horas UTC del 2 de noviembre de 2026, leídas del ledger. Stroopline sigue ese mismo robo en unos 3 segundos y dice a quién escribir.">UTC times on 2 November 2026, read from the ledger. Stroopline follows that same theft in about 3 seconds and says whom to write to.</span> <a href="./app.html#mercado-bitcoin" data-es="Abrir el caso Mercado Bitcoin">Open the Mercado Bitcoin case</a></p>
-    </section>
-
-    <section id="story" class="story">
-      <div class="picture"><div>
-        <canvas id="pool" aria-hidden="true"></canvas>
-        <div id="shares" class="places" aria-hidden="true">
-          <div data-place="first" class="part"><span data-es="Primera cuenta">First account</span> <strong data-es="45,1 M">45.1 M</strong></div>
-          <div data-place="second" class="part"><span data-es="Segunda cuenta">Second account</span> <strong data-es="2,5 M">2.5 M</strong></div>
-          <div data-place="third" class="part"><span data-es="Tercera cuenta">Third account</span> <strong data-es="0,5 M">0.5 M</strong></div>
-          <div data-place="changenow" class="part">ChangeNow <strong data-es="3,9 M">3.9 M</strong></div>
-          <div data-place="binance" class="part">Binance <strong data-es="3,6 M">3.6 M</strong></div>
-          <div data-place="others" class="part"><span data-es="Otras cuentas">Other accounts</span> <strong data-es="0,7 M">0.7 M</strong></div>
-          <div data-place="converted" class="part"><span data-es="Cambiado">Converted</span> <strong data-es="5,0 M">5.0 M</strong></div>
-        </div>
-      </div></div>
-      <div class="chapters">
-        <article data-chapter="taken">
-          <h2 data-es="YieldBlox, 22 de febrero: salen 61,2 millones de XLM">YieldBlox, 22 February: 61.2 million XLM leave</h2>
-          <p data-es="Es un robo real, con datos públicos. Aquí cada punto son unos 61.000 XLM.">This is a real theft, from public data. Here each dot is about 61,000 XLM.</p>
-        </article>
-        <article data-chapter="followed">
-          <h2 data-es="Adónde fue">Where it went</h2>
-          <p data-es="Quedan 48,1 millones en tres cuentas. ChangeNow recibió 3,9 millones y Binance 3,6 millones. Otros 5,0 millones se cambiaron por otros activos, y el rastro sigue desde ahí.">48.1 million still sit in three accounts. ChangeNow received 3.9 million and Binance 3.6 million. Another 5.0 million were converted to other assets, and the trail goes on from there.</p>
-        </article>
-        <article data-chapter="actors">
-          <h2 data-es="Quién puede actuar todavía">Who can still act</h2>
-          <p><i class="dot frozen"></i><span data-es="El XLM no tiene un emisor que lo congele. Los validadores de Stellar votaron, y congelaron esas tres cuentas. El caso escribe esa misma propuesta, byte por byte.">XLM has no issuer to freeze it. Stellar’s validators voted, and froze those three accounts. The case writes that same proposal, byte for byte.</span></p>
-          <p><i class="dot service"></i><span data-es="ChangeNow puede buscar 17 pagos y Binance 11. El caso les da cada transacción y cada memo.">ChangeNow can look up 17 payments and Binance 11. The case gives them every transaction and memo.</span></p>
-          <p><i class="dot unknown"></i><span data-es="En el resto, alguien tiene que revisar adónde fue.">For the rest, someone has to look at where it went.</span></p>
-        </article>
-        <article data-chapter="balanced">
-          <h2 data-es="Y tiene que cuadrar">And it has to add up</h2>
-          <table class="ledger">
-            <tbody>
-              <tr><th scope="row" data-es="Recibido">Received</th><td>61,249,278.3064502</td></tr>
-            </tbody>
-            <tbody>
-              <tr><th scope="row" data-es="Sigue en cuentas">Still held</th><td>48,069,094.2461119</td></tr>
-              <tr><th scope="row" data-es="Entregado a otros">Delivered to others</th><td>8,180,293.5753691</td></tr>
-              <tr><th scope="row" data-es="Cambiado a otros activos">Converted to other assets</th><td>4,999,888.8187476</td></tr>
-              <tr><th scope="row" data-es="Comisiones de la red">Network fees</th><td>1.6662216</td></tr>
-            </tbody>
-            <tfoot>
-              <tr><th scope="row" data-es="Sin explicar">Unexplained</th><td>0.0000000</td></tr>
-            </tfoot>
-          </table>
-          <p><a class="button" href="./app.html#yieldblox" data-es="Abrir el caso YieldBlox">Open the YieldBlox case</a></p>
-        </article>
-      </div>
-    </section>
-
-    <section class="plain">
-      <div>
-        <h2 data-es="Para quién es">Who it is for</h2>
-        <p data-es="Equipos de soporte y cumplimiento de carteras, anchors y casas de cambio pequeñas, y los emisores y servicios a los que tienen que escribir.">Support and compliance teams at wallets, anchors and small exchanges, and the issuers and services they need to reach.</p>
-      </div>
-      <div>
-        <h2 data-es="Qué no hace">What it does not do</h2>
-        <p data-es="Un caso es un reporte, no una acusación, y no bloquea nada. Congelar es decisión del emisor, o de un voto de los validadores de la red. En la red principal, Stroopline solo lee. El contrato del registro está en la red de pruebas y no ha sido auditado.">A case is a report, not an accusation, and it blocks nothing. Freezing is up to the issuer, or to a vote of the network’s validators. On mainnet Stroopline only reads. The registry contract runs on testnet and has not been audited.</p>
-      </div>
+        <button data-es="Seguir el dinero">Follow the money</button>
+      </form>
     </section>
   </main>
 
-  <footer>
-    <a href="https://github.com/OmarQV/Stroopline" data-es="Código">Code</a>
-    <a href="https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC" data-es="Contrato en testnet">Contract on testnet</a>
-    <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail" data-es="Hecho para Stellar Hacks: Full Orbit">Built for Stellar Hacks: Full Orbit</a>
-  </footer>
+  <div id="wallet-box" class="box" popover></div>
+  <div id="about" class="box about" popover>
+    <h2 data-es="Qué hace">What it does</h2>
+    <p data-es="Sigue el dinero robado en el ledger de Stellar, dice quién puede actuar y escribe un caso que esa persona puede comprobar por su cuenta.">It follows stolen money on the Stellar ledger, says who can act, and writes a case they can check for themselves.</p>
+    <p data-es="Congelar el USDC robado a Mercado Bitcoin tomó 14 horas y 51 minutos. Stroopline sigue ese mismo robo en unos 3 segundos.">Freezing the USDC stolen from Mercado Bitcoin took 14 hours and 51 minutes. Stroopline follows that same theft in about 3 seconds.</p>
+    <h2 data-es="Para quién es">Who it is for</h2>
+    <p data-es="Equipos de soporte y cumplimiento de carteras, anchors y casas de cambio pequeñas, y los emisores y servicios a los que tienen que escribir.">Support and compliance teams at wallets, anchors and small exchanges, and the issuers and services they have to write to.</p>
+    <h2 data-es="Qué no hace">What it does not do</h2>
+    <p data-es="Un caso es un reporte, no una acusación, y no bloquea nada. Congelar es decisión del emisor, o de un voto de los validadores de la red. En la red principal, Stroopline solo lee. El contrato del registro está en la red de pruebas y no ha sido auditado.">A case is a report, not an accusation, and it blocks nothing. Freezing is up to the issuer, or to a vote of the network’s validators. On mainnet, Stroopline only reads. The registry contract is on testnet and has not been audited.</p>
+    <p data-es="Todo funciona en esta página. Pide datos del ledger a servidores públicos de Stellar, y nada de lo que abres o escribes se envía a otro lugar.">Everything runs in this page. It asks public Stellar servers for ledger data, and nothing you open or type is uploaded anywhere else.</p>
+    <p class="links">
+      <a href="https://github.com/OmarQV/Stroopline" data-es="Código">Code</a>
+      <a href="https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC" data-es="Contrato en testnet">Contract on testnet</a>
+      <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail" data-es="Hecho para Stellar Hacks: Full Orbit">Built for Stellar Hacks: Full Orbit</a>
+    </p>
+  </div>
 </body>
 </html>

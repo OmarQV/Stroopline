@@ -19,9 +19,6 @@ export const STATE_OF: Record<Step, State> = {
   freeze: 'moving', watch: 'moving', 'claw-back': 'frozen', 'keep-frozen': 'frozen', 'frozen-by-vote': 'frozen', 'locate-orders': 'service', review: 'unknown', none: 'returned',
 }
 
-/** The XLM of the YieldBlox theft in thousandths, for the dots of the first page. A test compares them with what the engine finds. */
-export const SHARES = { first: 736, second: 41, third: 8, changenow: 64, binance: 59, others: 10, converted: 82 }
-
 export const roleName = (role: State | 'victim' | 'through'): string =>
   role === 'victim' ? say('Victim', 'Víctima') : role === 'through' ? say('Passed it on', 'Lo pasó a otra') : nameOf(role)
 

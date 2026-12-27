@@ -50,7 +50,6 @@ export function watchView(subject: Case): HTMLElement[] {
 
   label()
   return [
-    el('h2', {}, say('Watch it', 'Vigilarlo')),
     el('p', {}, accounts === 1
       ? say('One account still holds reported money. While this page is open, it can tell you as soon as something leaves it.', 'Una cuenta todavía tiene dinero reportado. Mientras esta página esté abierta, puede avisarte en cuanto salga algo.')
       : say(`${accounts} accounts still hold reported money. While this page is open, it can tell you as soon as something leaves them.`, `${accounts} cuentas todavía tienen dinero reportado. Mientras esta página esté abierta, puede avisarte en cuanto salga algo.`)),

@@ -13,7 +13,7 @@ import { el, external, find, messageOf, Said } from './dom.ts'
 import { say } from './lang.ts'
 import { when } from './words.ts'
 
-const output = find('#output')
+const output = find('#output'), checking = find('#checking')
 const SAVED = { yieldblox, 'mercado-bitcoin': mercadoBitcoin, aquarius }
 
 /** Shows the last thing asked for, even if an earlier one answers later. */
@@ -21,15 +21,21 @@ let asked = 0, again = () => {}
 async function show(waiting: () => string, work: () => Promise<(Node | string)[]>): Promise<void> {
   const turn = ++asked
   again = () => void show(waiting, work)
+  checking.hidden = true
   output.replaceChildren(el('p', { role: 'status', className: 'waiting' }, waiting()))
-  output.scrollIntoView({ block: 'start' })
   const nodes = await work().catch((error) => [el('p', { className: 'problem', role: 'alert' }, messageOf(error))])
   if (turn !== asked) return
   output.replaceChildren(...nodes)
-  output.scrollIntoView({ block: 'start' })
 }
 
-const withoutSignature = async (subject: Case) => caseView({ case: subject, hash: await hashCase(subject), signature: null })
+const withoutSignature = async (subject: Case, about: (Node | string)[] = [], name = '') => caseView({ case: subject, hash: await hashCase(subject), signature: null }, about, [thefts(name)])
+/** The real thefts that come with the page. */
+const thefts = (current: string) => el('nav', { className: 'thefts', ariaLabel: say('Real thefts of 2026', 'Robos reales de 2026') }, ...Object.entries(cases).map(([name, { title, titleEs }]) => {
+  const [who, day] = say(title, titleEs).split(', ')
+  const link = el('a', { href: `#${name}` }, el('b', {}, who!), el('span', {}, day!))
+  if (name === current) link.ariaCurrent = 'page'
+  return link
+}))
 const check = (state: 'yes' | 'no' | 'open', text: string) => el('li', { className: state }, text)
 
 async function openFile(contents: string): Promise<(Node | string)[]> {
@@ -57,7 +63,7 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
       ))),
     )
   }, (error) => ledger.replaceWith(check('open', `${say('Could not repeat it', 'No se pudo repetir')}. ${messageOf(error)}`)))
-  return [el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks, await caseView(file)]
+  return [el('section', { className: 'notice' }, el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks), await caseView(file, [], [thefts('')])]
 }
 
 /** What the engine says about a change, for the Spanish page. */
@@ -73,14 +79,14 @@ async function registered(id: string): Promise<Node[]> {
   if (!found) throw new Said(say('There is no case with that number in the testnet registry', 'No hay ningún caso con ese número en el registro de testnet'))
   const { status, case_hash, opened_at, acknowledged_at, freeze_confirmed_at, closed_at } = found
   const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text}: ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
-  return [
+  return [el('section', { className: 'notice' },
     el('h2', {}, `${say('In the registry', 'En el registro')}: ${STATUS()[status.tag]}`),
     el('ul', { className: 'checks' }, at(say('Opened', 'Abierto'), opened_at),
       at(say('Acknowledged by the issuer', 'Recibido por el emisor'), acknowledged_at),
       at(say('Freeze confirmed by the asset itself', 'Congelamiento confirmado por el propio activo'), freeze_confirmed_at),
       at(say('Closed', 'Cerrado'), closed_at)),
     el('p', { className: 'small hash' }, `${say('SHA-256 of the case', 'SHA-256 del caso')}: ${toHex(case_hash)}`),
-  ]
+  )]
 }
 
 const field = (form: FormData, name: string) => String(form.get(name)).trim()
@@ -88,6 +94,7 @@ const field = (form: FormData, name: string) => String(form.get(name)).trim()
 find<HTMLFormElement>('#follow').onsubmit = (event) => {
   event.preventDefault()
   const form = new FormData(event.currentTarget as HTMLFormElement)
+  history.pushState(null, '', '#followed')
   follow(field(form, 'network') as Network, async () => ({
     victims: [field(form, 'victim')], receiver: field(form, 'receiver'), since: new Date(`${field(form, 'since')}Z`).toISOString(),
   }))
@@ -106,52 +113,75 @@ function follow(network: Network, question: (source: HorizonSource) => Promise<T
 find<HTMLFormElement>('#start').onsubmit = (event) => {
   event.preventDefault()
   const form = new FormData(event.currentTarget as HTMLFormElement)
-  const hashes = hashesIn(field(form, 'transactions'))
-  follow(field(form, 'network') as Network, async (source) => {
-    if (!hashes.length) throw new Said(say('There is no transaction there. It is 64 characters, digits and the letters a to f.', 'Ahí no hay ninguna transacción. Son 64 caracteres: números y letras de la a a la f.'))
-    return theftIn(source, hashes)
-  })
+  go(`${field(form, 'network')}=${hashesIn(field(form, 'transactions')).join(',')}`)
 }
 
 // Someone was watching a case and its money moved.
 addEventListener('follow', (event) => {
   const { network, input } = (event as CustomEvent<Case>).detail
+  history.pushState(null, '', '#moved')
   follow(network, async () => input)
 })
 
 find<HTMLInputElement>('#check input').onchange = (event) => {
   const file = (event.currentTarget as HTMLInputElement).files?.[0]
-  if (file) void show(() => say('Reading the file', 'Leyendo el archivo'), async () => openFile(await file.text()))
+  if (!file) return
+  history.pushState(null, '', '#file')
+  void show(() => say('Reading the file', 'Leyendo el archivo'), async () => openFile(await file.text()))
 }
 
 find<HTMLFormElement>('#lookup').onsubmit = (event) => {
   event.preventDefault()
   const id = field(new FormData(event.currentTarget as HTMLFormElement), 'id')
+  history.pushState(null, '', '#registry')
   void show(() => say('Asking the registry', 'Preguntando al registro'), () => registered(id))
 }
 
-/** #yieldblox, #mercado-bitcoin and #aquarius open a saved case. #mine opens the one the live theft has just written. */
-function fromAddress(): void {
-  const name = location.hash.slice(1)
-  if (name === 'yieldblox' || name === 'mercado-bitcoin' || name === 'aquarius') {
-    void show(() => say('Following the money', 'Siguiendo el dinero'), async () => {
-      const { title, titleEs, source, input } = cases[name]
-      const fixture = await (await fetch(SAVED[name])).json()
-      return [
-        el('h2', {}, say(title, titleEs)),
-        el('p', {}, say(`From public data saved on ${when(fixture.savedAt).slice(0, 10)}.`, `Con datos públicos guardados el ${when(fixture.savedAt).slice(0, 10)}.`), ' ', external(source, say('What was reported about it', 'Lo que se publicó sobre él'))),
-        await withoutSignature(await buildCase(new FixtureSource(fixture), input)),
-      ]
+/** Opens an address of this page, also when it is the one already open. */
+function go(address: string): void {
+  if (location.hash === `#${address}`) open()
+  else location.hash = address
+}
+
+/**
+ * #yieldblox, #mercado-bitcoin and #aquarius open a saved case, and the first is what a new visitor sees. #mainnet=<transactions>
+ * follows a theft, so a search can be shared. #mine opens the case the live theft has just written. #check has the forms.
+ */
+function open(): void {
+  const address = location.hash.slice(1), [network, transactions] = address.split('=')
+  for (const link of document.querySelectorAll('.rail a[href^="#"]')) link.ariaCurrent = (link.getAttribute('href') === '#check') === (address === 'check') ? 'page' : null
+  if (address === 'check') {
+    asked++
+    output.replaceChildren()
+    checking.hidden = false
+    again = () => {}
+  } else if (network === 'mainnet' || network === 'testnet') {
+    follow(network, async (source) => {
+      const hashes = hashesIn(transactions ?? '')
+      if (!hashes.length) throw new Said(say('There is no transaction there. It is 64 characters, digits and the letters a to f.', 'Ahí no hay ninguna transacción. Son 64 caracteres: números y letras de la a a la f.'))
+      return theftIn(source, hashes)
     })
-  } else if (name === 'mine') {
+  } else if (address === 'mine') {
     const saved = sessionStorage.getItem('case')
-    if (!saved) return output.replaceChildren(el('p', {}, say('Run the live theft on the first page to get a case here.', 'Ejecuta el robo en vivo de la primera página para tener un caso aquí.')))
+    if (!saved) return void show(() => '', async () => [el('p', { className: 'empty' }, say('Run the live theft in the lab to get a case here.', 'Ejecuta el robo en vivo del laboratorio para tener un caso aquí.'))])
     const { contents, caseId } = JSON.parse(saved) as { contents: string; caseId: string }
-    void show(() => say('Reading the case', 'Leyendo el caso'), async () => [...await registered(caseId), ...await openFile(contents)])
+    void show(() => say('Reading the case', 'Leyendo el caso'), async () => {
+      const [registry, [trust, view]] = await Promise.all([registered(caseId), openFile(contents)])
+      return [el('div', { className: 'notices' }, ...registry, trust!), view!]
+    })
+  } else {
+    const name = Object.hasOwn(SAVED, address) ? address as keyof typeof SAVED : 'yieldblox'
+    void show(() => say('Following the money', 'Siguiendo el dinero'), async () => {
+      const { source, input } = cases[name]
+      const fixture = await (await fetch(SAVED[name])).json()
+      return [await withoutSignature(await buildCase(new FixtureSource(fixture), input), [
+        external(source, say('What was reported about it', 'Lo que se publicó sobre él')), say(`. Public data saved on ${when(fixture.savedAt).slice(0, 10)}. `, `. Datos públicos guardados el ${when(fixture.savedAt).slice(0, 10)}. `),
+      ], name)]
+    })
   }
 }
-window.onhashchange = fromAddress
-fromAddress()
+window.onhashchange = open
+open()
 addEventListener('language', () => again())
 
 // Most people who connect a wallet here are the ones who lost the money.

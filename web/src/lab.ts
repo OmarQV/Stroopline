@@ -3,7 +3,6 @@ import type { TheftEvent } from '../../demo/theft.ts'
 import type { Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf, phrase } from './dom.ts'
 import { Dots, type Layout } from './dots.ts'
-import './story.ts'
 import type { Prompt } from './wallet.ts'
 
 type Transaction = Extract<TheftEvent, { kind: 'transaction' }>['what']
@@ -16,12 +15,12 @@ const TRANSACTIONS: Record<Transaction, [en: string, es: string]> = {
 
 const ROOM = { victim: 1000, thief: 1000, exchange: 100, hideout: 900 }
 const WIDE: Layout = {
-  width: 1120, height: 440, radius: 2.3,
+  width: 960, height: 560, radius: 2.7,
   places: {
-    victim: { x: 40, y: 132, cols: 40, gap: 7 }, thief: { x: 420, y: 132, cols: 40, gap: 7 },
-    exchange: { x: 820, y: 60, cols: 20, gap: 7 }, hideout: { x: 820, y: 172, cols: 36, gap: 7 },
+    victim: { x: 24, y: 160, cols: 32, gap: 8 }, thief: { x: 344, y: 160, cols: 32, gap: 8 },
+    exchange: { x: 672, y: 60, cols: 20, gap: 8 }, hideout: { x: 672, y: 200, cols: 32, gap: 8 },
   },
-  necks: { 'hideout>victim': { x: 560, y: 530 } },
+  necks: { 'hideout>victim': { x: 480, y: 660 } },
   room: ROOM,
 }
 const NARROW: Layout = {
@@ -33,7 +32,7 @@ const NARROW: Layout = {
   necks: { 'hideout>victim': { x: 460, y: 290 } },
   room: ROOM,
 }
-const dots = new Dots(find<HTMLCanvasElement>('#dots'), 1000, (width) => (width < 640 ? NARROW : WIDE), 'victim', find('#places'))
+const dots = new Dots(find<HTMLCanvasElement>('#dots'), 1000, () => (innerWidth < 640 ? NARROW : WIDE), 'victim', find('#places'))
 const DEPOSITED: [number, number] = [0, 100], MOVED: [number, number] = [100, 1000]
 
 /** What the dots do when something reaches the ledger. */
@@ -103,7 +102,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     }
     mode.classList.add('live')
     mode.replaceChildren(phrase('Live on Stellar testnet', 'En vivo en la testnet de Stellar'))
-    stage.scrollIntoView({ block: 'start' })
+    if (stage.getBoundingClientRect().top > innerHeight / 2) stage.scrollIntoView()
 
     let contents = '', name = '', caseId = ''
     for await (const event of runTheft(victim)) {
@@ -130,9 +129,9 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
       } else if (event.kind === 'closed') {
         current!.classList.replace('now', 'done')
         now.replaceChildren(phrase('Done: 900 of the 1000 are back with the victim', 'Listo: 900 de los 1000 volvieron a la víctima'))
-        // The app page opens it from here. It stays in this tab.
+        // The first page opens it from here. It stays in this tab.
         sessionStorage.setItem('case', JSON.stringify({ contents, caseId }))
-        const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
+        const open = el('a', { className: 'button', href: './#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
         result.replaceChildren(
           el('h2', {}, phrase('900 of the 1000 are back with the victim', '900 de los 1000 volvieron a la víctima')),
           el('p', {}, phrase(
@@ -146,6 +145,8 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
           el('div', { className: 'actions' }, open, action(phrase('Download it', 'Descargarlo'), async () => download(name, contents), 'quiet')),
         )
       }
+      // On a low screen the list scrolls by itself, so the step that is happening stays in sight.
+      if (current?.closest('.script')!.clientHeight) current.scrollIntoView({ block: 'nearest' })
     }
   } catch (error) {
     if (current) {
@@ -171,3 +172,8 @@ function setPause(still: boolean): void {
 pause.onclick = () => setPause(!dots.still)
 setPause(dots.still)
 void preview()
+// Whoever pressed the button on the first page has already asked for it. Once, not again when the page is reloaded.
+if (location.hash === '#run') {
+  history.replaceState(null, '', location.pathname)
+  run.click()
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1128">
+  <title data-es="Laboratorio: un robo completo en la testnet de Stellar">Live lab: a whole theft on Stellar’s testnet</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/lab.ts"></script>
+</head>
+<body class="lab">
+  <nav class="rail" aria-label="Stroopline">
+    <a class="name" href="./"><img src="/favicon.svg" alt="" width="32" height="32">Stroopline</a>
+    <a href="./#yieldblox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.3 11 15.8 7M7.3 13l8.5 4"/></svg><span data-es="Mapa">Map</span></a>
+    <a href="./lab.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.6L14 9V3M7.5 15h9"/></svg><span data-es="Laboratorio">Live lab</span></a>
+    <a href="./#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 13.5l2.2 2.2 4.3-4.4"/></svg><span data-es="Comprobar">Check a case</span></a>
+    <button type="button" popovertarget="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg><span data-es="Acerca de">About</span></button>
+  </nav>
+  <header class="top">
+    <h1 data-es="Roba 1000 dólares de prueba y recupéralos, en la red de pruebas de Stellar.">Steal 1000 test dollars and get them back, on Stellar’s test network.</h1>
+    <div class="tools">
+      <div class="langs" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
+      </div>
+      <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="script">
+      <div class="actions">
+        <button id="run" type="button" data-es="Pruébalo en vivo">Try it live</button>
+        <button id="own" class="quiet" type="button" data-es="Usar mi cartera">Use my own wallet</button>
+      </div>
+      <p class="small" data-es="Tarda un minuto y no necesitas cartera.">It takes a minute, and you do not need a wallet.</p>
+      <p id="problem" class="problem" role="alert"></p>
+      <div id="prompt"></div>
+      <ol id="steps" class="steps">
+        <li data-step="prepare"><span data-es="Se crean las cuentas y un dólar de prueba que su emisor puede congelar">Create the accounts and a test dollar its issuer can freeze</span></li>
+        <li data-step="theft"><span data-es="Salen 1000 de la cuenta de la víctima, y el ladrón los reparte">1000 leave the victim’s account, and the thief splits them</span></li>
+        <li data-step="trace"><span data-es="Stroopline sigue el dinero y ve quién puede actuar">Stroopline follows the money and sees who can act</span></li>
+        <li data-step="sign"><span data-es="La víctima firma el caso">The victim signs the case</span></li>
+        <li data-step="open"><span data-es="La víctima abre el caso en el registro">The victim opens the case in the registry</span></li>
+        <li data-step="freeze"><span data-es="El emisor lo ve y congela la cuenta">The issuer sees it and freezes the account</span></li>
+        <li data-step="confirm"><span data-es="Un tercero pide al registro que compruebe el congelamiento">A third party asks the registry to check the freeze</span></li>
+        <li data-step="escape"><span data-es="El ladrón intenta mover el dinero">The thief tries to move the money</span></li>
+        <li data-step="return"><span data-es="El emisor recupera el dinero y lo devuelve a la víctima">The issuer claws the money back and returns it</span></li>
+        <li data-step="close"><span data-es="La víctima cierra el caso">The victim closes the case</span></li>
+      </ol>
+    </section>
+
+    <section id="stage" class="stage" aria-label="Live theft on testnet" data-es-aria-label="Robo en vivo en testnet">
+      <div class="stage-head">
+        <span id="mode" class="mode"><span data-es="Vista previa">Preview</span></span>
+        <p id="now" role="status"></p>
+        <button id="pause" class="plain" type="button"></button>
+      </div>
+      <div class="field"><div class="fit">
+        <canvas id="dots" aria-hidden="true"></canvas>
+        <div id="places" class="places" aria-hidden="true">
+          <div data-place="victim"><span data-es="Víctima">Victim</span> <b>1000</b></div>
+          <div data-place="thief"><span data-es="Ladrón">Thief</span> <b>0</b></div>
+          <div data-place="exchange"><span data-es="Casa de cambio simulada">Simulated exchange</span> <b>0</b></div>
+          <div data-place="hideout"><span data-es="Segunda cuenta del ladrón">Second account of the thief</span> <b>0</b></div>
+        </div>
+      </div></div>
+      <p class="small" data-es="Cada punto es un dólar de prueba. Hay 1000.">Each dot is one test dollar. There are 1000.</p>
+      <div id="result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="wallet-box" class="box" popover></div>
+  <div id="about" class="box about" popover>
+    <h2 data-es="Qué hace">What it does</h2>
+    <p data-es="Sigue el dinero robado en el ledger de Stellar, dice quién puede actuar y escribe un caso que esa persona puede comprobar por su cuenta.">It follows stolen money on the Stellar ledger, says who can act, and writes a case they can check for themselves.</p>
+    <p data-es="Congelar el USDC robado a Mercado Bitcoin tomó 14 horas y 51 minutos. Stroopline sigue ese mismo robo en unos 3 segundos.">Freezing the USDC stolen from Mercado Bitcoin took 14 hours and 51 minutes. Stroopline follows that same theft in about 3 seconds.</p>
+    <h2 data-es="Para quién es">Who it is for</h2>
+    <p data-es="Equipos de soporte y cumplimiento de carteras, anchors y casas de cambio pequeñas, y los emisores y servicios a los que tienen que escribir.">Support and compliance teams at wallets, anchors and small exchanges, and the issuers and services they have to write to.</p>
+    <h2 data-es="Qué no hace">What it does not do</h2>
+    <p data-es="Un caso es un reporte, no una acusación, y no bloquea nada. Congelar es decisión del emisor, o de un voto de los validadores de la red. En la red principal, Stroopline solo lee. El contrato del registro está en la red de pruebas y no ha sido auditado.">A case is a report, not an accusation, and it blocks nothing. Freezing is up to the issuer, or to a vote of the network’s validators. On mainnet, Stroopline only reads. The registry contract is on testnet and has not been audited.</p>
+    <p data-es="Todo funciona en esta página. Pide datos del ledger a servidores públicos de Stellar, y nada de lo que abres o escribes se envía a otro lugar.">Everything runs in this page. It asks public Stellar servers for ledger data, and nothing you open or type is uploaded anywhere else.</p>
+    <p class="links">
+      <a href="https://github.com/OmarQV/Stroopline" data-es="Código">Code</a>
+      <a href="https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC" data-es="Contrato en testnet">Contract on testnet</a>
+      <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail" data-es="Hecho para Stellar Hacks: Full Orbit">Built for Stellar Hacks: Full Orbit</a>
+    </p>
+  </div>
+</body>
+</html>
