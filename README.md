@@ -12,7 +12,7 @@ Support and compliance teams at wallets, anchors and small exchanges, and the as
 
 ## How to run
 
-**In the browser:** open [stroopline.vercel.app](https://stroopline.vercel.app/) and press **Try it live**. It stages a theft on testnet and gets the money back, in about a minute and without a wallet. The page is in English and Spanish.
+**In the browser:** open [stroopline.vercel.app](https://stroopline.vercel.app/) and press **Try it live**. It stages a theft on testnet and gets the money back, in about a minute and without a wallet. The page is in English and Spanish, light or dark.
 
 **On your computer:** needs Node 22.18 or newer.
 
@@ -47,7 +47,7 @@ npm run watch mb.case.json
 npm run web
 ```
 
-It draws the three real cases as a map of accounts and replays the money in the order it moved. It follows a theft from its transactions, watches the accounts that hold the money, checks the case files people send you, and looks up cases in the registry. The live theft has [a page of its own](https://stroopline.vercel.app/lab.html), where each dot is one test dollar. There is no server: everything runs in the page.
+[The map](https://stroopline.vercel.app/app.html) draws the three real cases as accounts and replays the money in the order it moved. It follows a theft from its transactions, watches the accounts that hold the money, checks the case files people send you, and looks up cases in the registry. The live theft has [a page of its own](https://stroopline.vercel.app/lab.html), where each dot is one test dollar. There is no server: everything runs in the page.
 
 ### A whole theft on testnet
 
