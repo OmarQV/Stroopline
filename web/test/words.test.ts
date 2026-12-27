@@ -49,7 +49,7 @@ test('the dots of the first page are thousandths of the money', () => {
 })
 
 test('every text of both pages has its Spanish', () => {
-  const same = ['Stroopline', 'ChangeNow', 'Binance', 'YieldBlox', 'Mercado Bitcoin', 'EN', 'ES']
+  const same = ['Stroopline', 'ChangeNow', 'Binance', 'YieldBlox', 'Mercado Bitcoin', 'Aquarius', 'EN', 'ES']
   for (const page of [landing, read('../app.html')]) {
     for (const [, tag, text] of page.matchAll(/<([^<>]+)>([^<>]*[A-Za-z][^<>]*)</g)) {
       if (!same.includes(text!.trim())) assert.match(tag!, /data-es="/, text)

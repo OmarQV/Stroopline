@@ -1,5 +1,6 @@
 import './shell.ts'
 import cases from '../../fixtures/cases.json'
+import aquarius from '../../fixtures/aquarius.json?url'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
 import { findCase } from '../../demo/registry.ts'
@@ -13,7 +14,7 @@ import { say } from './lang.ts'
 import { when } from './words.ts'
 
 const output = find('#output')
-const SAVED = { yieldblox, 'mercado-bitcoin': mercadoBitcoin }
+const SAVED = { yieldblox, 'mercado-bitcoin': mercadoBitcoin, aquarius }
 
 /** Shows the last thing asked for, even if an earlier one answers later. */
 let asked = 0, again = () => {}
@@ -107,16 +108,16 @@ find<HTMLFormElement>('#lookup').onsubmit = (event) => {
   void show(() => say('Asking the registry', 'Preguntando al registro'), () => registered(id))
 }
 
-/** #yieldblox and #mercado-bitcoin open a saved case. #mine opens the one the live theft has just written. */
+/** #yieldblox, #mercado-bitcoin and #aquarius open a saved case. #mine opens the one the live theft has just written. */
 function fromAddress(): void {
   const name = location.hash.slice(1)
-  if (name === 'yieldblox' || name === 'mercado-bitcoin') {
+  if (name === 'yieldblox' || name === 'mercado-bitcoin' || name === 'aquarius') {
     void show(() => say('Following the money', 'Siguiendo el dinero'), async () => {
       const { title, titleEs, source, input } = cases[name]
       const fixture = await (await fetch(SAVED[name])).json()
       return [
         el('h2', {}, say(title, titleEs)),
-        el('p', {}, say('From public data saved on 25 December 2026.', 'Con datos públicos guardados el 25 de diciembre de 2026.'), ' ', external(source, say('What was reported about it', 'Lo que se publicó sobre él'))),
+        el('p', {}, say(`From public data saved on ${when(fixture.savedAt).slice(0, 10)}.`, `Con datos públicos guardados el ${when(fixture.savedAt).slice(0, 10)}.`), ' ', external(source, say('What was reported about it', 'Lo que se publicó sobre él'))),
         await withoutSignature(await buildCase(new FixtureSource(fixture), input)),
       ]
     })

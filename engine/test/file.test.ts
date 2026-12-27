@@ -8,7 +8,7 @@ async function realFile(name: string): Promise<CaseFile> {
   return { case: subject, hash: await hashCase(subject), signature: null }
 }
 
-for (const name of ['mercado-bitcoin', 'yieldblox']) {
+for (const name of ['mercado-bitcoin', 'yieldblox', 'aquarius']) {
   test(`${name}: a file that is written and read back is the same case`, async () => {
     const file = await realFile(name)
     const again = readCaseFile(writeCaseFile(file))

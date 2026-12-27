@@ -1,4 +1,4 @@
-/** The two real incidents, from saved public data. */
+/** The real incidents, from saved public data. */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { formatStroops, type Trace } from '../src/index.ts'
@@ -20,6 +20,16 @@ test('Mercado Bitcoin: every stroop is accounted for and the issued assets are f
     [['EURC', '10468.1435366', false], ['USDC', '979527.0363342', false], ['XLM', '6712500.0013700', null]],
   )
   assert.equal(result.stops.length, 0)
+})
+
+test('Aquarius: follows three pools and a trade inside a contract, down to the payments that services received', async () => {
+  const result = await runCase('aquarius')
+  assertMatchesLedger(result)
+  assert.deepEqual(result.balances.map((b) => [code(b.asset), formatStroops(b.received)]), [['USDC', '49934.3236961'], ['USDT0', '25917.4662918'], ['XLM', '0.0000000']])
+  assert.equal(formatStroops(result.balances[0]!.convertedIn), '25890.9133761', 'the USDT0 that a contract turned into USDC')
+  // The team that was robbed says that this service froze a swap of 236,626 XLM.
+  const near = result.stops.find(({ label }) => label?.name === 'NearIntents')!
+  assert.deepEqual(near.deliveries.map(({ paid, memo }) => [formatStroops(paid), memo !== null]), [['236626.4056416', true]])
 })
 
 test('YieldBlox: every stroop is accounted for across the followed accounts', async () => {
