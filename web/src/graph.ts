@@ -19,7 +19,9 @@ export interface GraphNode {
   traded: boolean
   x: number
   y: number
-  radius: number
+  /** Half of its width, and half of its height. */
+  wide: number
+  high: number
 }
 /** Everything one account sent to another in one asset. */
 export interface GraphEdge {
@@ -48,7 +50,7 @@ export function graphOf(subject: Case): Graph {
     const isVictim = subject.input.victims.includes(account)
     const node: GraphNode = {
       accounts: [account], role: isVictim ? 'victim' : own.length ? STATE_OF[own[0]!.step] : 'through',
-      name: names.get(account) ?? null, column, share: 0, actions: own, traded: false, x: 0, y: 0, radius: 0,
+      name: names.get(account) ?? null, column, share: 0, actions: own, traded: false, x: 0, y: 0, wide: 0, high: 0,
     }
     nodes.set(account, node)
     return node
@@ -104,24 +106,22 @@ function group({ nodes, edges, columns }: Graph): Graph {
   return { nodes, edges: edges.sort((a, b) => a.since - b.since), columns }
 }
 
-/** Room for the names, in pixels: they go to the right of the last accounts, and under the others. */
-const EDGE = { left: 62, right: 168, top: 24, bottom: 16 }
-const NARROW_EDGE = { left: 14, right: 14, top: 26, bottom: 56 }
-/** Height of the two lines of text under an account. */
-const TEXT = 30
+/** Around the picture, and between a line and its account, in pixels. */
+const MARGIN = 14, GAP = 7
+/** On a narrow screen the names go under the accounts. */
+const NAMES = 42
 
-/** Gives every account its place: from left to right, or from top to bottom when the screen is narrow. Returns the space between two columns. */
-export function place({ nodes, edges, columns }: Graph, width: number, height: number): number {
-  const down = isNarrow(width), edge = down ? NARROW_EDGE : width < 760 ? { ...EDGE, right: 150 } : EDGE
-  const [long, wide] = down
-    ? [height - edge.top - edge.bottom, width - edge.left - edge.right]
-    : [width - edge.left - edge.right, height - edge.top - edge.bottom]
-  const crowd = Math.max(...Array.from({ length: columns }, (_, column) => nodes.filter((node) => node.column === column).length))
-  // Half of a row for the account, the other half for its name.
-  const largest = Math.min(down ? 22 : 34, wide / Math.max(crowd, 3) / 2, long / Math.max(columns - 1, 1) / 3)
-  // Never so small that its icon cannot be read.
-  const least = Math.min(down ? 9 : 11, largest)
-  for (const node of nodes) node.radius = least + (largest - least) * Math.sqrt(node.share)
+/** Gives every account its place and its size: cards from left to right, or small squares from top to bottom when the screen is narrow. */
+export function place({ nodes, edges, columns }: Graph, width: number, height: number): void {
+  const down = isNarrow(width)
+  const crowd = Math.max(3, ...Array.from({ length: columns }, (_, column) => nodes.filter((node) => node.column === column).length))
+  const half = Math.min(21, (width - 2 * MARGIN) / crowd / 2 - 3)
+  // A card takes six tenths of its column. The rest is for the lines.
+  const wide = down ? half : Math.max(42, Math.min(84, (width - 2 * MARGIN) / columns * 0.3))
+  const high = down ? half : Math.max(8, Math.min(24, (height - 2 * MARGIN) / crowd / 2 - 4))
+  // From the first column to the last, and across them.
+  const long = down ? height - 2 * high - MARGIN - NAMES : width - 2 * (wide + MARGIN)
+  const room = (down ? width : height) - 2 * MARGIN
 
   const across = new Map<GraphNode, number>()
   for (let column = 0; column < columns; column++) {
@@ -129,47 +129,51 @@ export function place({ nodes, edges, columns }: Graph, width: number, height: n
       const sources = edges.filter(({ from, to }) => to === node && from.column < column).map(({ from }) => across.get(from)!)
       return { node, index, want: sources.length ? sources.reduce((sum, at) => sum + at, 0) / sources.length : 0 }
     }).sort((a, b) => a.want - b.want || a.index - b.index).map(({ node }) => node)
-    // The same space between all of them, whatever their size.
-    const under = (node: GraphNode) => (down || isEnd(node, edges) ? 0 : TEXT)
-    const free = Math.max(0, wide - here.reduce((sum, node) => sum + 2 * node.radius + under(node), 0)) / here.length
-    let at = 0
-    for (const node of here) {
-      at += free / 2 + node.radius
-      across.set(node, at)
+    here.forEach((node, index) => {
+      const at = MARGIN + room * (index + 0.5) / here.length
       const along = columns === 1 ? long / 2 : column / (columns - 1) * long
-      node.x = edge.left + (down ? at : along)
-      node.y = edge.top + (down ? along : at)
-      at += node.radius + under(node) + free / 2
-    }
+      across.set(node, at)
+      Object.assign(node, { wide, high, x: down ? at : MARGIN + wide + along, y: down ? MARGIN + high + along : at })
+    })
   }
-  return long / Math.max(columns - 1, 1)
 }
 export const isNarrow = (width: number): boolean => width < 620
 /** The money went no further from here. */
 export const isEnd = (node: GraphNode, edges: GraphEdge[]): boolean => !edges.some(({ from }) => from === node)
 
-/** The curve from one account to another, as four points. Several assets between the same two go side by side, and what comes back takes the long way. It ends at the edge of the account, where the arrow goes. */
+/** The curve from one account to another, as four points, from the side of one to the side of the other. Several assets between the same two go side by side, and what comes back takes the long way. */
 export function curve(edge: GraphEdge, edges: GraphEdge[], width: number): [x: number, y: number][] {
-  const { from, to } = edge, down = isNarrow(width), back = to.column <= from.column
-  const same = edges.filter((other) => other.from === from && other.to === to)
-  const gap = Math.min(90, Math.abs(down ? to.y - from.y : to.x - from.x) / 6)
-  const bend = (same.indexOf(edge) - (same.length - 1) / 2) * gap + (back ? 30 + Math.abs(from.column - to.column) * 14 : 0)
-  const [x, y] = [(from.x + to.x) / 2, (from.y + to.y) / 2]
-  const near: [x: number, y: number] = down ? [to.x + bend, back ? to.y + 12 : y] : [back ? to.x + 12 : x, to.y + bend]
-  const [right, below] = [to.x - near[0], to.y - near[1]], stop = (to.radius + 6) / (Math.hypot(right, below) || 1)
-  return [
-    [from.x, from.y], down ? [from.x + bend, back ? from.y - 12 : y] : [back ? from.x - 12 : x, from.y + bend],
-    near, [to.x - right * stop, to.y - below * stop],
-  ]
+  const { from, to } = edge, down = isNarrow(width)
+  const same = edges.filter((other) => other.from === from && other.to === to), lane = same.indexOf(edge) - (same.length - 1) / 2
+  const apart = lane * Math.min(9, 2 * from.high / same.length)
+  if (to.column <= from.column) {
+    // Out and in by the side where there are no other lines: the right one, or below.
+    const around = 26 + 12 * Math.abs(lane) + 10 * (from.column - to.column)
+    if (down || to.column === from.column) {
+      const side = Math.max(from.x + from.wide, to.x + to.wide) + around
+      return [[from.x + from.wide, from.y], [side, from.y], [side, to.y], [to.x + to.wide + GAP, to.y]]
+    }
+    const side = Math.max(from.y + from.high, to.y + to.high) + around
+    return [[from.x, from.y + from.high], [from.x, side], [to.x, side], [to.x, to.y + to.high + GAP]]
+  }
+  if (down) {
+    const [start, end] = [from.y + from.high, to.y - to.high - GAP], bend = lane * Math.min(70, (end - start) / 2), half = (start + end) / 2
+    return [[from.x + apart, start], [from.x + bend, half], [to.x + bend, half], [to.x + apart, end]]
+  }
+  const [start, end] = [from.x + from.wide, to.x - to.wide - GAP], bend = lane * Math.min(80, (end - start) / 3), half = (start + end) / 2
+  return [[start, from.y + apart], [half, from.y + bend], [half, to.y + bend], [end, to.y + apart]]
 }
 
 export type Box = [left: number, top: number, right: number, bottom: number]
-/** The box of a line of text centred on a point, in the letter of the map, where every character is as wide as the others. */
-export const boxOf = (text: string, x: number, y: number): Box => [x - text.length * 3.5 - 2, y - 7, x + text.length * 3.5 + 2, y + 7]
+/** The box of a sum centred on a point, with its logo. */
+export const boxOf = (text: string, x: number, y: number): Box => [x - text.length * 3.2 - 16, y - 11, x + text.length * 3.2 + 16, y + 11]
+
+/** The order to write the sums in, so that they all find a place around a busy account. */
+export const inOrder = (edges: GraphEdge[]): GraphEdge[] => edges.toSorted((a, b) => a.to.column - b.to.column || a.to.y - b.to.y)
 
 /** Where a sum can be written on its line without covering anything, and then nothing else can go there. Null if there is no room. */
 export function writeOn(points: [x: number, y: number][], text: string, busy: Box[]): [x: number, y: number] | null {
-  for (const part of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74]) {
+  for (const part of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.46, 0.54, 0.38, 0.62, 0.3, 0.7, 0.2, 0.8]) {
     const [x, y] = [0, 1].map((axis) => [1, 3, 3, 1].reduce((sum, times, index) => sum + times * (1 - part) ** (3 - index) * part ** index * points[index]![axis]!, 0)) as [number, number]
     const box = boxOf(text, x, y)
     if (busy.some((other) => box[0] < other[2] && other[0] < box[2] && box[1] < other[3] && other[1] < box[3])) continue

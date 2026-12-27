@@ -1,17 +1,28 @@
 /** Draws the accounts of a case. The money can be replayed in the order it moved, every account can be chosen or dragged, and the map can be zoomed. */
 import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
-import { ArrowLeftRight } from 'lucide'
 import type { Case } from '../../engine/src/index.ts'
-import { BADGE, badge, icon } from './badge.ts'
+import { badge, badgeOf, glyph, logoOf } from './badge.ts'
 import { el, svg } from './dom.ts'
-import { boxOf, curve, graphOf, isEnd, isNarrow, place, writeOn, type Box, type GraphEdge, type GraphNode } from './graph.ts'
+import { curve, graphOf, inOrder, isNarrow, place, writeOn, type Box, type GraphEdge, type GraphNode } from './graph.ts'
 import { say } from './lang.ts'
 import { brief, code, elapsed, roleName, tidy, who } from './words.ts'
 
-/** An address when there is little room for it. */
-const ends = (text: string) => (text.length === 56 ? `${text.slice(0, 4)}…${text.slice(-4)}` : who(text))
-const cut = (text: string, most: number) => (text.length > most ? `${text.slice(0, most - 1)}…` : text)
+/** How the names of people, addresses, sums and the sums on the lines are written. The same as in the styles, to measure them. */
+const FONTS = ["500 12px 'Geist Variable'", "450 11px 'Geist Mono Variable'", "450 11.5px 'Geist Variable'", "500 11px 'Geist Variable'"] as const
+const ruler = document.createElement('canvas').getContext('2d')!
+/** As much of a text as fits. An address keeps its two ends. */
+function fit(text: string, room: number, font: string): string {
+  ruler.font = font
+  const fits = (some: string) => ruler.measureText(some).width <= room
+  if (fits(text)) return text
+  const [first, last] = text.split('…')
+  for (let size = text.length; size > 1; size--) {
+    const some = last ? `${first!.slice(0, Math.ceil(size / 2))}…${last.slice(-Math.floor(size / 2))}` : `${text.slice(0, size).trimEnd()}…`
+    if (fits(some)) return some
+  }
+  return `${text[0]}…`
+}
 
 /** Who an account is, in full. */
 export function titleOf({ accounts, name, role }: GraphNode): string {
@@ -21,83 +32,107 @@ export function titleOf({ accounts, name, role }: GraphNode): string {
 export const sumOf = ({ asset, stroops, payments }: GraphEdge): string =>
   `${tidy(stroops)} ${code(asset)}${payments > 1 ? say(` in ${payments} payments`, ` en ${payments} pagos`) : ''}`
 
+/** The name to show for an account, if it has one. */
+const ownName = (node: GraphNode) => (node.accounts.length > 1 ? titleOf(node) : node.name ?? (node.role === 'victim' ? say('Victim', 'Víctima') : null))
+
+let drawn = 0
 export function graphView(subject: Case, choose: (node: GraphNode | null, edges: GraphEdge[]) => void): { element: HTMLElement; mark: (account: string | null) => void } {
   const graph = graphOf(subject), { nodes, edges } = graph
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let width = 0, height = 0, room = 0, selected: GraphNode | undefined
+  let width = 0, height = 0, selected: GraphNode | undefined
 
-  const lines = edges.map((edge) => {
-    const line = svg('path', { class: `line ${edge.to.role}`, 'stroke-width': 1.25 + 9 * Math.sqrt(edge.share) })
+  const id = `graph-${++drawn}`
+  const lines = edges.map((edge, index) => {
+    const shade = svg('linearGradient', { id: `${id}-${index}`, gradientUnits: 'userSpaceOnUse' }, svg('stop', { class: edge.from.role }), svg('stop', { class: edge.to.role, offset: 0.75 }))
+    const thick = 1.5 + 6 * Math.sqrt(edge.share)
+    const line = svg('path', { class: 'line', stroke: `url(#${id}-${index})`, 'stroke-width': thick })
     const reach = svg('path', { class: 'reach' }, svg('title', {}, `${titleOf(edge.from)} → ${titleOf(edge.to)}\n${sumOf(edge)}`))
-    const arrow = svg('path', { class: `arrow ${edge.to.role}`, d: 'M0 0L-10 -5V5Z' })
-    // What was taken is always written on its line. The other sums appear when one of their accounts is chosen.
-    const sum = svg('text', { class: 'amount', 'text-anchor': 'middle' }, `${brief(edge.stroops)} ${code(edge.asset)}`)
-    const count = 1 + Math.round(3 * edge.share)
-    const beads = Array.from({ length: count }, (_, index) => svg('animateMotion', { dur: '4s', begin: `${-4 * index / count}s`, repeatCount: 'indefinite' }))
-    return { edge, line, reach, beads, arrow, sum, view: svg('g', { class: 'edge' }, line, arrow, ...beads.map((bead) => svg('circle', { class: `bead ${edge.to.role}`, r: 2.2 }, bead)), reach, sum) }
+    const beads = [0, 0.5].slice(0, edge.share > 0.2 ? 2 : 1).map((start) => svg('path', { class: `bead ${edge.to.role}`, pathLength: 1, 'stroke-width': Math.max(2, thick * 0.55) },
+      svg('animate', { attributeName: 'stroke-dashoffset', from: 1.05 + start, to: 0.05 + start, dur: '3.2s', repeatCount: 'indefinite' })))
+    const arrow = svg('path', { class: `arrow ${edge.to.role}`, d: 'M-5 -4.5L0 0L-5 4.5' })
+    // What was taken is written on its line. The other sums appear when one of their accounts is chosen.
+    const text = `${brief(edge.stroops)} ${code(edge.asset)}`, label = svg('text', { y: 4 }, text), plate = svg('rect', { y: -11, height: 22, rx: 11 })
+    const logo = logoOf(edge.asset, 14, 0, -7), sum = svg('g', { class: 'amount' }, plate, logo, label)
+    return { edge, shade, line, reach, beads, arrow, text, label, plate, logo, sum, view: svg('g', { class: 'edge' }, shade, line, ...beads, arrow, reach) }
   })
-  const circles = nodes.map((node) => {
-    const name = svg('text', { class: 'who' }), sum = svg('text', { class: 'sum' })
-    const shape = badge(node.role, node.accounts.length > 1)
-    const trade = node.traded && svg('g', { class: 'trade' }, svg('circle', { r: 8 }), icon(ArrowLeftRight), svg('title', {}, say('Changed some of it for another asset', 'Cambió una parte por otro activo')))
+  const cards = nodes.map((node) => {
+    const [first, ...more] = node.role === 'victim' ? [] : node.actions, own = ownName(node)
+    const isAddress = !own && who(node.accounts[0]!).includes('…')
+    const name = svg('text', { class: isAddress ? 'address-text' : '' }), sum = svg('text', { class: 'sum' })
     const view = svg('g', {
       class: `node ${node.role}`, tabindex: 0, role: 'button',
       'aria-label': [titleOf(node), roleName(node.role), ...node.actions.map(({ stroops, asset }) => `${tidy(stroops)} ${code(asset)}`)].join(', '),
-    }, shape, trade, name, sum)
-    return { node, view, shape, trade, name, sum }
+    })
+    // What it is, below its name: the money that is there, or what the account did.
+    const below = first ? `${brief(first.stroops)} ${code(first.asset)}${more.length ? ` +${more.length}` : ''}` : node.role === 'victim' ? who(node.accounts[0]!) : roleName(node.role)
+    return { node, view, name, sum, own, isAddress, below, first }
   })
-  const scene = svg('g', {}, ...lines.map(({ view }) => view), ...circles.map(({ view }) => view))
+  const scene = svg('g', {}, ...lines.map(({ view }) => view), ...lines.map(({ sum }) => sum), ...cards.map(({ view }) => view))
   const picture = svg('svg', { class: 'graph', role: 'group', 'aria-label': say('Accounts the money went through', 'Cuentas por las que pasó el dinero') }, scene)
   if (calm) picture.pauseAnimations()
 
   function draw(): void {
-    const narrow = isNarrow(width), tight = room < 170
-    for (const { edge, line, reach, beads, arrow } of lines) {
+    const narrow = isNarrow(width)
+    for (const { edge, shade, line, reach, beads, arrow } of lines) {
       const [a, b, c, end] = curve(edge, edges, width) as [[number, number], [number, number], [number, number], [number, number]]
       const d = `M${a}C${b} ${c} ${end}`
       arrow.setAttribute('transform', `translate(${end}) rotate(${Math.atan2(end[1] - c[1], end[0] - c[0]) * 180 / Math.PI})`)
-      for (const part of [line, reach]) part.setAttribute('d', d)
-      for (const bead of beads) bead.setAttribute('path', d)
+      for (const part of [line, reach, ...beads]) part.setAttribute('d', d)
+      for (const [name, value] of [['x1', a[0]], ['y1', a[1]], ['x2', end[0]], ['y2', end[1]]] as const) shade.setAttribute(name, String(value))
     }
-    for (const { node, view, shape, trade, name, sum } of circles) {
-      const { x, y, radius: r } = node, [first, ...more] = node.role === 'victim' ? [] : node.actions
+    for (const { node, view, name, sum, own, isAddress, below, first } of cards) {
+      const { x, y, wide, high } = node, account = own ?? who(node.accounts[0]!), few = node.accounts.length > 1
+      const nameFont = isAddress ? FONTS[1] : FONTS[0]
       view.setAttribute('transform', `translate(${Math.round(x)} ${Math.round(y)})`)
-      shape.setAttribute('transform', `scale(${r / BADGE})`)
-      if (trade) trade.setAttribute('transform', `translate(${r * 0.8} ${-r * 0.8})`)
-      const beside = !narrow && isEnd(node, edges)
-      // Where names would touch, the sum is left to the list, names are shorter, and in a row every second one goes lower.
-      const row = nodes.filter(({ column }) => column === node.column).sort((a, b) => a.x - b.x)
-      const crowded = narrow ? row.length > 4 : beside && room < 145 && node.column < graph.columns - 1
-      const lower = narrow && crowded && row.indexOf(node) % 2 ? 13 : 0
-      for (const [text, line] of [[name, 0], [sum, 1]] as const) {
-        text.setAttribute('x', String(beside ? r * 1.2 + 6 : 0))
-        text.setAttribute('y', String(beside ? line * 14 - (first && !crowded ? 2 : -4) : r + 14 + line * 13 + lower))
-        text.setAttribute('text-anchor', beside ? 'start' : 'middle')
+      const trade = (right: number, up: number) => node.traded && svg('g', { class: 'trade', transform: `translate(${right} ${up})` }, svg('circle', { r: 9 }), glyph('trade', 13), svg('title', {}, say('Changed some of it for another asset', 'Cambió una parte por otro activo')))
+      view.classList.toggle('small-place', narrow)
+      if (narrow) {
+        // Where names would touch, every second one goes lower and the sum is left to the list.
+        const row = nodes.filter(({ column }) => column === node.column).sort((one, other) => one.x - other.x), crowded = row.length > 4
+        const lower = crowded && row.indexOf(node) % 2 ? 13 : 0, room = (width - 28) / row.length * (crowded ? 1.6 : 1) - 6
+        name.textContent = few ? `+${node.accounts.length}` : fit(account, room, nameFont)
+        sum.textContent = first && !crowded ? fit(below, room, FONTS[2]) : ''
+        for (const [text, at] of [[name, high + 14 + lower], [sum, high + 28]] as const) for (const [key, value] of [['x', 0], ['y', at], ['text-anchor', 'middle']] as const) text.setAttribute(key, String(value))
+        view.replaceChildren(badge(node.role, 2 * high, few), ...[trade(wide, -high)].filter((part) => part !== false), name, sum)
+        continue
       }
-      const account = node.accounts.length > 1 ? `+${node.accounts.length}` : node.name ?? (node.role === 'victim' ? say('Victim', 'Víctima') : null)
-      const little = narrow || crowded
-      name.textContent = account ? cut(account, little ? 9 : tight ? 13 : 19) : little ? `${who(node.accounts[0]!).slice(0, 4)}…` : tight ? ends(node.accounts[0]!) : who(node.accounts[0]!)
-      sum.textContent = first && !crowded ? `${brief(first.stroops)} ${code(first.asset)}${more.length && width >= 760 ? ` +${more.length}` : ''}` : ''
+      const size = Math.min(wide < 64 ? 24 : 30, 2 * high - (high < 17 ? 6 : 10)), left = -wide + size + (wide < 64 ? 10 : 13), room = wide - left - 6
+      const small = FONTS[2], logo = first !== undefined && logoOf(first.asset, 11.5, left, 3)
+      // The second line: the money with its logo. With little room the logo alone says which asset it is, and what the icon already says is left out.
+      const choices = [...(logo ? [[below, 15], [brief(first!.stroops), 15]] as const : []), [below, 0] as const]
+      const [text, shift] = choices.find(([some, taken]) => fit(some, room - taken, small) === some) ?? (first || node.role === 'victim' ? [fit(below, room, small), 0] as const : ['', 0] as const)
+      const twoLines = high >= 17 && text !== ''
+      for (const [part, at] of [[name, left], [sum, left + shift]] as const) for (const [key, value] of [['x', at], ['y', part === sum ? 13 : twoLines ? -3 : 4], ['text-anchor', 'start']] as const) part.setAttribute(key, String(value))
+      name.textContent = fit(account, room, nameFont)
+      sum.textContent = text
+      const mark = badge(node.role, size, few), share = (2 * wide - 28) * node.share
+      mark.setAttribute('transform', `translate(${-wide + 5 + size / 2} 0)`)
+      const parts = [
+        svg('rect', { class: 'plate', x: -wide, y: -high, width: 2 * wide, height: 2 * high, rx: 13 }), mark, name,
+        twoLines && shift > 0 && logo, twoLines && sum,
+        // How much of the money went through here.
+        share > 6 && svg('rect', { class: 'share', x: -wide + 14, y: high - 1.5, width: share, height: 2, rx: 1 }), wide < 64 ? trade(wide, -high) : trade(wide - 6, 2 - high),
+      ]
+      view.replaceChildren(...parts.filter((part) => part !== false))
     }
     write()
   }
 
-  /** The sums on the lines: what was taken, and what went through the account that was chosen. The list has the ones that do not fit. */
+  /** The sums on the lines: what was taken, or what went through the account that was chosen. The list has the ones that do not fit. */
   function write(): void {
-    const busy: Box[] = circles.flatMap(({ node: { x, y, radius: r }, name, sum }) => [
-      [x - r, y - r, x + r, y + r] as Box,
-      ...[name, sum].filter(({ textContent }) => textContent).map((text) => {
-        const long = text.textContent.length * 3.5
-        return boxOf(text.textContent, x + Number(text.getAttribute('x')) + (text.getAttribute('text-anchor') === 'start' ? long : 0), y + Number(text.getAttribute('y')) - 4)
-      }),
-    ])
-    for (const { edge, sum } of lines) {
-      const wanted = edge.from.role === 'victim' || edge.from === selected || edge.to === selected
-      const spot = wanted && writeOn(curve(edge, edges, width), sum.textContent, busy)
+    const busy: Box[] = nodes.map(({ x, y, wide, high }) => [x - wide, y - high, x + wide, y + high + (isNarrow(width) ? 30 : 0)])
+    for (const edge of inOrder(edges)) {
+      const { text, label, plate, logo, sum } = lines.find((line) => line.edge === edge)!
+      const wanted = selected ? edge.from === selected || edge.to === selected : edge.from.role === 'victim'
+      const spot = wanted && writeOn(curve(edge, edges, width), text, busy)
       sum.classList.toggle('on', Boolean(spot))
       if (!spot) continue
-      sum.setAttribute('x', String(spot[0]))
-      sum.setAttribute('y', String(spot[1] + 4))
+      ruler.font = FONTS[3]
+      const start = logo ? 18 : 0, long = ruler.measureText(text).width + start + 16
+      label.setAttribute('x', String(start))
+      plate.setAttribute('x', '-8')
+      plate.setAttribute('width', String(long))
+      sum.setAttribute('transform', `translate(${spot[0] - long / 2 + 8} ${spot[1]})`)
     }
   }
 
@@ -111,8 +146,8 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     const at = step === 0 ? say('Before the theft', 'Antes del robo') : edges[step - 1]!.since < 1000 ? say('The theft', 'El robo') : `+ ${elapsed(edges[step - 1]!.since)}`
     clock.textContent = slider.ariaValueText = at
     picture.classList.toggle('early', step < steps)
-    lines.forEach(({ view }, index) => view.classList.toggle('off', index >= step))
-    for (const { node, view } of circles) view.classList.toggle('off', node.role !== 'victim' && !edges.slice(0, step).some(({ from, to }) => from === node || to === node))
+    lines.forEach(({ view, sum }, index) => [view, sum].forEach((part) => part.classList.toggle('off', index >= step)))
+    for (const { node, view } of cards) view.classList.toggle('off', node.role !== 'victim' && !edges.slice(0, step).some(({ from, to }) => from === node || to === node))
   }
   function stop(): void {
     clearInterval(timer)
@@ -177,13 +212,13 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     const chosen = selected = nodes.find(({ accounts }) => account !== null && accounts.includes(account))
     write()
     picture.classList.toggle('choosing', chosen !== undefined)
-    for (const { node, view } of circles) {
+    for (const { node, view } of cards) {
       view.classList.toggle('chosen', node === chosen)
       view.classList.toggle('near', edges.some(({ from, to }) => (from === chosen && to === node) || (to === chosen && from === node)))
     }
     for (const { edge, view } of lines) view.classList.toggle('near', edge.from === chosen || edge.to === chosen)
   }
-  for (const { node, view } of circles) {
+  for (const { node, view } of cards) {
     const pick = () => {
       mark(node.accounts[0]!)
       choose(node, edges)
@@ -197,8 +232,8 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
       const { x, y } = node
       drag(view, down, (right, below) => {
         // It never leaves the picture.
-        node.x = Math.max(node.radius, Math.min(width - node.radius, x + right / scale))
-        node.y = Math.max(node.radius, Math.min(height - node.radius, y + below / scale))
+        node.x = Math.max(node.wide, Math.min(width - node.wide, x + right / scale))
+        node.y = Math.max(node.high, Math.min(height - node.high, y + below / scale))
         draw()
       }, pick)
     })
@@ -209,19 +244,21 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     if (field.clientWidth === 0 || (field.clientWidth === width && field.clientHeight === height)) return
     const isFirst = width === 0
     ;({ clientWidth: width, clientHeight: height } = field)
-    room = place(graph, width, height)
+    place(graph, width, height)
     draw()
     sight.translateExtent([[0, 0], [width, height]]).translateBy(seen, 0, 0)
     // Not while nobody is looking: a page in the background would stay halfway.
     if (isFirst && !calm && !document.hidden) replay()
   }).observe(field)
+  // Names are measured again once their letter has arrived.
+  void Promise.all(FONTS.map((font) => document.fonts.load(font, 'A'))).then(() => width && draw())
   show(steps)
 
   const roles = [...new Set(nodes.map(({ role }) => role))]
   return {
     mark,
     element: el('div', { className: 'map' },
-      el('ul', { className: 'key' }, ...roles.map((role) => el('li', { className: role }, svg('svg', { viewBox: '-26 -26 52 52', 'aria-hidden': 'true' }, badge(role)), `${roleName(role)} `,
+      el('ul', { className: 'key' }, ...roles.map((role) => el('li', {}, badgeOf(role), `${roleName(role)} `,
         el('b', {}, String(nodes.filter((node) => node.role === role).reduce((sum, { accounts }) => sum + accounts.length, 0)))))),
       field,
       el('div', { className: 'time' }, el('button', { type: 'button', className: 'quiet', onclick: replay }, say('Replay', 'Repetir')), slider, clock, pause,

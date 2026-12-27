@@ -1,7 +1,6 @@
 /** The top of every page: the search, the language, light or dark, and the wallet. */
 import { Moon, Sun } from 'lucide'
 import { hashesIn } from '../../engine/src/index.ts'
-import { icon } from './badge.ts'
 import { connect, connected, disconnect, network, reconnect } from './connect.ts'
 import { action, el, find, messageOf, phrase, svg } from './dom.ts'
 import { say, speak, spoken, type Lang } from './lang.ts'
@@ -34,7 +33,8 @@ for (const button of switches) {
 read((localStorage.getItem('language') ?? (navigator.language.startsWith('es') ? 'es' : 'en')) as Lang)
 
 const theme = find('#theme'), page = document.documentElement
-const drawTheme = () => theme.replaceChildren(svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, icon(page.dataset.theme === 'dark' ? Sun : Moon)))
+const drawTheme = () => theme.replaceChildren(svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+  ...(page.dataset.theme === 'dark' ? Sun : Moon).map(([tag, attributes]) => svg(tag as 'path', attributes as Record<string, string>))))
 theme.onclick = () => {
   localStorage.setItem('theme', page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark')
   drawTheme()

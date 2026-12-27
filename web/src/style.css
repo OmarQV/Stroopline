@@ -30,6 +30,8 @@
   --dot-returned: #0e8059;
   --dot-room: #ccd4e7;
   --display: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
+  --card: var(--deep);
   --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
 }
 :root[data-theme=dark] {
@@ -133,6 +135,8 @@ label input, label select { display: block; width: 100%; margin-top: 0.3rem; fon
 #wallet-box { inset: 4.4rem 1rem auto auto; width: min(22rem, 100% - 2rem); }
 .box h2 { margin-bottom: 0.3rem; }
 
+.glyph { fill: currentcolor; }
+
 /* A case */
 main { min-width: 0; min-height: 0; }
 #output { height: 100%; display: flex; flex-direction: column; }
@@ -162,12 +166,13 @@ main { min-width: 0; min-height: 0; }
 
 /* The map */
 .map { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-.key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0; padding: 0.6rem 1rem 0; font-size: 0.82rem; color: var(--soft); }
-.key b { font: 500 0.8rem var(--mono); color: var(--ink); }
-.key svg { width: 1.35rem; height: 1.35rem; margin-right: 0.35rem; vertical-align: -0.38rem; }
-.zoom { display: flex; gap: 0.3rem; }
-.zoom button { width: 2rem; height: 2rem; padding: 0; font-size: 1.05rem; line-height: 1; }
-.zoom button:disabled { cursor: default; }
+.key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0; padding: 0.8rem 1rem 0; font-size: 0.78rem; color: var(--soft); }
+.key b { font-weight: 500; color: var(--ink); }
+.key svg { width: 1.2rem; height: 1.2rem; margin-right: 0.35rem; vertical-align: -0.32rem; }
+.zoom { display: flex; gap: 0.15rem; padding: 0.15rem; border-radius: 10px; background: var(--raised); }
+.zoom button { width: 1.8rem; min-height: 1.8rem; padding: 0; border-radius: 8px; font-size: 1rem; line-height: 1; background: none; border: 0; color: var(--ink); }
+.zoom button:hover { background: var(--deep); }
+.zoom button:disabled { cursor: default; background: none; }
 .graph-field { position: relative; min-height: 0; overflow: hidden; }
 .graph { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .zoomed { cursor: grab; touch-action: none; }
@@ -177,34 +182,50 @@ main { min-width: 0; min-height: 0; }
 .unknown { --role: var(--dot-unknown); }
 .returned { --role: var(--dot-returned); }
 .victim { --role: var(--ink); }
-.through { --role: var(--through); }
-.line { fill: none; stroke: var(--role); stroke-opacity: 0.3; stroke-linecap: round; }
+.through { --role: var(--dot-waiting); }
+.graph stop { stop-color: var(--role); }
+.line { fill: none; stroke-opacity: 0.38; stroke-linecap: round; transition: stroke-opacity 0.2s; }
 .reach { fill: none; stroke: transparent; stroke-width: 14; }
-.bead, .arrow { fill: var(--role); }
+/* A light that travels along the line, as the money did. */
+.bead { fill: none; stroke: var(--role); stroke-linecap: round; stroke-dasharray: 0.05 0.95; }
+.arrow { fill: none; stroke: var(--role); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .edge, .node { transition: opacity 0.3s; }
-.edge:hover .line { stroke-opacity: 0.8; }
+.edge:hover .line, .edge.near .line { stroke-opacity: 0.85; }
 .node { cursor: pointer; outline: none; }
+.plate { fill: var(--card); stroke: rgb(from var(--role) r g b / 0.34); transition: stroke 0.18s, fill 0.18s; }
+.node:hover .plate { fill: var(--raised); stroke: rgb(from var(--role) r g b / 0.7); }
+.node:focus-visible .plate, .chosen .plate { stroke: var(--role); stroke-width: 2; }
 /* Full where someone can act or has acted, and only an outline where the money just went through or stopped. */
-.shape { fill: var(--role); stroke: color-mix(in srgb, var(--role) 32%, var(--field)); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
-.badge .icon { color: var(--on-role); }
-.through .shape, .unknown .shape { fill: var(--deep); stroke: var(--role); stroke-width: 3.5; }
-.through .icon, .unknown .icon { color: var(--role); }
-.key .shape { stroke-width: 2; }
-.node:hover .shape { stroke-width: 9; }
-.node:focus-visible .shape, .chosen .shape { stroke: var(--focus); stroke-width: 9; }
-.graph text { font: 400 11.5px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--field); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
-.graph .sum { fill: color-mix(in srgb, var(--role) 75%, var(--ink)); }
-.trade circle { fill: var(--deep); stroke: var(--role); stroke-width: 1.5; }
-.trade .icon { color: var(--ink); transform: translate(-5.4px, -5.4px) scale(0.45); }
-.graph .amount { opacity: 0; transition: opacity 0.3s; }
-.graph .on { opacity: 1; }
+.badge { color: var(--on-role); }
+.badge .shape { fill: var(--role); }
+.through .badge, .unknown .badge { color: var(--role); }
+.through .shape, .unknown .shape { fill: rgb(from var(--role) r g b / 0.13); }
+.graph .small-place .shape { fill: color-mix(in srgb, var(--role) var(--full, 100%), var(--card)); }
+.graph .small-place:is(.through, .unknown) { --full: 14%; }
+.share { fill: var(--role); }
+.graph text { font: 500 12px var(--sans); letter-spacing: -0.01em; fill: var(--ink); pointer-events: none; }
+.graph .address-text { font: 450 11px var(--mono); letter-spacing: -0.03em; }
+.graph .sum { font-weight: 450; font-size: 11.5px; fill: var(--soft); font-variant-numeric: tabular-nums; }
+.small-place text { paint-order: stroke; stroke: var(--field); stroke-width: 4px; stroke-linejoin: round; }
+.trade circle { fill: var(--raised); stroke: var(--edge); }
+.trade { color: var(--ink); }
+/* What went along a line */
+.amount { opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.amount rect { fill: var(--deep); stroke: var(--edge); }
+.graph .amount text { font-size: 11px; font-variant-numeric: tabular-nums; }
+.amount.on { opacity: 1; }
 .early .sum { opacity: 0; }
-.choosing .edge:not(.near), .choosing .node:not(.near, .chosen) { opacity: 0.25; }
+/* Its logo is black. On a dark page it is shown in white. */
+:root[data-theme=dark] .xlm { filter: invert(1); }
+.choosing .edge:not(.near), .choosing .node:not(.near, .chosen) { opacity: 0.22; }
 .graph .off { opacity: 0; pointer-events: none; }
-.time { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem 0.65rem; }
-.time button { font-size: 0.84rem; padding-block: 0.35rem; }
-.time input { flex: 1; accent-color: var(--act); padding: 0; border: 0; background: none; }
-.clock { min-width: 7.5rem; text-align: right; font: 400 0.84rem var(--mono); }
+.time { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem 0.75rem; }
+.time button { font-size: 0.78rem; }
+.time > button { min-height: 2.05rem; }
+.time input { appearance: none; flex: 1; min-height: 0; height: 1.2rem; padding: 0; border: 0; background: linear-gradient(var(--edge) 0 0) center / 100% 3px no-repeat; cursor: pointer; }
+.time input::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; border-radius: 50%; background: var(--act); border: 4px solid var(--deep); box-shadow: 0 0 0 1.5px var(--act); }
+.time input::-moz-range-thumb { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--act); border: 4px solid var(--deep); box-shadow: 0 0 0 1.5px var(--act); }
+.clock { min-width: 6.5rem; text-align: right; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 
 /* Who can act */
 .panel { grid-row: 1 / 4; grid-column: 2; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
@@ -214,9 +235,11 @@ main { min-width: 0; min-height: 0; }
 .part b { font: 500 0.88rem/1.35 var(--mono); }
 .part p { margin-bottom: 0.45rem; font-size: 0.9rem; }
 .part[open] { background: var(--raised); padding-bottom: 0.8rem; }
-.part > summary { list-style: none; display: grid; padding: 0.38rem 0; margin: 0; font-weight: 400; }
+.part > summary { list-style: none; display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0; margin: 0; font-weight: 400; }
 .part > summary::-webkit-details-marker { display: none; }
-.part > summary span { font-size: 0.8rem; line-height: 1.35; color: var(--soft); }
+.part > summary svg { flex: none; width: 2rem; height: 2rem; }
+.part > summary > span { display: grid; min-width: 0; font-size: 0.78rem; line-height: 1.35; color: var(--soft); }
+.part > summary b { color: var(--ink); }
 .chosen .part { background: var(--raised); padding-block: 0.7rem; }
 .chosen ul { margin: 0.2rem 0 0.6rem; padding-left: 1.1rem; font-size: 0.86rem; }
 .address { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; font: 400 0.8rem var(--mono); }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildCase, FixtureSource, type Case, type Stop } from '../../engine/src/index.ts'
-import { curve, graphOf, isEnd, place, writeOn, type Box, type Graph } from '../src/graph.ts'
+import { curve, graphOf, inOrder, isEnd, place, writeOn, type Box, type Graph } from '../src/graph.ts'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../fixtures/${name}.json`, import.meta.url), 'utf8'))
 const known = read('cases')
@@ -15,15 +15,15 @@ const SCREENS = [[1600, 800], [930, 500], [700, 420], [375, 520]] as const
 function assertFits(graph: Graph, width: number, height: number): void {
   place(graph, width, height)
   for (const node of graph.nodes) {
-    assert.ok(node.x >= node.radius && node.x <= width - node.radius && node.y >= node.radius && node.y <= height - node.radius, `${node.accounts[0]} is cut at ${width}×${height}`)
+    assert.ok(node.x >= node.wide && node.x <= width - node.wide && node.y >= node.high && node.y <= height - node.high, `${node.accounts[0]} is cut at ${width}×${height}`)
     for (const other of graph.nodes) {
-      if (other !== node) assert.ok(Math.hypot(node.x - other.x, node.y - other.y) >= node.radius + other.radius, `${node.accounts[0]} covers ${other.accounts[0]} at ${width}×${height}`)
+      if (other !== node) assert.ok(Math.abs(node.x - other.x) >= node.wide + other.wide || Math.abs(node.y - other.y) >= node.high + other.high, `${node.accounts[0]} covers ${other.accounts[0]} at ${width}×${height}`)
     }
   }
   for (const edge of graph.edges) {
     const points = curve(edge, graph.edges, width), [x, y] = points.at(-1)!
     assert.ok(points.flat().every(Number.isFinite))
-    assert.ok(Math.abs(Math.hypot(x - edge.to.x, y - edge.to.y) - edge.to.radius - 6) < 0.01, 'the arrow touches its account')
+    assert.ok(Math.abs(Math.max(Math.abs(x - edge.to.x) - edge.to.wide, Math.abs(y - edge.to.y) - edge.to.high) - 7) < 0.01, 'the arrow ends next to its account')
   }
 }
 
@@ -58,12 +58,12 @@ test('no sum covers another one or an account, and on a wide screen all of them 
     for (const [width, height] of SCREENS) {
       place(graph, width, height)
       for (const chosen of graph.nodes) {
-        const busy = graph.nodes.map(({ x, y, radius: r }): Box => [x - r, y - r, x + r, y + r]), circles = busy.length
-        const near = graph.edges.filter(({ from, to }) => from === chosen || to === chosen)
+        const busy = graph.nodes.map(({ x, y, wide, high }): Box => [x - wide, y - high, x + wide, y + high]), cards = busy.length
+        const near = inOrder(graph.edges.filter(({ from, to }) => from === chosen || to === chosen))
         const spots = near.map((edge) => writeOn(curve(edge, graph.edges, width), '787.2K USDC', busy))
-        assert.equal(busy.length - circles, spots.filter(Boolean).length)
+        assert.equal(busy.length - cards, spots.filter(Boolean).length)
         if (width === SCREENS[0][0]) assert.ok(spots.every(Boolean), `${chosen.accounts[0]} has a sum without a place`)
-        busy.forEach((one, index) => busy.slice(Math.max(index + 1, circles)).forEach((other) =>
+        busy.forEach((one, index) => busy.slice(Math.max(index + 1, cards)).forEach((other) =>
           assert.ok(one[0] >= other[2] || other[0] >= one[2] || one[1] >= other[3] || other[1] >= one[3])))
       }
     }
