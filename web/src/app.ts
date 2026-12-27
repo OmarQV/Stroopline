@@ -1,4 +1,3 @@
-import './shell.ts'
 import cases from '../../fixtures/cases.json'
 import aquarius from '../../fixtures/aquarius.json?url'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
@@ -11,6 +10,7 @@ import { caseView } from './case-view.ts'
 import { connected } from './connect.ts'
 import { el, external, find, messageOf, Said } from './dom.ts'
 import { say } from './lang.ts'
+import { onSearch } from './shell.ts'
 import { when } from './words.ts'
 
 const output = find('#output'), checking = find('#checking')
@@ -110,11 +110,7 @@ function follow(network: Network, question: (source: HorizonSource) => Promise<T
   })
 }
 
-find<HTMLFormElement>('#start').onsubmit = (event) => {
-  event.preventDefault()
-  const form = new FormData(event.currentTarget as HTMLFormElement)
-  go(`${field(form, 'network')}=${hashesIn(field(form, 'transactions')).join(',')}`)
-}
+onSearch(go)
 
 // Someone was watching a case and its money moved.
 addEventListener('follow', (event) => {

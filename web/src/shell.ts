@@ -1,9 +1,10 @@
-/** The top of both pages: the language, light or dark, and the wallet. */
+/** The top of every page: the search, the language, light or dark, and the wallet. */
 import '@fontsource-variable/funnel-display'
 import '@fontsource-variable/funnel-sans'
 import '@fontsource/dm-mono'
 import './style.css'
 import { Moon, Sun } from 'lucide'
+import { hashesIn } from '../../engine/src/index.ts'
 import { icon } from './badge.ts'
 import { connect, connected, disconnect, network, reconnect } from './connect.ts'
 import { action, el, find, messageOf, phrase, svg } from './dom.ts'
@@ -44,6 +45,16 @@ theme.onclick = () => {
   dispatchEvent(new Event('theme'))
 }
 drawTheme()
+
+/** Turns the transactions that were pasted into the address of their case. */
+export function onSearch(go: (address: string) => void): void {
+  const form = find<HTMLFormElement>('#start')
+  form.onsubmit = (event) => {
+    event.preventDefault()
+    const asked = new FormData(form)
+    go(`${asked.get('network')}=${hashesIn(String(asked.get('transactions'))).join(',')}`)
+  }
+}
 
 const wallet = find<HTMLButtonElement>('#wallet'), box = find('#wallet-box')
 function showWallet(): void {

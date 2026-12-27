@@ -129,9 +129,9 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
       } else if (event.kind === 'closed') {
         current!.classList.replace('now', 'done')
         now.replaceChildren(phrase('Done: 900 of the 1000 are back with the victim', 'Listo: 900 de los 1000 volvieron a la víctima'))
-        // The first page opens it from here. It stays in this tab.
+        // The map opens it from here. It stays in this tab.
         sessionStorage.setItem('case', JSON.stringify({ contents, caseId }))
-        const open = el('a', { className: 'button', href: './#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
+        const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
         result.replaceChildren(
           el('h2', {}, phrase('900 of the 1000 are back with the victim', '900 de los 1000 volvieron a la víctima')),
           el('p', {}, phrase(
