@@ -3,6 +3,7 @@
 ## What a case means
 
 - A case is a report, not an accusation. It does not say who is behind an account, and it blocks nothing.
+- It starts from the transactions of one receiver. If a theft paid several accounts, open one case for each.
 - When stolen and other money share an account, it is split first in, first out. That is a convention, not proof of which coin moved.
 - A signature proves control of a key, not ownership. Whoever stole the key could sign too.
 - Labels come from the stellar.expert directory. We repeat them, we do not vouch for them.
@@ -20,17 +21,28 @@ Each stop is listed with its amount and its reason:
 
 Liquidity pool deposits and withdrawals, and clawbacks of claimable balances, are not read. If one appears, the case names it.
 
+Inside a contract, one asset that goes in and another that comes out in the same operation is read as a trade, and the trail goes on. So:
+
+- a deposit and a loan in one operation also look like a trade
+- the same asset going through a contract to another account is not followed: it stops at the contract
+- tokens that live only in contracts are not seen. In the Aquarius theft, BTC, ETH and SOL were taken too, and that part is not in the case
+
 It follows Stellar only. If the money leaves through a bridge or an exchange, the case ends at the door and says which payments to ask about.
 
 ## What public data allows
 
 - Balances, freezes, labels and issuer powers can only be read as they are today. A case keeps what it saw, and checking it lists what reads differently now.
 - Public Horizon keeps one year of history. Older cases can still be checked against their hash and signature, but not repeated. YieldBlox stops being repeatable from the network in February 2027. Its saved data stays here.
+- [How much the result depends on our limits](stability.md) is measured: with fewer hops, or ignoring more, YieldBlox misses an account.
 - A long case is slow. YieldBlox follows eight accounts and takes 15 to 20 seconds live.
 
 ## Freezing
 
-- Only an issuer that allows it can freeze, and it is their decision. XLM has no issuer, so nobody can freeze it.
+- Only an issuer that allows it can freeze its asset, and it is their decision.
+- XLM has no issuer. Stellar's validators can freeze an account by a vote (CAP-77). It is exceptional, enough of them have to agree on the same setting, and they did it twice in 2026, for millions of XLM. Our draft makes nobody vote.
+- The draft lists the accounts where no issuer can act and at least a thousandth of the money is left. It leaves out services. A person has to check it, because a wrong freeze stops everything in that account.
+- The list of what the validators froze comes from one of three public servers. Frozen contract data is not read.
+- Watching works while the page or the program is open, and looks every 20 seconds. It warns, it does not stop anything.
 - Nobody has to answer a case. We have not tested this with a real issuer.
 
 ## The registry contract
