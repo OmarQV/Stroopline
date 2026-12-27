@@ -1,22 +1,29 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import {
-  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, proposeFreeze, readCaseFile, recheck, writeCaseFile, type Case, type TraceInput,
+  buildCase, checkFile, FixtureSource, hashCase, hashesIn, HorizonSource, proposeFreeze, readCaseFile, recheck, theftIn, writeCaseFile,
+  type Case, type TraceInput,
 } from './index.ts'
 import { printCase } from './report.ts'
 
-const USAGE = `Usage:
-  npm run trace <case>                 show where the money is and who can act
-  npm run case:save <case> <file>      write the case to a file
+const usage = () => `Usage:
+  npm run trace <theft>                show where the money is and who can act
+  npm run case:save <theft> <file>     write the case to a file
   npm run case:verify <file>           check a file and repeat it from the ledger
   npm run case:propose <file>          write the proposal to freeze by a vote of the validators
 
-Add "-- --live" to trace or save to read the network instead of the saved data.`
+A theft is one or more transactions of mainnet, or a saved case: ${Object.keys(cases).join(', ')}.
+Add "-- --live" to read the network instead of the saved data of that case.`
 
 const folder = new URL('../../fixtures/', import.meta.url)
 const read = (file: string) => JSON.parse(readFileSync(new URL(file, folder), 'utf8'))
 const cases: Record<string, { title: string; input: TraceInput }> = read('cases.json')
 
 async function load(name: string, live: boolean): Promise<Case> {
+  const hashes = hashesIn(name)
+  if (hashes.length) {
+    const source = await HorizonSource.open('mainnet')
+    return buildCase(source, await theftIn(source, hashes))
+  }
   const chosen = Object.hasOwn(cases, name) ? cases[name] : undefined
   if (!chosen) throw new Error(`Unknown case "${name}". Cases: ${Object.keys(cases).join(', ')}`)
   console.log(`${chosen.title} (${live ? 'live' : 'saved data'})`)
@@ -48,18 +55,18 @@ async function verify(path: string): Promise<boolean> {
 }
 
 const [command, ...rest] = process.argv.slice(2)
-const [first, second] = rest.filter((arg) => arg !== '--live')
+const names = rest.filter((arg) => arg !== '--live'), last = names.at(-1)
 const live = rest.includes('--live')
 const fromFile = (path: string) => readCaseFile(readFileSync(path, 'utf8')).case
 try {
-  if (command === 'trace' && first) printCase(await load(first, live))
-  else if (command === 'save' && first && second) await save(await load(first, live), second)
-  else if (command === 'verify' && first) process.exitCode = (await verify(first)) ? 0 : 1
-  else if (command === 'propose' && first) {
-    const subject = fromFile(first), proposal = proposeFreeze(subject, await hashCase(subject))
+  if (command === 'trace' && last) printCase(await load(names.join(' '), live))
+  else if (command === 'save' && last && names.length > 1) await save(await load(names.slice(0, -1).join(' '), live), last)
+  else if (command === 'verify' && last) process.exitCode = (await verify(last)) ? 0 : 1
+  else if (command === 'propose' && last) {
+    const subject = fromFile(last), proposal = proposeFreeze(subject, await hashCase(subject))
     if (!proposal) throw new Error('There is no account to propose in this case')
     console.log(proposal.document)
-  } else throw new Error(USAGE)
+  } else throw new Error(usage())
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1

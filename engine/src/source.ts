@@ -148,6 +148,15 @@ export class HorizonSource implements Source {
     return (this.frozen ??= readFrozenByVote(this.network).then((list) => new Set(list)))
   }
 
+  /** One transaction with its operations and effects, or null if the network does not have it. */
+  async transaction(hash: string): Promise<AccountHistory | null> {
+    const base = `${HORIZON[this.network]}/transactions/${hash}`
+    const transaction = await getJson(base)
+    if (!transaction) return null
+    const [operations, effects] = await Promise.all([this.pages(`${base}/operations`, 1), this.pages(`${base}/effects`, MAX_EFFECT_PAGES)])
+    return { operations: operations ?? [], transactions: [trim(transaction)], effects: effects ?? [], movedLater: false }
+  }
+
   private async load(account: string): Promise<AccountHistory | 'too-busy'> {
     const base = `${HORIZON[this.network]}/accounts/${account}`
     const operations = await this.pages(`${base}/operations`, MAX_PAGES)
@@ -218,5 +227,16 @@ export class FixtureSource implements Source {
 
   async frozenByVote(): Promise<ReadonlySet<string>> {
     return new Set(this.fixture.frozenByVote)
+  }
+
+  /** What the saved accounts know about a transaction, or null if they do not have it. */
+  async transaction(hash: string): Promise<AccountHistory | null> {
+    for (const history of Object.values(this.fixture.histories)) {
+      if (history === 'too-busy') continue
+      const transactions = history.transactions.filter((record) => record.hash === hash)
+      const of = (records: HorizonRecord[]) => records.filter((record) => record.transaction_hash === hash)
+      if (transactions.length) return { operations: of(history.operations), transactions, effects: history.effects, movedLater: false }
+    }
+    return null
   }
 }
