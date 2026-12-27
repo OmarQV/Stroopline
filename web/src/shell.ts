@@ -1,6 +1,7 @@
 /** The top of both pages: the language and the wallet. */
 import '@fontsource-variable/funnel-display'
 import '@fontsource-variable/funnel-sans'
+import '@fontsource/dm-mono'
 import './style.css'
 import { connect, connected, disconnect, network, reconnect } from './connect.ts'
 import { action, el, find, messageOf, phrase } from './dom.ts'
@@ -16,9 +17,11 @@ function read(lang: Lang): void {
     node.dataset.en ??= node.textContent
     node.textContent = say(node.dataset.en, node.dataset.es!)
   }
-  for (const node of document.querySelectorAll<HTMLElement>('[data-es-title]')) {
-    node.dataset.enTitle ??= node.title
-    node.title = say(node.dataset.enTitle, node.dataset.esTitle!)
+  for (const name of ['title', 'placeholder', 'aria-label']) {
+    for (const node of document.querySelectorAll(`[data-es-${name}]`)) {
+      if (!node.hasAttribute(`data-en-${name}`)) node.setAttribute(`data-en-${name}`, node.getAttribute(name)!)
+      node.setAttribute(name, say(node.getAttribute(`data-en-${name}`)!, node.getAttribute(`data-es-${name}`)!))
+    }
   }
   for (const button of switches) button.ariaPressed = String(button.dataset.lang === lang)
   dispatchEvent(new Event('language'))

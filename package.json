@@ -25,6 +25,7 @@
   "devDependencies": {
     "@fontsource-variable/funnel-display": "^6.0.0",
     "@fontsource-variable/funnel-sans": "^6.0.0",
+    "@fontsource/dm-mono": "^6.0.0",
     "@modelcontextprotocol/client": "^2.6.0",
     "@stellar/varial-sdk": "^7.0.0",
     "@types/node": "^26.6.12",
