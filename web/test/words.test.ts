@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { buildCase, FixtureSource, whoCanAct, XLM, type Action, type Case } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
 import { speak } from '../src/lang.ts'
-import { advice, request, SHARES, tidy } from '../src/words.ts'
+import { advice, elapsed, request, SHARES, tidy } from '../src/words.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const cases = JSON.parse(read('../../fixtures/cases.json'))
@@ -73,6 +73,11 @@ test('no issuer is asked to freeze what it cannot, and a guess is said to be one
   assert.match(advice({ ...action, asset: 'USD:G' }), /^Its issuer cannot freeze it/)
   assert.match(advice({ ...action, step: 'locate-orders', who: 'service', certainty: 'unconfirmed' }), /nobody has confirmed it/)
 })
+
+test('times are short', () => {
+  assert.deepEqual([45_000, 90_000, 53_460_000, 7_200_000, 90_000_000].map(elapsed), ['45 s', '1 min 30 s', '14 h 51 min', '2 h', '1 d 1 h'])
+})
+
 
 test('amounts lose their trailing zeros and nothing else', () => {
   assert.deepEqual([10_000_000_000n, 10_005_000_000n, 1n, 0n].map(tidy), ['1,000', '1,000.5', '0.0000001', '0'])

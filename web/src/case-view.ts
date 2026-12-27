@@ -5,7 +5,7 @@ import { action as button, download, el, external } from './dom.ts'
 import { Dots } from './dots.ts'
 import { say } from './lang.ts'
 import { signCase } from './wallet.ts'
-import { advice, code, nameOf, otherMoneyIn, request, STATE_OF, STATES, tidy, when } from './words.ts'
+import { advice, arrival, code, nameOf, otherMoneyIn, request, STATE_OF, STATES, tidy, when } from './words.ts'
 
 const explorer = ({ network }: Case) => `https://stellar.expert/explorer/${network === 'mainnet' ? 'public' : 'testnet'}`
 const total = (parts: Action[]) => parts.reduce((sum, { stroops }) => sum + stroops, 0n)
@@ -59,6 +59,7 @@ function picture(asset: string, actions: Action[]): HTMLElement {
 
 function part(action: Action, subject: Case, hash: string): HTMLElement {
   const { account, asset, stroops, name, payments, otherMoney, step } = action
+  const said = arrival(action, subject)
   const copy = button(say('Copy the request', 'Copiar la solicitud'), async () => {
     await navigator.clipboard.writeText(request(action, subject, hash))
     copy.querySelector('button')!.textContent = say('Copied', 'Copiada')
@@ -67,6 +68,7 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
     el('h3', {}, `${tidy(stroops)} ${code(asset)}`),
     el('p', {}, nameOf(STATE_OF[step]), say(', in ', ', en '), accountLink(subject, account), name ? ` (${name})` : ''),
     el('p', {}, advice(action)),
+    said !== null && el('p', {}, said),
     otherMoney !== null && otherMoney > 0n && el('p', {}, otherMoneyIn(otherMoney)),
     payments.length > 0 && el('details', {},
       el('summary', {}, `${counted(payments.length, 'payment', 'pago')} ${say('to look up', 'por buscar')}`),

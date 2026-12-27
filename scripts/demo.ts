@@ -31,6 +31,7 @@ function show(event: TheftEvent): void {
         acknowledged: `${event.acknowledged} s after opening`,
         'freeze confirmed': `${event.frozen} s after opening`,
         closed: `${event.closed} s after opening`,
+        'from theft to freeze': `${event.frozenAfterTheft} s`,
         returned: `${amount(event.returned)} ${DOLLAR}`,
         'still to claim': `${DEPOSITED} ${DOLLAR} from ${short(exchange)}, "${ORDER}"`,
       })

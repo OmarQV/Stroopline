@@ -32,8 +32,8 @@ export type TheftEvent =
   | { kind: 'traced'; case: Case }
   | { kind: 'signed'; file: CaseFile }
   | { kind: 'opened'; caseId: string }
-  /** Seconds after the case was opened. */
-  | { kind: 'closed'; acknowledged: number; frozen: number; closed: number; returned: bigint }
+  /** Seconds after the case was opened, and from the theft to the confirmed freeze. */
+  | { kind: 'closed'; acknowledged: number; frozen: number; closed: number; frozenAfterTheft: number; returned: bigint }
 
 function must(condition: unknown, otherwise: string): asserts condition {
   if (!condition) throw new Error(otherwise)
@@ -139,6 +139,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   must(closed.status.tag === 'Closed' && toHex(closed.case_hash) === hash, 'The registry does not show the case as closed')
   const after = (time?: bigint) => Number(time! - closed.opened_at)
   yield {
-    kind: 'closed', acknowledged: after(closed.acknowledged_at), frozen: after(closed.freeze_confirmed_at), closed: after(closed.closed_at), returned: target.stroops,
+    kind: 'closed', acknowledged: after(closed.acknowledged_at), frozen: after(closed.freeze_confirmed_at), closed: after(closed.closed_at),
+    frozenAfterTheft: Number(closed.freeze_confirmed_at) - Date.parse(stolen.at) / 1000, returned: target.stroops,
   }
 }

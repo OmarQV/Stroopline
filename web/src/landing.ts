@@ -136,8 +136,8 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         result.replaceChildren(
           el('h2', {}, phrase('900 of the 1000 are back with the victim', '900 de los 1000 volvieron a la víctima')),
           el('p', {}, phrase(
-            `The registry confirmed the freeze ${event.frozen} seconds after the case was opened. The other 100 reached the simulated exchange, and the case has the payment and the memo to claim them.`,
-            `El registro confirmó el congelamiento ${event.frozen} segundos después de abrirse el caso. Los otros 100 llegaron a la casa de cambio simulada, y el caso tiene el pago y el memo para reclamarlos.`,
+            `The registry confirmed the freeze ${event.frozenAfterTheft} seconds after the theft, and ${event.frozen} after the case was opened. The other 100 reached the simulated exchange, and the case has the payment and the memo to claim them.`,
+            `El registro confirmó el congelamiento ${event.frozenAfterTheft} segundos después del robo, y ${event.frozen} después de abrirse el caso. Los otros 100 llegaron a la casa de cambio simulada, y el caso tiene el pago y el memo para reclamarlos.`,
           )),
           el('p', { className: 'small' }, phrase(
             'One program played every part, so these seconds say nothing about how fast a real issuer answers.',

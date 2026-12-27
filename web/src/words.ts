@@ -1,5 +1,5 @@
 /** What a case says, in plain sentences. No page here, so the tests run in Node. */
-import { XLM, type Action, type Case, type Step } from '../../engine/src/index.ts'
+import { arrivedAfter, XLM, type Action, type Case, type Step } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
 import { say } from './lang.ts'
 
@@ -26,6 +26,25 @@ export const code = (asset: string): string => asset.split(':')[0]!
 /** 1,000.5 instead of 1,000.5000000 */
 export const tidy = (stroops: bigint): string => amount(stroops).replace(/\.?0+$/, '')
 export const when = (iso: string): string => `${iso.slice(0, 10)} ${iso.slice(11, 19)}`
+
+/** 14 h 51 min instead of 53460000 */
+export function elapsed(milliseconds: number): string {
+  const seconds = Math.round(milliseconds / 1000), minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60), days = Math.floor(hours / 24)
+  const two = (big: number, unit: string, small: number, smaller: string) => `${big} ${unit}${small ? ` ${small} ${smaller}` : ''}`
+  if (days) return two(days, say('d', 'd'), hours % 24, 'h')
+  if (hours) return two(hours, 'h', minutes % 60, 'min')
+  return minutes ? two(minutes, 'min', seconds % 60, 's') : `${seconds} s`
+}
+
+/** When the money got there, counted from the theft. */
+export function arrival(action: Action, subject: Case): string | null {
+  const after = arrivedAfter(subject, action)
+  if (!after) return null
+  const [first, last] = [elapsed(after.first), elapsed(after.last)]
+  return first === last ? say(`It arrived ${first} after the theft.`, `Llegó ${first} después del robo.`)
+    : say(`It arrived between ${first} and ${last} after the theft.`, `Llegó entre ${first} y ${last} después del robo.`)
+}
+
 
 export function advice({ step, who, name, certainty, asset, payments }: Action): string {
   const issuer = name ?? say('the issuer', 'el emisor'), aIssuer = name ? `a ${name}` : 'al emisor'
