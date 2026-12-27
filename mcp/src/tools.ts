@@ -101,7 +101,7 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   }, async ({ sha256, path }) => {
     await writeFile(path, writeCaseFile({ case: tracedCase(sha256), hash: sha256, signature: null }), { flag: 'wx' })
-    return text(`Saved ${path}. It is not signed. The person who lost the money can open it at https://stroopline.vercel.app/app.html and sign it with their own wallet.`)
+    return text(`Saved ${path}. It is not signed. The person who lost the money can open it at https://stroopline.vercel.app/#check and sign it with their own wallet.`)
   })
 
   server.registerTool('propose_freeze', {
