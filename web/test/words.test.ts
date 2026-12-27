@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { buildCase, FixtureSource, whoCanAct, XLM, type Action, type Case } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
 import { speak } from '../src/lang.ts'
-import { advice, brief, elapsed, newsLine, request, SHARES, tidy } from '../src/words.ts'
+import { advice, brief, elapsed, newsLine, request, SHARES, tidy, problemInSpanish } from '../src/words.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const cases = JSON.parse(read('../../fixtures/cases.json'))
@@ -100,4 +100,11 @@ test('Spanish keeps the names and the counts', () => {
   } finally {
     speak('en')
   }
+})
+
+test('every problem with a pasted transaction is told in Spanish too', () => {
+  const messages = [...readFileSync(new URL('../../engine/src/start.ts', import.meta.url), 'utf8').matchAll(/TraceError\([`'](.+)[`']\)/g)].map(([, text]) => text!.replace(/\$\{[^}]*\}/g, 'X'))
+  assert.equal(messages.length, 6)
+  for (const message of messages) assert.doesNotMatch(problemInSpanish(message), /inglés|\$\d/, message)
+  assert.match(problemInSpanish('fetch failed'), /^Detalle técnico, en inglés: fetch failed$/)
 })

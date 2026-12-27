@@ -115,3 +115,17 @@ export function request(action: Action, subject: Case, hash: string): string {
     say('This is a report, not an accusation. Check it yourself:', 'Esto es un reporte, no una acusación. Compruébalo tú mismo:') + ' https://github.com/OmarQV/Stroopline',
   ].join('\n')
 }
+
+/** What can be wrong with the transaction someone pastes, as the engine says it. */
+const PROBLEMS: [english: RegExp, spanish: string][] = [
+  [/^No transaction to start from$/, 'No hay ninguna transacción para empezar'],
+  [/^Transaction (\S+) is not on this network$/, 'La transacción $1 no está en esta red. Revisa si es de Mainnet o de Testnet'],
+  [/^Transaction (\S+) failed, so it moved nothing$/, 'La transacción $1 falló, así que no movió nada'],
+  [/^Nobody received money in these transactions$/, 'Nadie recibió dinero en estas transacciones'],
+  [/^These transactions paid (\S+) accounts \((.*)\)\. Open one case for each$/, 'Estas transacciones pagaron a $1 cuentas ($2). Abre un caso para cada una'],
+  [/^The money went to a contract, (\S+)\. Start from the transaction where an account got it$/, 'El dinero fue a un contrato, $1. Empieza por la transacción en que una cuenta lo recibió'],
+]
+export function problemInSpanish(text: string): string {
+  const [english, spanish] = PROBLEMS.find(([pattern]) => pattern.test(text)) ?? []
+  return english ? text.replace(english, spanish!) : `Detalle técnico, en inglés: ${text}`
+}

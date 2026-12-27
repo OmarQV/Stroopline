@@ -1,3 +1,4 @@
+import { problemInSpanish } from './words.ts'
 import { say } from './lang.ts'
 
 type Child = Node | string | false | null
@@ -37,7 +38,7 @@ export class Said extends Error {}
 
 export function messageOf(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error)
-  return error instanceof Said ? text : say(text, `Detalle técnico, en inglés: ${text}`)
+  return error instanceof Said ? text : say(text, problemInSpanish(text))
 }
 
 /** A button that shows what went wrong next to itself and can be pressed again. */
