@@ -9,6 +9,14 @@ export function el<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, props: Par
   return element
 }
 
+/** The same for a drawing. */
+export function svg<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes: Record<string, string | number> = {}, ...children: (Node | string | false)[]): SVGElementTagNameMap[Tag] {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value))
+  element.append(...children.filter((child) => child !== false))
+  return element
+}
+
 export const find = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector)!
 
 export const external = (href: string, text: string) => el('a', { href, target: '_blank', rel: 'noreferrer' }, text)

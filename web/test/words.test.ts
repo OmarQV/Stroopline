@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { buildCase, FixtureSource, whoCanAct, XLM, type Action, type Case } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
 import { speak } from '../src/lang.ts'
-import { advice, elapsed, newsLine, request, SHARES, tidy } from '../src/words.ts'
+import { advice, brief, elapsed, newsLine, request, SHARES, tidy } from '../src/words.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const cases = JSON.parse(read('../../fixtures/cases.json'))
@@ -88,6 +88,7 @@ test('news say what happened', () => {
 
 test('amounts lose their trailing zeros and nothing else', () => {
   assert.deepEqual([10_000_000_000n, 10_005_000_000n, 1n, 0n].map(tidy), ['1,000', '1,000.5', '0.0000001', '0'])
+  assert.deepEqual([450_682_743_410_911n, 2_935_754_591n].map(brief), ['45.1M', '293.6'])
 })
 
 test('Spanish keeps the names and the counts', () => {

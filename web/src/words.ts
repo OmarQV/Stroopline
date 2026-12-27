@@ -1,7 +1,7 @@
 /** What a case says, in plain sentences. No page here, so the tests run in Node. */
-import { arrivedAfter, XLM, type Action, type Case, type News, type Step } from '../../engine/src/index.ts'
+import { arrivedAfter, CLAIMABLE, XLM, type Action, type Case, type News, type Step } from '../../engine/src/index.ts'
 import { amount, short } from '../../engine/src/report.ts'
-import { say } from './lang.ts'
+import { say, spoken } from './lang.ts'
 
 /** What can be done about a part of the money, in the order it is shown. */
 export const STATES = ['moving', 'frozen', 'service', 'unknown', 'returned'] as const
@@ -22,9 +22,17 @@ export const STATE_OF: Record<Step, State> = {
 /** The XLM of the YieldBlox theft in thousandths, for the dots of the first page. A test compares them with what the engine finds. */
 export const SHARES = { first: 736, second: 41, third: 8, changenow: 64, binance: 59, others: 10, converted: 82 }
 
+export const roleName = (role: State | 'victim' | 'through'): string =>
+  role === 'victim' ? say('Victim', 'Víctima') : role === 'through' ? say('Passed it on', 'Lo pasó a otra') : nameOf(role)
+
+/** An address, short. Money left for someone to claim has none. */
+export const who = (account: string): string => (account === CLAIMABLE ? say('Claimable balance', 'Saldo por reclamar') : short(account))
 export const code = (asset: string): string => asset.split(':')[0]!
 /** 1,000.5 instead of 1,000.5000000 */
 export const tidy = (stroops: bigint): string => amount(stroops).replace(/\.?0+$/, '')
+/** 45.1M instead of 45,068,274.3410911, for the places where the exact amount is next to it. */
+export const brief = (stroops: bigint): string =>
+  new Intl.NumberFormat(spoken(), { notation: 'compact', maximumFractionDigits: 1 }).format(Number(stroops) / 1e7)
 export const when = (iso: string): string => `${iso.slice(0, 10)} ${iso.slice(11, 19)}`
 
 /** 14 h 51 min instead of 53460000 */
