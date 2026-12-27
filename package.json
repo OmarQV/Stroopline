@@ -15,6 +15,7 @@
     "case:save": "node engine/src/cli.ts save",
     "case:verify": "node engine/src/cli.ts verify",
     "case:propose": "node engine/src/cli.ts propose",
+    "watch": "node engine/src/cli.ts watch",
     "demo": "node scripts/demo.ts",
     "web": "vite web",
     "web:build": "vite build web",

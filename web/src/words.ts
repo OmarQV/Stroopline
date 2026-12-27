@@ -1,6 +1,6 @@
 /** What a case says, in plain sentences. No page here, so the tests run in Node. */
-import { arrivedAfter, XLM, type Action, type Case, type Step } from '../../engine/src/index.ts'
-import { amount } from '../../engine/src/report.ts'
+import { arrivedAfter, XLM, type Action, type Case, type News, type Step } from '../../engine/src/index.ts'
+import { amount, short } from '../../engine/src/report.ts'
 import { say } from './lang.ts'
 
 /** What can be done about a part of the money, in the order it is shown. */
@@ -45,6 +45,19 @@ export function arrival(action: Action, subject: Case): string | null {
     : say(`It arrived between ${first} and ${last} after the theft.`, `Llegó entre ${first} y ${last} después del robo.`)
 }
 
+/** Something that happened in an account of the case since it was read. */
+export function newsLine(news: News): string {
+  const account = short(news.account)
+  if (news.kind === 'frozen') {
+    const by = news.by === 'issuer' ? say('its issuer', 'su emisor') : say('the validators', 'los validadores')
+    return say(`${code(news.asset)} in ${account} was frozen by ${by}.`, `${code(news.asset)} en ${account} fue congelado por ${by}.`)
+  }
+  const { at, sent, received, to, memo } = news.movement
+  const what = `${tidy(sent.stroops)} ${code(sent.asset)}`, time = `${when(at)} UTC`
+  if (to === news.account) return say(`${time}: ${account} traded ${what} for ${tidy(received.stroops)} ${code(received.asset)}.`, `${time}: ${account} cambió ${what} por ${tidy(received.stroops)} ${code(received.asset)}.`)
+  const target = `${short(to!)}${news.label ? ` (${news.label.name})` : ''}${memo ? `, memo ${memo}` : ''}`
+  return say(`${time}: ${what} left ${account} for ${target}.`, `${time}: ${what} salieron de ${account} hacia ${target}.`)
+}
 
 export function advice({ step, who, name, certainty, asset, payments }: Action): string {
   const issuer = name ?? say('the issuer', 'el emisor'), aIssuer = name ? `a ${name}` : 'al emisor'

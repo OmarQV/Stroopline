@@ -1,15 +1,17 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import {
-  buildCase, checkFile, FixtureSource, hashCase, hashesIn, HorizonSource, proposeFreeze, readCaseFile, recheck, theftIn, writeCaseFile,
+  buildCase, checkFile, FixtureSource, hashCase, hashesIn, HorizonSource, proposeFreeze, readCaseFile, recheck, theftIn, watchCase, writeCaseFile,
   type Case, type TraceInput,
 } from './index.ts'
 import { printCase } from './report.ts'
+import { newsLine } from '../../web/src/words.ts'
 
 const usage = () => `Usage:
   npm run trace <theft>                show where the money is and who can act
   npm run case:save <theft> <file>     write the case to a file
   npm run case:verify <file>           check a file and repeat it from the ledger
   npm run case:propose <file>          write the proposal to freeze by a vote of the validators
+  npm run watch <file>                 wait for the money of a case to move
 
 A theft is one or more transactions of mainnet, or a saved case: ${Object.keys(cases).join(', ')}.
 Add "-- --live" to read the network instead of the saved data of that case.`
@@ -54,6 +56,23 @@ async function verify(path: string): Promise<boolean> {
   return hashMatches && signature !== 'invalid' && differences.length === 0
 }
 
+const EVERY = 20_000
+
+async function watch(subject: Case): Promise<never> {
+  const accounts = new Set(subject.holdings.filter(({ held }) => held > 0n).map(({ account }) => account)).size
+  if (accounts === 0) throw new Error('No account of this case holds reported money')
+  console.log(`Watching ${accounts} account(s) since ledger ${subject.asOfLedger}. Press Ctrl+C to stop.`)
+  for (const look = watchCase(subject); ; await new Promise((resolve) => setTimeout(resolve, EVERY))) {
+    const time = new Date().toISOString().slice(11, 19)
+    try {
+      const news = await look()
+      console.log(news.length ? news.map(newsLine).join('\n') : `${time} nothing new`)
+    } catch (error) {
+      console.log(`${time} could not look, trying again: ${error instanceof Error ? error.message : error}`)
+    }
+  }
+}
+
 const [command, ...rest] = process.argv.slice(2)
 const names = rest.filter((arg) => arg !== '--live'), last = names.at(-1)
 const live = rest.includes('--live')
@@ -66,7 +85,8 @@ try {
     const subject = fromFile(last), proposal = proposeFreeze(subject, await hashCase(subject))
     if (!proposal) throw new Error('There is no account to propose in this case')
     console.log(proposal.document)
-  } else throw new Error(usage())
+  } else if (command === 'watch' && last) await watch(fromFile(last))
+  else throw new Error(usage())
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1
