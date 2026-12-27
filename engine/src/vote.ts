@@ -1,8 +1,8 @@
 /**
- * What Stellar's validators froze by a vote (CAP-77).
+ * What Stellar's validators froze by a vote, and how to write it (CAP-77).
  * It is the only freeze that reaches XLM, which has no issuer.
  */
-import { Asset, StrKey, xdr } from '@stellar/stellar-sdk'
+import { Asset, Keypair, StrKey, xdr } from '@stellar/stellar-sdk'
 
 /** The ledger key where the network keeps the list. */
 export const FROZEN_LIST = xdr.LedgerKey.configSetting(
@@ -24,3 +24,12 @@ const addressOf = ({ ed25519 }: xdr.PublicKey) => StrKey.encodeEd25519PublicKey(
 
 export const isFrozenByVote = (frozen: ReadonlySet<string>, account: string, asset: string): boolean =>
   frozen.has(account) || frozen.has(`${account}|${asset}`)
+
+/** The network setting that validators vote on to freeze these accounts, as base64 XDR. */
+export function freezeEntry(accounts: string[]): string {
+  const keysToFreeze = accounts.map((account) =>
+    xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(account).xdrAccountId() })).toXDR())
+  return xdr.ConfigSettingEntry.configSettingFrozenLedgerKeysDelta(
+    new xdr.FrozenLedgerKeysDelta({ keysToFreeze, keysToUnfreeze: [] }),
+  ).toXDR('base64')
+}

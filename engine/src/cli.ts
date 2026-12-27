@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import {
-  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, readCaseFile, recheck, writeCaseFile, type Case, type TraceInput,
+  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, proposeFreeze, readCaseFile, recheck, writeCaseFile, type Case, type TraceInput,
 } from './index.ts'
 import { printCase } from './report.ts'
 
@@ -8,6 +8,7 @@ const USAGE = `Usage:
   npm run trace <case>                 show where the money is and who can act
   npm run case:save <case> <file>      write the case to a file
   npm run case:verify <file>           check a file and repeat it from the ledger
+  npm run case:propose <file>          write the proposal to freeze by a vote of the validators
 
 Add "-- --live" to trace or save to read the network instead of the saved data.`
 
@@ -49,11 +50,16 @@ async function verify(path: string): Promise<boolean> {
 const [command, ...rest] = process.argv.slice(2)
 const [first, second] = rest.filter((arg) => arg !== '--live')
 const live = rest.includes('--live')
+const fromFile = (path: string) => readCaseFile(readFileSync(path, 'utf8')).case
 try {
   if (command === 'trace' && first) printCase(await load(first, live))
   else if (command === 'save' && first && second) await save(await load(first, live), second)
   else if (command === 'verify' && first) process.exitCode = (await verify(first)) ? 0 : 1
-  else throw new Error(USAGE)
+  else if (command === 'propose' && first) {
+    const subject = fromFile(first), proposal = proposeFreeze(subject, await hashCase(subject))
+    if (!proposal) throw new Error('There is no account to propose in this case')
+    console.log(proposal.document)
+  } else throw new Error(USAGE)
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1

@@ -96,7 +96,7 @@ export interface Trace {
 const DEFAULT_MAX_HOPS = 3
 const MAX_ACCOUNTS = 40
 /** Arrivals under 1/1000 of the reported funds are counted but not followed. */
-const MINIMUM_SHARE = 1000n
+export const MINIMUM_SHARE = 1000n
 const SERVICE_TAGS = new Set(['exchange', 'anchor', 'custodian', 'wallet', 'memo-required'])
 
 interface Lot {
