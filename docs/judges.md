@@ -3,9 +3,9 @@
 ## Two minutes, nothing to install
 
 1. Open [stroopline.vercel.app](https://stroopline.vercel.app/) and press **Try it live**. In about a minute, 1,000 test dollars are stolen, followed, frozen and returned on testnet. Each step links to its transaction.
-2. Open [the YieldBlox case](https://stroopline.vercel.app/app.html#yieldblox): a real theft of February 2026, followed through eight accounts, with 0 unexplained. Under **For Stellar’s validators** is the setting they voted on to freeze it, byte for byte.
-3. Press **Watch these accounts** on that page: it looks at the live ledger every 20 seconds.
-4. Under **Check a case** on the same page, paste this case number: `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`. It is a case [signed by a person with their own wallet](testnet.md#signed-with-a-wallet).
+2. Open [the YieldBlox case](https://stroopline.vercel.app/#yieldblox): a real theft of February 2026, followed through eight accounts, with 0 unexplained. **Replay** shows the money in the order it moved, and any account can be chosen. Under **Vote** is the setting the validators voted on to freeze it, byte for byte.
+3. Under **Watch**, press **Watch these accounts**: it looks at the live ledger every 20 seconds.
+4. Under **Check a case**, paste this case number: `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`. It is a case [signed by a person with their own wallet](testnet.md#signed-with-a-wallet).
 
 ## On your computer
 
@@ -14,7 +14,7 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 | Command | What you should see |
 |---|---|
 | `npm install` | It ends without errors |
-| `npm test` | 74 tests pass, offline |
+| `npm test` | 76 tests pass, offline |
 | `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 memos for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |
 | `npm run case:save mercado-bitcoin mb.case.json` | A case file and its SHA-256 |

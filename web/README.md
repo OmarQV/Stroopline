@@ -1,20 +1,24 @@
 # web
 
-Two static pages. There is no server: they ask public Stellar servers for ledger data and do the rest in the browser.
+Two static pages, each on one screen. There is no server: they ask public Stellar servers for ledger data and do the rest in the browser.
 
 | Page | What it does |
 |---|---|
-| `index.html` | Says what Stroopline is, and runs the staged theft of [`demo`](../demo) live |
-| `app.html` | Follows stolen money, shows, signs and watches a case, drafts a freeze by vote, checks a file from someone else, and looks up the registry |
+| `index.html` | Follows stolen money, shows, signs and watches a case, drafts a freeze by vote, checks a file from someone else, and looks up the registry |
+| `lab.html` | Runs the staged theft of [`demo`](../demo) live |
+| `app.html` | Sends old links to `index.html` |
+
+Every case has its own address, so it can be shared: `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, or `#mainnet=` and the transactions of any other theft.
 
 | File | Job |
 |---|---|
-| `src/shell.ts` | The top of both pages: language and wallet |
-| `src/landing.ts` | Runs the theft and moves the dots as each step reaches the ledger |
-| `src/story.ts` | The YieldBlox theft, told while the person scrolls |
+| `src/shell.ts` | What both pages share: language and wallet |
+| `src/lab.ts` | Runs the theft and moves the dots as each step reaches the ledger |
 | `src/dots.ts` | A thousand dots that travel between accounts on a canvas |
-| `src/app.ts` | The forms of the app page |
-| `src/case-view.ts` | One case: where the money is, who can act and whether it adds up |
+| `src/app.ts` | Opens cases: by address, from the forms or from a file |
+| `src/case-view.ts` | One case: the map, who can act, every step and whether it adds up |
+| `src/graph.ts` | Which accounts and payments go in the map, and where, so that nothing is cut or covered |
+| `src/graph-view.ts` | Draws the map, replays the money, and lets people zoom, choose an account or drag it |
 | `src/watch-view.ts` | Looks at the accounts of a case while the page is open |
 | `src/words.ts` | What a case says, in plain sentences, and the request to send to an issuer or a service |
 | `src/lang.ts` | English and Spanish |
@@ -24,7 +28,7 @@ Two static pages. There is no server: they ask public Stellar servers for ledger
 
 Each text has its Spanish next to it: `data-es` in the HTML, `say(en, es)` in the code. A test fails if one is missing.
 
-The colour of a dot says what can be done about that money. Frozen money is square and stays still, so the colour is never the only sign. Nothing moves for people who ask their system for less motion, and there is a pause button.
+The colour of an account or a dot says what can be done about that money. Frozen money is square and stays still, so the colour is never the only sign. Nothing moves for people who ask their system for less motion, and there is a pause button.
 
 `npm run web` opens it on your computer. `npm run web:build` writes it to `dist`, and every push to `main` publishes it.
 

@@ -43,7 +43,7 @@ The same theft on 26 December 2026, with a person as the victim. They signed wit
 | The issuer claws back 900 and returns them to the victim | [`22289284…`](https://stellar.expert/explorer/testnet/tx/222892849dcc83e13a85b9d755824c41bbb4de386467a6220b8eb36d68928077) | The program |
 | The victim closes the case | [`4886bb1a…`](https://stellar.expert/explorer/testnet/tx/4886bb1acd413a90977d85925629a5fcbece91220018a5513466162923aeb0c9) | The person |
 
-The case is `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000` in the registry. Look it up in the [web app](https://stroopline.vercel.app/app.html).
+The case is `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000` in the registry. Look it up in the [web app](https://stroopline.vercel.app/#check).
 
 ## What is real and what is not
 

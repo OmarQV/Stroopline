@@ -47,7 +47,7 @@ npm run watch mb.case.json
 npm run web
 ```
 
-It opens the three real cases, follows a theft from its transactions, watches the accounts that hold the money, checks the case files people send you, and looks up cases in the registry. It has no server: everything runs in the page. Each dot you see is money: one test dollar in the live theft, a thousandth of the reported amount in a case.
+It draws the three real cases as a map of accounts and replays the money in the order it moved. It follows a theft from its transactions, watches the accounts that hold the money, checks the case files people send you, and looks up cases in the registry. The live theft has [a page of its own](https://stroopline.vercel.app/lab.html), where each dot is one test dollar. There is no server: everything runs in the page.
 
 ### A whole theft on testnet
 
@@ -57,7 +57,7 @@ npm run demo
 
 The same theft as the button, in the terminal. In about a minute, on the real network: 1,000 test dollars are stolen and moved, the case is built, signed and opened in the registry, the issuer freezes the account, the thief's next payment is refused, and 900 go back to the victim. Every account is created for the run and forgotten afterwards. Every step prints its transaction. If testnet fails halfway, run it again: it starts from zero.
 
-To be the victim with your own wallet, use the second button of the web app. In the terminal, pass your testnet address, `npm run demo G...`, and sign in [Stellar Lab](https://lab.stellar.org). Either way you sign three transactions and one message, and the key never leaves your wallet.
+To be the victim with your own wallet, use the second button of that page of the web app. In the terminal, pass your testnet address, `npm run demo G...`, and sign in [Stellar Lab](https://lab.stellar.org). Either way you sign three transactions and one message, and the key never leaves your wallet.
 
 [Contract, transactions and costs](docs/testnet.md), with one case signed by a person with their own wallet.
 
