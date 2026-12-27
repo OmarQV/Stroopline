@@ -6,17 +6,17 @@
   <title data-es="Stroopline: sigue el dinero robado en Stellar">Stroopline: follow stolen money on Stellar</title>
   <meta name="description" content="See where stolen money is now on Stellar, who can still stop it, and hand them a case they can check themselves.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'</script>
+  <script>if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/app.ts"></script>
 </head>
 <body>
   <nav class="rail" aria-label="Stroopline">
     <a class="name" href="./"><img src="/favicon.svg" alt="" width="32" height="32">Stroopline</a>
-    <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-es="Inicio">Home</span></a>
-    <a href="#yieldblox" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.3 11 15.8 7M7.3 13l8.5 4"/></svg><span data-es="Mapa">Map</span></a>
-    <a href="./lab.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.6L14 9V3M7.5 15h9"/></svg><span data-es="Laboratorio">Live lab</span></a>
-    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 13.5l2.2 2.2 4.3-4.4"/></svg><span data-es="Comprobar">Check a case</span></a>
+    <a href="./"><i class="icon home-icon"></i><span data-es="Inicio">Home</span></a>
+    <a href="#yieldblox" aria-current="page"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
+    <a href="./lab.html"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
+    <a href="#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
   </nav>
   <header class="top">
     <h1 data-es="Sigue el dinero robado en Stellar y mira quién puede detenerlo todavía.">Follow stolen money on Stellar, and see who can still stop it.</h1>
@@ -25,7 +25,7 @@
       <select name="network" aria-label="Network" data-es-aria-label="Red"><option value="mainnet" data-es="Mainnet">Mainnet</option><option value="testnet" data-es="Testnet">Testnet</option></select>
       <button data-es="Seguir">Follow</button>
     </form>
-    <a class="button quiet try" href="./lab.html#run" data-es="Pruébalo en vivo">Try it live</a>
+    <a class="button quiet try go" href="./lab.html#run" data-es="Pruébalo en vivo">Try it live</a>
     <div class="tools">
       <div class="langs" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
@@ -38,6 +38,7 @@
   <main>
     <div id="output"></div>
     <section id="checking" class="checking" hidden>
+      <canvas aria-hidden="true"></canvas>
       <form id="check">
         <h2 data-es="Comprobar un archivo que te enviaron">Check a file someone sent you</h2>
         <p data-es="Dice si alguien lo cambió, quién lo firmó y si el ledger da el mismo caso.">It says if anyone changed it, who signed it, and if the ledger gives the same case.</p>

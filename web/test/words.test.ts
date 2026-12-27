@@ -21,7 +21,7 @@ test('every text of the pages has its Spanish', () => {
   for (const page of ['index', 'app', 'lab'].map((name) => read(`../${name}.html`).replace(/<!--.*?-->|<script>.*?<\/script>/g, ''))) {
     for (const [, name] of page.matchAll(/ (title|placeholder|aria-label)="[A-Z][a-z]+ /g)) assert.ok(page.includes(`data-es-${name}="`), name)
     for (const [, tag, text] of page.matchAll(/<([^<>]+)>([^<>]*[A-Za-z][^<>]*)</g)) {
-      if (!same.includes(text!.trim())) assert.match(tag!, /data-es="/, text)
+      if (!same.includes(text!.trim()) && !tag!.includes('translate="no"') && tag !== 'i') assert.match(tag!, /data-es="/, text)
     }
   }
 })

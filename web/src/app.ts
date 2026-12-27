@@ -10,6 +10,7 @@ import { caseView } from './case-view.ts'
 import { connected } from './connect.ts'
 import { el, external, find, messageOf, Said } from './dom.ts'
 import { say } from './lang.ts'
+import { sea } from './scenery.ts'
 import { onSearch } from './shell.ts'
 import { when } from './words.ts'
 
@@ -111,6 +112,7 @@ function follow(network: Network, question: (source: HorizonSource) => Promise<T
 }
 
 onSearch(go)
+sea(find<HTMLCanvasElement>('#checking canvas'))
 
 // Someone was watching a case and its money moved.
 addEventListener('follow', (event) => {

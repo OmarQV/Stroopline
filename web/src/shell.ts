@@ -34,9 +34,9 @@ read((localStorage.getItem('language') ?? (navigator.language.startsWith('es') ?
 
 const theme = find('#theme'), page = document.documentElement
 const drawTheme = () => theme.replaceChildren(svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
-  ...(page.dataset.theme === 'dark' ? Sun : Moon).map(([tag, attributes]) => svg(tag as 'path', attributes as Record<string, string>))))
+  ...(page.dataset.theme === 'light' ? Moon : Sun).map(([tag, attributes]) => svg(tag as 'path', attributes as Record<string, string>))))
 theme.onclick = () => {
-  localStorage.setItem('theme', page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark')
+  localStorage.setItem('theme', page.dataset.theme = page.dataset.theme === 'light' ? 'dark' : 'light')
   drawTheme()
   dispatchEvent(new Event('theme'))
 }
