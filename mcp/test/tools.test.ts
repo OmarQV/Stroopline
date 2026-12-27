@@ -45,6 +45,14 @@ test('follows a theft and says what to do with each part', async () => {
   for (const asset of found.balance_per_asset) assert.equal(asset.unexplained, '0')
 })
 
+test('starts from a transaction, drafts the vote and sees nothing new in saved data', async () => {
+  const theft = '869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238'
+  const found = JSON.parse((await call('trace_theft', { transactions: [theft] })).text)
+  assert.deepEqual([found.taken_from, found.first_received_by], [victims, receiver])
+  assert.ok((await call('propose_freeze', { sha256: found.sha256 })).text.includes(cases['mercado-bitcoin'].voted.entry))
+  assert.match((await call('check_news', { sha256: found.sha256 })).text, /^Nothing moved/)
+})
+
 test('saves a case that can be checked, and never replaces a file', async () => {
   const { sha256 } = await follow(), path = join(folder, 'case.json')
   assert.equal((await call('save_case', { sha256, path })).failed, false)
@@ -69,6 +77,7 @@ test('notices a case whose amounts were changed', async () => {
 
 test('refuses what it cannot use, and says why', async () => {
   assert.match((await call('trace_theft', { victims: ['me'], receiver, since })).text, /victims/)
+  assert.match((await call('trace_theft', { victims, since })).text, /Give the transactions/)
   assert.match((await call('trace_theft', { victims, receiver, since: 'yesterday' })).text, /since/)
   assert.match((await call('save_case', { sha256: 'a'.repeat(64), path: join(folder, 'x.json') })).text, /Run trace_theft first/)
   assert.match((await call('save_case', { sha256: 'a'.repeat(64), path: 'x.json' })).text, /full path/)
