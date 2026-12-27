@@ -8,7 +8,7 @@ export interface FileCheck {
   hashMatches: boolean
   signature: 'valid' | 'invalid' | 'missing'
   /**
-   * True if the key of the account that lost the money signed it.
+   * True if the key of an account that lost the money signed it.
    * It proves control of that key, not ownership: whoever stole the key could sign too.
    */
   signedByVictim: boolean
@@ -32,6 +32,6 @@ export async function checkFile({ case: subject, hash, signature }: CaseFile): P
   return {
     hashMatches: actual === hash,
     signature: signature === null ? 'missing' : valid ? 'valid' : 'invalid',
-    signedByVictim: valid && signature.account === subject.input.victim,
+    signedByVictim: valid && subject.input.victims.includes(signature.account),
   }
 }

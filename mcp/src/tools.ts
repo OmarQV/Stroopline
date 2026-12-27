@@ -27,7 +27,7 @@ export function summary(subject: Case, hash: string) {
     sha256: hash,
     network: subject.network,
     up_to_ledger: subject.asOfLedger,
-    taken_from: subject.input.victim,
+    taken_from: subject.input.victims,
     first_received_by: subject.input.receiver,
     since: subject.input.since,
     who_can_act_most_urgent_first: whoCanAct(subject).map((action) => ({
@@ -63,14 +63,14 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
     title: 'Follow stolen money',
     description: 'Follows money taken from a Stellar account, from the first account that received it. Says where it is now, who can freeze it or look it up, and what to send them. Reads public data only. Can take half a minute.',
     inputSchema: z.object({
-      victim: z.string().regex(/^[GC][A-Z2-7]{55}$/).describe('Account or contract the money was taken from'),
+      victims: z.array(z.string().regex(/^[GC][A-Z2-7]{55}$/)).min(1).max(20).describe('Accounts or contracts the money was taken from'),
       receiver: z.string().regex(/^G[A-Z2-7]{55}$/).describe('First account that received it'),
       since: z.iso.datetime({ offset: true }).describe('Follow what was sent from this moment on, like 2026-11-02T06:00:00Z'),
       network: z.enum(['mainnet', 'testnet']).default('mainnet'),
     }),
     annotations: { readOnlyHint: true, openWorldHint: true },
-  }, async ({ victim, receiver, since, network }) => {
-    const subject = await buildCase(await open(network), { victim, receiver, since: new Date(since).toISOString() })
+  }, async ({ victims, receiver, since, network }) => {
+    const subject = await buildCase(await open(network), { victims, receiver, since: new Date(since).toISOString() })
     const hash = await hashCase(subject)
     traced.set(hash, subject)
     return text(summary(subject, hash))

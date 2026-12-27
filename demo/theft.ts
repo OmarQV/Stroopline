@@ -78,7 +78,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   yield did('deposited', await thief.send(await build(thief.address, [Operation.payment({ destination: exchange.address, asset: dollar, amount: DEPOSITED })], ORDER)))
 
   yield { kind: 'step', step: 'trace' }
-  const subject = await buildCase(await ledgerReady(), { victim: victim.address, receiver: thief.address, since: stolen.at })
+  const subject = await buildCase(await ledgerReady(), { victims: [victim.address], receiver: thief.address, since: stolen.at })
   must(subject.balances.every(({ unexplained }) => unexplained === 0n), 'Some of the money is unexplained')
   const target = whoCanAct(subject).find((action) => action.step === 'freeze')
   must(target, 'There is nothing to freeze')

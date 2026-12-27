@@ -10,7 +10,7 @@ import cases from '../../fixtures/cases.json' with { type: 'json' }
 import { createServer } from '../src/tools.ts'
 
 const saved = JSON.parse(await readFile(new URL('../../fixtures/mercado-bitcoin.json', import.meta.url), 'utf8'))
-const { victim, receiver, since } = cases['mercado-bitcoin'].input
+const { victims, receiver, since } = cases['mercado-bitcoin'].input
 const client = new Client({ name: 'test', version: '1.0.0' })
 let folder: string
 
@@ -30,7 +30,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<{ fail
   const [first] = content as { type: string; text: string }[]
   return { failed: isError === true, text: first!.text }
 }
-const follow = async () => JSON.parse((await call('trace_theft', { victim, receiver, since })).text)
+const follow = async () => JSON.parse((await call('trace_theft', { victims, receiver, since })).text)
 
 test('only the tool that writes a file says that it changes something', async () => {
   const { tools } = await client.listTools()
@@ -39,7 +39,7 @@ test('only the tool that writes a file says that it changes something', async ()
 
 test('follows a theft and says what to do with each part', async () => {
   const found = await follow()
-  assert.equal(found.taken_from, victim)
+  assert.deepEqual(found.taken_from, victims)
   assert.ok(found.who_can_act_most_urgent_first.length > 0)
   for (const part of found.who_can_act_most_urgent_first) assert.ok(part.amount && part.what_to_do && part.account)
   for (const asset of found.balance_per_asset) assert.equal(asset.unexplained, '0')
@@ -68,8 +68,8 @@ test('notices a case whose amounts were changed', async () => {
 })
 
 test('refuses what it cannot use, and says why', async () => {
-  assert.match((await call('trace_theft', { victim: 'me', receiver, since })).text, /victim/)
-  assert.match((await call('trace_theft', { victim, receiver, since: 'yesterday' })).text, /since/)
+  assert.match((await call('trace_theft', { victims: ['me'], receiver, since })).text, /victims/)
+  assert.match((await call('trace_theft', { victims, receiver, since: 'yesterday' })).text, /since/)
   assert.match((await call('save_case', { sha256: 'a'.repeat(64), path: join(folder, 'x.json') })).text, /Run trace_theft first/)
   assert.match((await call('save_case', { sha256: 'a'.repeat(64), path: 'x.json' })).text, /full path/)
   await writeFile(join(folder, 'junk.json'), '{"password":"hunter2"}')

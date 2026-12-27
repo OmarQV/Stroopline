@@ -4,7 +4,7 @@ import { action as button, download, el, external } from './dom.ts'
 import { Dots } from './dots.ts'
 import { say } from './lang.ts'
 import { signCase } from './wallet.ts'
-import { advice, code, nameOf, request, STATE_OF, STATES, tidy, when } from './words.ts'
+import { advice, code, nameOf, otherMoneyIn, request, STATE_OF, STATES, tidy, when } from './words.ts'
 
 const explorer = ({ network }: Case) => `https://stellar.expert/explorer/${network === 'mainnet' ? 'public' : 'testnet'}`
 const total = (parts: Action[]) => parts.reduce((sum, { stroops }) => sum + stroops, 0n)
@@ -66,11 +66,11 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
     el('h3', {}, `${tidy(stroops)} ${code(asset)}`),
     el('p', {}, nameOf(STATE_OF[step]), say(', in ', ', en '), accountLink(subject, account), name ? ` (${name})` : ''),
     el('p', {}, advice(action)),
-    otherMoney !== null && otherMoney > 0n && el('p', { className: 'small' }, say(`The same balance holds ${tidy(otherMoney)} that is not part of the report.`, `El mismo saldo tiene ${tidy(otherMoney)} que no son parte del reporte.`)),
+    otherMoney !== null && otherMoney > 0n && el('p', {}, otherMoneyIn(otherMoney)),
     payments.length > 0 && el('details', {},
       el('summary', {}, `${counted(payments.length, 'payment', 'pago')} ${say('to look up', 'por buscar')}`),
-      table(utc(), [say('Time', 'Hora'), say('Amount', 'Monto'), 'Memo', say('Transaction', 'Transacción')], payments.map(({ at, stroops: sent, memo, tx }) =>
-        [when(at), amount(sent), memo ?? say('none', 'ninguno'), tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
+      table(utc(), say('Time|Whole payment|Of it, reported|Memo|Transaction', 'Hora|Pago completo|De eso, reportado|Memo|Transacción').split('|'), payments.map(({ at, stroops: reported, paid, memo, tx }) =>
+        [when(at), amount(paid), amount(reported), memo ?? say('none', 'ninguno'), tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
     ),
     step !== 'none' && copy,
   )
@@ -89,7 +89,7 @@ export async function caseView(file: CaseFile): Promise<HTMLElement> {
 
   return el('article', { className: 'case' },
     el('header', {},
-      el('p', {}, say('Taken from ', 'Salió de '), accountLink(subject, subject.input.victim), say(', first received by ', ', lo recibió primero '), accountLink(subject, subject.input.receiver),
+      el('p', {}, say('Taken from ', 'Salió de '), ...subject.input.victims.flatMap((victim, index) => [index ? ', ' : '', accountLink(subject, victim)]), say(', first received by ', ', lo recibió primero '), accountLink(subject, subject.input.receiver),
         say(`, from ${when(subject.input.since)} UTC. Read on ${subject.network} up to ledger ${subject.asOfLedger}.`, `, desde ${when(subject.input.since)} UTC. Leído en ${subject.network} hasta el ledger ${subject.asOfLedger}.`)),
       el('div', { className: 'actions' },
         button(say('Download the case', 'Descargar el caso'), async () => save(file)),

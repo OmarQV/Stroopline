@@ -34,6 +34,12 @@ test('a conversion splits reported and other money without losing a stroop', asy
   assert.equal(result.holdings.find((holding) => holding.asset === 'USD:GISSUER')!.computed, toStroops('1'))
 })
 
+test('follows the money of several victims together, and refuses one who paid nothing', async () => {
+  const source = () => ledger([pay(VICTIM, THIEF, '50'), pay(FRIEND, THIEF, '20')], { [THIEF]: { XLM: '70' } })
+  assert.equal(units((await trace(source(), { ...input, victims: [VICTIM, FRIEND, VICTIM] })).balances[0]!.received), '70')
+  await assert.rejects(trace(source(), { ...input, victims: [VICTIM, MIDDLE] }), /No transfers from GMIDDLE/)
+})
+
 test('money the ledger does not show is reported as unexplained, never as held', async () => {
   const result = await trace(ledger([pay(VICTIM, THIEF, '50')], { [THIEF]: { XLM: '35' } }), input)
   assert.equal(units(result.balances[0]!.held), '35')

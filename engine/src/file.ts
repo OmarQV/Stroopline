@@ -68,11 +68,11 @@ const reason = oneOf<StopReason>('returned', 'labelled-service', 'memo-required'
 
 const caseFile = object<CaseFile>({
   case: object<Case>({
-    version: oneOf(1),
+    version: oneOf(2),
     engine: text('a version', /^\d+\.\d+\.\d+$/),
     network: oneOf('mainnet', 'testnet'),
     asOfLedger: count,
-    input: object({ victim: address, receiver: address, since: time, maxHops: count }),
+    input: object({ victims: list(address), receiver: address, since: time, maxHops: count }),
     balances: list(object({
       asset, received: stroops, convertedIn: stroops, held: stroops, delivered: stroops, convertedOut: stroops, fees: stroops, unexplained: stroops,
     })),
@@ -81,7 +81,7 @@ const caseFile = object<CaseFile>({
     })),
     stops: list(object({
       account: address, asset, stroops, reason, label,
-      deliveries: list(object({ tx: orNull(sha256), at: time, from: address, stroops, memo: orNull(anyText) })),
+      deliveries: list(object({ tx: orNull(sha256), at: time, from: address, stroops, paid: stroops, memo: orNull(anyText) })),
     })),
     movements: list(object({
       order, tx: orNull(sha256), at: time, from: address, to: orNull(address), sent: money, received: money, reported: stroops, memo: orNull(anyText),

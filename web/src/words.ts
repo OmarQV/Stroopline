@@ -49,6 +49,11 @@ export function advice({ step, who, name, certainty, asset, payments }: Action):
   }
 }
 
+export const otherMoneyIn = (stroops: bigint): string =>
+  say(`The same balance holds ${tidy(stroops)} that is not part of the report.`, `El mismo saldo tiene ${tidy(stroops)} que no son parte del reporte.`)
+/** A payment can mix reported and other money. Whoever received it knows it by its whole amount. */
+const partOf = (reported: bigint, paid: bigint) => (reported === paid ? '' : say(` (${amount(reported)} of it reported)`, ` (${amount(reported)} de eso, reportado)`))
+
 /** Ready to paste into an email or a support form. */
 export function request(action: Action, subject: Case, hash: string): string {
   const none = say('none', 'ninguno'), missing = say('not recorded', 'sin registrar')
@@ -58,11 +63,12 @@ export function request(action: Action, subject: Case, hash: string): string {
     `${amount(action.stroops)} ${action.asset}`,
     `${say('Account', 'Cuenta')}: ${action.account}`,
     advice(action),
+    ...(action.otherMoney ? [otherMoneyIn(action.otherMoney)] : []),
     ...(action.payments.length ? ['', say('Payments:', 'Pagos:')] : []),
-    ...action.payments.map(({ at, stroops, memo, tx }) =>
-      `- ${when(at)} UTC, ${amount(stroops)} ${code(action.asset)}, memo ${memo ?? none}, ${say('transaction', 'transacción')} ${tx ?? missing}`),
+    ...action.payments.map(({ at, stroops, paid, memo, tx }) =>
+      `- ${when(at)} UTC, ${amount(paid)} ${code(action.asset)}${partOf(stroops, paid)}, memo ${memo ?? none}, ${say('transaction', 'transacción')} ${tx ?? missing}`),
     '',
-    `${say('Taken from', 'Salió de')} ${subject.input.victim}`,
+    `${say('Taken from', 'Salió de')} ${subject.input.victims.join(', ')}`,
     `${say('First received by', 'Lo recibió primero')} ${subject.input.receiver}`,
     say(`Read up to ledger ${subject.asOfLedger}. SHA-256 of the case: ${hash}`, `Leído hasta el ledger ${subject.asOfLedger}. SHA-256 del caso: ${hash}`),
     say('This is a report, not an accusation. Check it yourself:', 'Esto es un reporte, no una acusación. Compruébalo tú mismo:') + ' https://github.com/OmarQV/Stroopline',

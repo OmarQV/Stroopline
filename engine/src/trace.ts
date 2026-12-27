@@ -3,17 +3,17 @@ import { CLAIMABLE, XLM, compareOrder, issuerOf, readMovements, type Money, type
 import type { AccountHistory, HorizonRecord, Label, Network, Source } from './source.ts'
 
 export interface TraceInput {
-  /** Account or contract the money was taken from. */
-  victim: string
+  /** Accounts or contracts the money was taken from. */
+  victims: string[]
   /** First account that received it. */
   receiver: string
-  /** ISO time. Transfers from victim to receiver from this moment on are the reported funds. */
+  /** ISO time. Transfers from the victims to the receiver from this moment on are the reported funds. */
   since: string
   maxHops?: number
 }
 
 export type StopReason =
-  | 'returned' // back to the victim
+  | 'returned' // back to a victim
   | 'labelled-service' // a public directory names it as a custodian
   | 'memo-required' // the account itself asks for memos (SEP-29), as custodians do
   | 'issuer' // redeemed or burned
@@ -28,7 +28,10 @@ export interface Delivery {
   tx: string | null
   at: string
   from: string
+  /** Reported funds in this payment. */
   stroops: bigint
+  /** The whole payment, as whoever received it sees it. */
+  paid: bigint
   memo: string | null
 }
 
@@ -180,15 +183,16 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
   const maxHops = input.maxHops ?? DEFAULT_MAX_HOPS
   const since = Date.parse(input.since)
   if (Number.isNaN(since)) throw new TraceError(`Invalid date: ${input.since}`)
+  const victims = [...new Set(input.victims)]
 
-  const isReported = (m: Movement) => m.from === input.victim && m.to === input.receiver && Date.parse(m.at) >= since
+  const isReported = (m: Movement) => victims.includes(m.from) && m.to === input.receiver && Date.parse(m.at) >= since
   const followed = new Map<string, Followed>()
   const stopped = new Map<string, StopReason>()
   const labels = new Map<string, Label | null>()
 
   /** Reads an account and follows it, unless there is a reason to stop there. */
   async function visit(account: string, hop: number): Promise<void> {
-    if (account === input.victim) return void stopped.set(account, 'returned')
+    if (victims.includes(account)) return void stopped.set(account, 'returned')
     if (account === CLAIMABLE) return void stopped.set(account, 'claimable-balance')
     if (account.startsWith('C')) return void stopped.set(account, 'contract')
     const label = await source.label(account)
@@ -271,7 +275,10 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     run = replay()
   }
 
-  if (run.received.size === 0) throw new TraceError('No transfers from victim to receiver since that time')
+  for (const victim of victims) {
+    if (!run.traced.some((m) => m.from === victim && isReported(m))) throw new TraceError(`No transfers from ${victim} to ${input.receiver} since that time`)
+  }
+  if (victims.length === 0) throw new TraceError('Nobody to follow the money from')
   const unvisited = new Set(run.arrivals.map(({ movement }) => movement.to!).filter((account) => !labels.has(account) && !stopped.has(account)))
   await Promise.all([...unvisited].map(async (account) => labels.set(account, await source.label(account))))
 
@@ -283,7 +290,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     const stop = stops.get(key)
       ?? { account, asset, stroops: 0n, reason, label: labels.get(account) ?? null, deliveries: [] }
     stop.stroops += stroops
-    stop.deliveries.push({ tx: movement.tx, at: movement.at, from: movement.from, stroops, memo: movement.memo })
+    stop.deliveries.push({ tx: movement.tx, at: movement.at, from: movement.from, stroops, paid: movement.received.stroops, memo: movement.memo })
     stops.set(key, stop)
   }
 
@@ -324,7 +331,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
   return {
     network: source.network,
     asOfLedger: source.asOfLedger,
-    input: { victim: input.victim, receiver: input.receiver, since: new Date(since).toISOString(), maxHops },
+    input: { victims, receiver: input.receiver, since: new Date(since).toISOString(), maxHops },
     balances,
     holdings,
     stops: [...stops.values()].sort((a, b) => Number(b.stroops > a.stroops) - Number(b.stroops < a.stroops)),

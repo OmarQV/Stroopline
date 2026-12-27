@@ -7,8 +7,8 @@ import { ledger, pay } from './ledger.ts'
 const victim = Keypair.random(), thief = Keypair.random()
 
 async function signedFile(signer: Keypair): Promise<CaseFile> {
-  const input = { victim: victim.publicKey(), receiver: thief.publicKey(), since: '2026-01-01T00:00:00Z' }
-  const [type, from, to, fields] = pay(input.victim, input.receiver, '50')
+  const input = { victims: [victim.publicKey()], receiver: thief.publicKey(), since: '2026-01-01T00:00:00Z' }
+  const [type, from, to, fields] = pay(victim.publicKey(), input.receiver, '50')
   const theft: ReturnType<typeof pay> = [type, from, to, { ...fields, transaction_hash: 'b'.repeat(64) }]
   const subject = await buildCase(ledger([theft], { [input.receiver]: { XLM: '50' } }), input)
   const hash = await hashCase(subject)

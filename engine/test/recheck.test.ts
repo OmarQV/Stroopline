@@ -43,7 +43,9 @@ test('a case that says something the ledger does not is caught', async () => {
     'a hidden movement': (subject) => { subject.movements.pop() },
     'less money left': (subject) => { subject.holdings[0]!.held -= 1n },
     'a balance that was never there': (subject) => { subject.holdings[0]!.actual! += 1n },
-    'a victim who was not robbed': (subject) => { subject.input.victim = MIDDLE },
+    'a victim who was not robbed': (subject) => { subject.input.victims = [MIDDLE] },
+    'one more victim': (subject) => { subject.input.victims.push(MIDDLE) },
+    'a smaller payment': (subject) => { subject.stops[0]!.deliveries[0]!.paid -= 1n },
     'an earlier theft': (subject) => { subject.input.since = '2027-01-01T00:00:00.000Z' },
     'another engine': (subject) => { subject.engine = '9.9.9' },
   }

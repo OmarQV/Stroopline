@@ -92,7 +92,7 @@ find<HTMLFormElement>('#follow').onsubmit = (event) => {
   ), async () => {
     const since = new Date(`${field(form, 'since')}Z`).toISOString()
     const source = await HorizonSource.open(field(form, 'network') as Network)
-    return [await withoutSignature(await buildCase(source, { victim: field(form, 'victim'), receiver: field(form, 'receiver'), since }))]
+    return [await withoutSignature(await buildCase(source, { victims: [field(form, 'victim')], receiver: field(form, 'receiver'), since }))]
   })
 }
 

@@ -2,7 +2,7 @@
 import { FixtureSource, formatStroops, type AccountHistory, type HorizonRecord, type Label } from '../src/index.ts'
 
 export const VICTIM = 'GVICTIM', THIEF = 'GTHIEF', FRIEND = 'GFRIEND', MIDDLE = 'GMIDDLE', EXCHANGE = 'GEXCHANGE'
-export const input = { victim: VICTIM, receiver: THIEF, since: '2026-01-01T00:00:00Z' }
+export const input = { victims: [VICTIM], receiver: THIEF, since: '2026-01-01T00:00:00Z' }
 
 const asset = (name: string, prefix = '') => {
   const [code, issuer] = name.split(':')
