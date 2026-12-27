@@ -1,9 +1,9 @@
 /** A whole theft on testnet: the stolen payment, the case, the freeze and the money back. */
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Claimant, Keypair, Operation } from '@stellar/stellar-sdk'
-import { buildCase, checkFile, formatStroops, fromHex, hashCase, HorizonSource, toHex, whoCanAct, type Case, type CaseFile } from '../engine/src/index.ts'
+import { buildCase, checkFile, formatStroops, fromHex, hashCase, toHex, whoCanAct, type Case, type CaseFile } from '../engine/src/index.ts'
 import { amount } from '../engine/src/report.ts'
 import { openRegistry, send } from './registry.ts'
-import { build, horizon, NETWORK, prepare, Rejected, withKey, type Signer } from './testnet.ts'
+import { build, horizon, ledgerReady, NETWORK, prepare, Rejected, withKey, type Signer } from './testnet.ts'
 
 export const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151', DOLLAR = 'TESTUSD'
 
@@ -78,7 +78,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   yield did('deposited', await thief.send(await build(thief.address, [Operation.payment({ destination: exchange.address, asset: dollar, amount: DEPOSITED })], ORDER)))
 
   yield { kind: 'step', step: 'trace' }
-  const subject = await buildCase(await HorizonSource.open('testnet'), { victim: victim.address, receiver: thief.address, since: stolen.at })
+  const subject = await buildCase(await ledgerReady(), { victim: victim.address, receiver: thief.address, since: stolen.at })
   must(subject.balances.every(({ unexplained }) => unexplained === 0n), 'Some of the money is unexplained')
   const target = whoCanAct(subject).find((action) => action.step === 'freeze')
   must(target, 'There is nothing to freeze')

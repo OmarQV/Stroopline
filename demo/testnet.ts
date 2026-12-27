@@ -1,6 +1,6 @@
 /** Builds, signs and sends transactions on testnet. Nothing here can reach mainnet. */
 import { Horizon, Memo, Networks, rpc, TransactionBuilder, TransactionFailedError, type Keypair, type Transaction, type xdr } from '@stellar/stellar-sdk'
-import { signHash, toHex, type CaseSignature } from '../engine/src/index.ts'
+import { HorizonSource, signHash, toHex, type CaseSignature } from '../engine/src/index.ts'
 
 export const RPC_URL = 'https://soroban-testnet.stellar.org'
 export const NETWORK = Networks.TESTNET
@@ -51,6 +51,16 @@ export async function rpcReady(): Promise<void> {
     await sleep(1000)
   }
   throw new Error('The testnet RPC server is more than 30 seconds behind')
+}
+
+/** The ledger to read a case from. Horizon can say that it is one ledger behind what it has just answered. */
+export async function ledgerReady(): Promise<HorizonSource> {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const source = await HorizonSource.open('testnet')
+    if (source.asOfLedger >= lastLedger) return source
+    await sleep(1000)
+  }
+  throw new Error('The testnet Horizon server is more than 30 seconds behind')
 }
 
 export async function build(source: string, operations: xdr.Operation[], memo?: string): Promise<Transaction> {
