@@ -1,4 +1,5 @@
-import { hashCase, whoCanAct, writeCaseFile, type Action, type Case, type CaseFile } from '../../engine/src/index.ts'
+import cases from '../../fixtures/cases.json'
+import { hashCase, proposeFreeze, whoCanAct, writeCaseFile, type Action, type Case, type CaseFile } from '../../engine/src/index.ts'
 import { amount, short } from '../../engine/src/report.ts'
 import { action as button, download, el, external } from './dom.ts'
 import { Dots } from './dots.ts'
@@ -79,6 +80,30 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
 const utc = () => say('Times are UTC', 'Las horas son UTC')
 const short8 = (hash: string) => `${hash.slice(0, 8)}…`
 
+/** For the money that no issuer can freeze: what the validators of the network would vote on. */
+function proposal(subject: Case, hash: string): HTMLElement[] {
+  const draft = proposeFreeze(subject, hash)
+  if (!draft) return []
+  const voted = Object.values(cases).map((known) => ('voted' in known ? known.voted : null)).find((vote) => vote?.entry === draft.entry)
+  const copy = button(say('Copy the setting', 'Copiar el ajuste'), async () => {
+    await navigator.clipboard.writeText(draft.entry)
+    copy.querySelector('button')!.textContent = say('Copied', 'Copiado')
+  }, 'quiet')
+  return [
+    el('h2', {}, say('For Stellar’s validators', 'Para los validadores de Stellar')),
+    el('p', {}, say(
+      `No issuer can freeze XLM, but the validators of the network can, by a vote. This case gives them ${draft.accounts.length === 1 ? 'one account' : `${draft.accounts.length} accounts`}:`,
+      `Ningún emisor puede congelar XLM, pero los validadores de la red sí, con un voto. Este caso les da ${draft.accounts.length === 1 ? 'una cuenta' : `${draft.accounts.length} cuentas`}:`,
+    )),
+    el('ul', {}, ...draft.accounts.map((account) => el('li', {}, accountLink(subject, account)))),
+    voted ? el('p', {}, say('It is the same setting, byte for byte, that they voted for in ', 'Es el mismo ajuste, byte por byte, que votaron en '), external(voted.url, voted.name), '.')
+      : el('p', {}, say('A freeze by vote is exceptional. A person has to finish the proposal, sign it and defend it.', 'Un congelamiento por voto es algo excepcional. Una persona tiene que terminar la propuesta, firmarla y defenderla.')),
+    el('p', { className: 'small hash' }, draft.entry),
+    el('div', { className: 'actions' },
+      button(say('Download the proposal', 'Descargar la propuesta'), async () => download(`stroopline-${hash.slice(0, 8)}.proposal.md`, draft.document, 'text/markdown')), copy),
+  ]
+}
+
 export async function caseView(file: CaseFile): Promise<HTMLElement> {
   const { case: subject } = file
   // Never the hash the file claims.
@@ -100,6 +125,7 @@ export async function caseView(file: CaseFile): Promise<HTMLElement> {
     ...assets.map((asset) => picture(asset, actions.filter((action) => action.asset === asset))),
     el('h2', {}, say('Who can act, most urgent first', 'Quién puede actuar, lo más urgente primero')),
     el('ol', { className: 'parts' }, ...actions.map((action) => part(action, subject, hash))),
+    ...proposal(subject, hash),
     el('h2', {}, say('Does it add up?', '¿Cuadra?')),
     table(say('Received + converted in = held + delivered + converted out + fees + unexplained', 'Recibido + cambiado a este activo = en cuentas + entregado + cambiado a otros + comisiones + sin explicar'),
       say('Asset|Received|Converted in|Held|Delivered|Converted out|Fees|Unexplained', 'Activo|Recibido|Cambiado a este|En cuentas|Entregado|Cambiado a otros|Comisiones|Sin explicar').split('|'),

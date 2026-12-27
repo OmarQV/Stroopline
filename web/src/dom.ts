@@ -43,8 +43,8 @@ export function action(text: string | Node, run: () => Promise<unknown>, classNa
   return el('div', { className: 'action' }, button, problem)
 }
 
-export function download(name: string, contents: string): void {
-  const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }))
+export function download(name: string, contents: string, type = 'application/json'): void {
+  const url = URL.createObjectURL(new Blob([contents], { type }))
   el('a', { href: url, download: name }).click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
