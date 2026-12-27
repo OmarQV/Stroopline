@@ -111,10 +111,22 @@ const MARGIN = 14, GAP = 7
 /** On a narrow screen the names go under the accounts. */
 const NAMES = 42
 
+function busiestColumn({ columns, nodes }: Graph): number {
+  return Math.max(3, ...Array.from({ length: columns }, (_, column) => nodes.filter((node) => node.column === column).length))
+}
+
+/** Space for the drawing alone. The legend and replay controls can wrap independently. */
+export function minimumHeight(graph: Graph, down: boolean): number {
+  // A narrow map needs room for a badge, two lines of text and an arrow between each pair of rows.
+  if (down) return MARGIN + 42 + NAMES + (graph.columns - 1) * 112
+  return 2 * MARGIN + busiestColumn(graph) * 44
+}
+
 /** Gives every account its place and its size: cards from left to right, or small squares from top to bottom when the screen is narrow. */
-export function place({ nodes, edges, columns }: Graph, width: number, height: number): void {
+export function place(graph: Graph, width: number, height: number): void {
+  const { nodes, edges, columns } = graph
   const down = isNarrow(width)
-  const crowd = Math.max(3, ...Array.from({ length: columns }, (_, column) => nodes.filter((node) => node.column === column).length))
+  const crowd = busiestColumn(graph)
   const half = Math.min(21, (width - 2 * MARGIN) / crowd / 2 - 3)
   // A card takes six tenths of its column. The rest is for the lines.
   const wide = down ? half : Math.max(42, Math.min(84, (width - 2 * MARGIN) / columns * 0.3))

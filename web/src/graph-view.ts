@@ -4,7 +4,7 @@ import { zoom, zoomIdentity } from 'd3-zoom'
 import type { Case } from '../../engine/src/index.ts'
 import { badge, badgeOf, glyph, logoOf } from './badge.ts'
 import { el, svg } from './dom.ts'
-import { curve, graphOf, inOrder, isNarrow, place, writeOn, type Box, type GraphEdge, type GraphNode } from './graph.ts'
+import { curve, graphOf, inOrder, isNarrow, minimumHeight, place, writeOn, type Box, type GraphEdge, type GraphNode } from './graph.ts'
 import { say } from './lang.ts'
 import { brief, code, elapsed, roleName, tidy, who } from './words.ts'
 
@@ -69,7 +69,6 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
   })
   const scene = svg('g', {}, ...lines.map(({ view }) => view), ...lines.map(({ sum }) => sum), ...cards.map(({ view }) => view))
   const picture = svg('svg', { class: 'graph', role: 'group', 'aria-label': say('Accounts the money went through', 'Cuentas por las que pasó el dinero') }, scene)
-  if (calm) picture.pauseAnimations()
 
   function draw(): void {
     const narrow = isNarrow(width)
@@ -89,11 +88,11 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
       if (narrow) {
         // Where names would touch, every second one goes lower and the sum is left to the list.
         const row = nodes.filter(({ column }) => column === node.column).sort((one, other) => one.x - other.x), crowded = row.length > 4
-        const lower = crowded && row.indexOf(node) % 2 ? 13 : 0, room = (width - 28) / row.length * (crowded ? 1.6 : 1) - 6
+        const lower = crowded && row.indexOf(node) % 2 ? 18 : 0, room = (width - 28) / row.length * (crowded ? 1.6 : 1) - 6
         name.textContent = few ? `+${node.accounts.length}` : fit(account, room, nameFont)
         sum.textContent = first && !crowded ? fit(below, room, FONTS[2]) : ''
         for (const [text, at] of [[name, high + 14 + lower], [sum, high + 28]] as const) for (const [key, value] of [['x', 0], ['y', at], ['text-anchor', 'middle']] as const) text.setAttribute(key, String(value))
-        view.replaceChildren(badge(node.role, 2 * high, few), ...[trade(wide, -high)].filter((part) => part !== false), name, sum)
+        view.replaceChildren(badge(node.role, 2 * high, few), ...[trade(wide - 5, -high)].filter((part) => part !== false), name, sum)
         continue
       }
       const size = Math.min(wide < 64 ? 24 : 30, 2 * high - (high < 17 ? 6 : 10)), left = -wide + size + (wide < 64 ? 10 : 13), room = wide - left - 6
@@ -111,7 +110,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
         svg('rect', { class: 'plate', x: -wide, y: -high, width: 2 * wide, height: 2 * high, rx: 13 }), mark, name,
         twoLines && shift > 0 && logo, twoLines && sum,
         // How much of the money went through here.
-        share > 6 && svg('rect', { class: 'share', x: -wide + 14, y: high - 1.5, width: share, height: 2, rx: 1 }), wide < 64 ? trade(wide, -high) : trade(wide - 6, 2 - high),
+        share > 6 && svg('rect', { class: 'share', x: -wide + 14, y: high - 1.5, width: share, height: 2, rx: 1 }), trade(wide < 64 ? wide : wide - 6, 3 - high),
       ]
       view.replaceChildren(...parts.filter((part) => part !== false))
     }
@@ -120,7 +119,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
 
   /** The sums on the lines: what was taken, or what went through the account that was chosen. The list has the ones that do not fit. */
   function write(): void {
-    const busy: Box[] = nodes.map(({ x, y, wide, high }) => [x - wide, y - high, x + wide, y + high + (isNarrow(width) ? 30 : 0)])
+    const busy: Box[] = nodes.map(({ x, y, wide, high, traded }) => [x - wide, y - high - (traded ? 9 : 0), x + wide + (traded ? 9 : 0), y + high + (isNarrow(width) ? 38 : 0)])
     for (const edge of inOrder(edges)) {
       const { text, label, plate, logo, sum } = lines.find((line) => line.edge === edge)!
       const wanted = selected ? edge.from === selected || edge.to === selected : edge.from.role === 'victim'
@@ -153,28 +152,45 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     clearInterval(timer)
     timer = undefined
   }
-  function replay(): void {
+  function play(step: number): void {
     stop()
-    let step = 0
-    show(0)
+    show(step)
+    if (step >= steps) return
     timer = window.setInterval(() => {
       show(++step)
       if (step >= steps || !picture.isConnected) stop()
     }, Math.max(110, Math.min(700, 4200 / steps)))
   }
+  function replay(): void {
+    setPause(false)
+    play(0)
+  }
   const pause = el('button', { type: 'button', className: 'plain', onclick: () => setPause(!picture.animationsPaused()) })
+  let resume = false
   function setPause(still: boolean): void {
-    if (still) picture.pauseAnimations()
-    else picture.unpauseAnimations()
+    picture.classList.toggle('playing', !still)
+    if (still) {
+      picture.pauseAnimations()
+      resume = timer !== undefined
+      stop()
+    } else {
+      picture.unpauseAnimations()
+      if (resume) play(Number(slider.value))
+      resume = false
+    }
     pause.textContent = still ? say('Play movement', 'Activar movimiento') : say('Pause movement', 'Pausar movimiento')
   }
   setPause(calm)
 
   // Closer, up to four times: with the wheel, two fingers, a double click or the buttons. At its smallest the whole map is in sight.
   let scale = 1
+  function canScroll(): boolean {
+    const output = picture.closest('#output')
+    return document.documentElement.scrollHeight > innerHeight || (output !== null && output.scrollHeight > output.clientHeight)
+  }
   const sight = zoom<SVGSVGElement, unknown>().scaleExtent([1, 4]).extent(() => [[0, 0], [width, height]])
     // Where the page itself scrolls, the wheel and one finger are for the page. An account is dragged on its own.
-    .filter((event: MouseEvent & TouchEvent) => (event.type === 'wheel' ? event.ctrlKey || document.documentElement.scrollHeight <= innerHeight
+    .filter((event: MouseEvent & TouchEvent) => (event.type === 'wheel' ? event.ctrlKey || !canScroll()
       : !event.button && !(event.target as Element).closest('.node') && (event.type !== 'touchstart' || event.touches.length > 1 || scale > 1)))
     .on('zoom', ({ transform }) => {
       scale = transform.k
@@ -240,6 +256,8 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
   }
 
   const field = el('div', { className: 'graph-field' }, picture)
+  field.style.setProperty('--across', `${minimumHeight(graph, false)}px`)
+  field.style.setProperty('--down', `${minimumHeight(graph, true)}px`)
   new ResizeObserver(() => {
     if (field.clientWidth === 0 || (field.clientWidth === width && field.clientHeight === height)) return
     const isFirst = width === 0

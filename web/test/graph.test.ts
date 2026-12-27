@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildCase, FixtureSource, type Case, type Stop } from '../../engine/src/index.ts'
-import { curve, graphOf, inOrder, isEnd, place, writeOn, type Box, type Graph } from '../src/graph.ts'
+import { curve, graphOf, inOrder, isEnd, minimumHeight, place, writeOn, type Box, type Graph } from '../src/graph.ts'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../fixtures/${name}.json`, import.meta.url), 'utf8'))
 const known = read('cases')
@@ -34,6 +34,20 @@ test('the map has every payment of the real cases, and fits in any screen', () =
     assert.equal(graph.edges.reduce((sum, { payments }) => sum + payments, 0), between.length)
     assert.equal(graph.edges.reduce((sum, { stroops }) => sum + stroops, 0n), between.reduce((sum, { reported }) => sum + reported, 0n))
     for (const [width, height] of SCREENS) assertFits(graph, width, height)
+  }
+})
+
+test('a short window leaves enough room for names and arrows in the busiest case', () => {
+  const graph = graphOf(cases.yieldblox!)
+  for (const width of [320, 390, 501, 564, 619, 620, 629]) {
+    const down = width < 620
+    assertFits(graph, width, minimumHeight(graph, down))
+    for (const node of graph.nodes) {
+      if (!down) assert.ok(node.high >= 17)
+      else for (const next of graph.nodes) {
+        if (next.column === node.column + 1) assert.ok(next.y - next.high - (node.y + node.high) >= 38 + 9 + 7)
+      }
+    }
   }
 })
 
