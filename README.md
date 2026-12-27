@@ -4,6 +4,8 @@
 
 **[Try it live](https://stroopline.vercel.app/)** · [Guide for judges](docs/judges.md) · [Contract on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) · [Known limits](docs/limits.md)
 
+[![The first page: the money stolen from the Aquarius pools, account by account, and who can act](docs/first-page.jpg)](https://stroopline.vercel.app/)
+
 It works today: it reads mainnet, and the registry runs on testnet. Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), December 2026.
 
 ## Who it is for
@@ -123,7 +125,7 @@ In the third, it finds one payment of 236,626.4 XLM to NearIntents, with its mem
 
 ## What is new
 
-Everything in this repository was written for this hackathon, from 24 December 2026 on. The idea of a blockchain case that others can check comes from Vector52, an earlier project of the author on Ethereum. No code was taken from it.
+Development of Stroopline began on 24 December 2026 for this hackathon. The author had explored verifiable case reports on Ethereum before. All implementation code for Stroopline was written from scratch.
 
 ## License
 
