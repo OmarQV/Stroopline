@@ -13,7 +13,7 @@ class Observer { observe() {} }
 Object.assign(globalThis, {
   Path2D, ResizeObserver: Observer, IntersectionObserver: Observer, devicePixelRatio: 1,
   matchMedia: () => ({ matches: true }), getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
-  cancelAnimationFrame() {},
+  cancelAnimationFrame() {}, addEventListener() {},
 })
 const pen = { setTransform() {}, scale() {}, fill() {}, clearRect() { drawn = [] } }
 const canvas = { clientWidth: 100, width: 100, height: 100, style: {}, getContext: () => pen } as unknown as HTMLCanvasElement

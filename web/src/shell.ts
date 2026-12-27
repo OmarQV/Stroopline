@@ -1,10 +1,12 @@
-/** The top of both pages: the language and the wallet. */
+/** The top of both pages: the language, light or dark, and the wallet. */
 import '@fontsource-variable/funnel-display'
 import '@fontsource-variable/funnel-sans'
 import '@fontsource/dm-mono'
 import './style.css'
+import { Moon, Sun } from 'lucide'
+import { icon } from './badge.ts'
 import { connect, connected, disconnect, network, reconnect } from './connect.ts'
-import { action, el, find, messageOf, phrase } from './dom.ts'
+import { action, el, find, messageOf, phrase, svg } from './dom.ts'
 import { say, speak, spoken, type Lang } from './lang.ts'
 
 const switches = document.querySelectorAll<HTMLButtonElement>('[data-lang]')
@@ -33,6 +35,15 @@ for (const button of switches) {
   }
 }
 read((localStorage.getItem('language') ?? (navigator.language.startsWith('es') ? 'es' : 'en')) as Lang)
+
+const theme = find('#theme'), page = document.documentElement
+const drawTheme = () => theme.replaceChildren(svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, icon(page.dataset.theme === 'dark' ? Sun : Moon)))
+theme.onclick = () => {
+  localStorage.setItem('theme', page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark')
+  drawTheme()
+  dispatchEvent(new Event('theme'))
+}
+drawTheme()
 
 const wallet = find<HTMLButtonElement>('#wallet'), box = find('#wallet-box')
 function showWallet(): void {

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1128">
   <title data-es="Laboratorio: un robo completo en la testnet de Stellar">Live lab: a whole theft on Stellar’s testnet</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'</script>
   <script type="module" src="/src/lab.ts"></script>
 </head>
 <body class="lab">
@@ -22,6 +22,7 @@
       <div class="langs" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
       </div>
+      <button id="theme" class="quiet" type="button" title="Light or dark" data-es-title="Claro u oscuro" aria-label="Light or dark" data-es-aria-label="Claro u oscuro"></button>
       <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
     </div>
   </header>

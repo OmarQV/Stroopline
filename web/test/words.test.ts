@@ -13,7 +13,7 @@ const named = (name: string) => whoCanAct(yieldblox).find((action) => action.nam
 
 test('every text of both pages has its Spanish', () => {
   const same = ['Stroopline', 'EN', 'ES', 'Mainnet', 'Testnet']
-  for (const page of [read('../index.html'), read('../lab.html')]) {
+  for (const page of ['index', 'lab'].map((name) => read(`../${name}.html`).replace(/<script>.*?<\/script>/g, ''))) {
     for (const [, name] of page.matchAll(/ (title|placeholder|aria-label)="[A-Z][a-z]+ /g)) assert.ok(page.includes(`data-es-${name}="`), name)
     for (const [, tag, text] of page.matchAll(/<([^<>]+)>([^<>]*[A-Za-z][^<>]*)</g)) {
       if (!same.includes(text!.trim())) assert.match(tag!, /data-es="/, text)

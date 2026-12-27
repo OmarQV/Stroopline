@@ -36,7 +36,7 @@ export class Dots {
   private readonly canvas: HTMLCanvasElement
   private readonly choose: (width: number) => Layout
   private readonly pen: CanvasRenderingContext2D
-  private readonly colours: Record<Paint | 'room', string>
+  private colours!: Record<Paint | 'room', string>
   private readonly dots: Dot[] = []
   private readonly labels = new Map<string, HTMLElement>()
   private readonly waiting: { until: number; done: () => void }[] = []
@@ -54,8 +54,11 @@ export class Dots {
     this.canvas = canvas
     this.choose = choose
     this.pen = canvas.getContext('2d')!
-    const style = getComputedStyle(canvas)
-    this.colours = Object.fromEntries([...PAINTS, 'room'].map((name) => [name, style.getPropertyValue(`--dot-${name}`).trim()])) as Record<Paint | 'room', string>
+    this.readColours()
+    addEventListener('theme', () => {
+      this.readColours()
+      this.redraw()
+    })
     this.layout = choose(canvas.clientWidth)
     for (const label of overlay?.querySelectorAll<HTMLElement>('[data-place]') ?? []) this.labels.set(label.dataset.place!, label)
     for (let slot = 0; slot < count; slot++) {
@@ -69,6 +72,11 @@ export class Dots {
       this.visible = entry!.isIntersecting
       this.run()
     }).observe(canvas)
+  }
+
+  private readColours(): void {
+    const style = getComputedStyle(this.canvas)
+    this.colours = Object.fromEntries([...PAINTS, 'room'].map((name) => [name, style.getPropertyValue(`--dot-${name}`).trim()])) as Record<Paint | 'room', string>
   }
 
   /** Puts every dot back in one place. */
