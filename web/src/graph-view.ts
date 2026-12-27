@@ -1,4 +1,6 @@
 /** Draws the accounts of a case. The money can be replayed in the order it moved, every account can be chosen or dragged, and the map can be zoomed. */
+import { select } from 'd3-selection'
+import { zoom, zoomIdentity } from 'd3-zoom'
 import { ArrowLeftRight } from 'lucide'
 import type { Case } from '../../engine/src/index.ts'
 import { BADGE, badge, icon } from './badge.ts'
@@ -133,30 +135,23 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
   }
   setPause(calm)
 
-  // Closer, up to four times. At its smallest the whole map is in sight, so there is nothing further out to look for.
-  let scale = 1, left = 0, top = 0
-  function pan(right: number, below: number): void {
-    left = Math.min(0, Math.max(width * (1 - scale), left + right))
-    top = Math.min(0, Math.max(height * (1 - scale), top + below))
-    scene.setAttribute('transform', `translate(${left} ${top}) scale(${scale})`)
-    picture.classList.toggle('zoomed', scale > 1)
-    farther.disabled = whole.disabled = scale === 1
-    closer.disabled = scale === 4
-  }
-  function zoom(times: number, x = width / 2, y = height / 2): void {
-    const before = scale
-    scale = Math.min(4, Math.max(1, scale * times))
-    pan((x - left) * (1 - scale / before), (y - top) * (1 - scale / before))
-  }
-  const zoomer = (sign: string, name: string, times: number) => el('button', { type: 'button', className: 'quiet', title: name, ariaLabel: name, onclick: () => zoom(times) }, sign)
-  const closer = zoomer('+', say('Closer', 'Acercar'), 1.5), farther = zoomer('−', say('Farther', 'Alejar'), 1 / 1.5), whole = zoomer('⤢', say('The whole map', 'Todo el mapa'), 0)
-  picture.addEventListener('wheel', (event) => {
-    // Where the page itself scrolls, the wheel is for the page.
-    if (document.documentElement.scrollHeight > innerHeight && !event.ctrlKey) return
-    event.preventDefault()
-    const box = picture.getBoundingClientRect()
-    zoom(2 ** (-event.deltaY * (event.deltaMode ? 0.05 : 0.002)), event.clientX - box.left, event.clientY - box.top)
-  }, { passive: false })
+  // Closer, up to four times: with the wheel, two fingers, a double click or the buttons. At its smallest the whole map is in sight.
+  let scale = 1
+  const sight = zoom<SVGSVGElement, unknown>().scaleExtent([1, 4]).extent(() => [[0, 0], [width, height]])
+    // Where the page itself scrolls, the wheel and one finger are for the page. An account is dragged on its own.
+    .filter((event: MouseEvent & TouchEvent) => (event.type === 'wheel' ? event.ctrlKey || document.documentElement.scrollHeight <= innerHeight
+      : !event.button && !(event.target as Element).closest('.node') && (event.type !== 'touchstart' || event.touches.length > 1 || scale > 1)))
+    .on('zoom', ({ transform }) => {
+      scale = transform.k
+      scene.setAttribute('transform', transform.toString())
+      picture.classList.toggle('zoomed', scale > 1)
+      farther.disabled = whole.disabled = scale === 1
+      closer.disabled = scale === 4
+    })
+  const seen = select(picture).call(sight)
+  const zoomer = (sign: string, name: string, change: () => void) => el('button', { type: 'button', className: 'quiet', title: name, ariaLabel: name, onclick: change }, sign)
+  const closer = zoomer('+', say('Closer', 'Acercar'), () => sight.scaleBy(seen, 1.5)), farther = zoomer('−', say('Farther', 'Alejar'), () => sight.scaleBy(seen, 1 / 1.5))
+  const whole = zoomer('⤢', say('The whole map', 'Todo el mapa'), () => sight.transform(seen, zoomIdentity))
 
   /** Follows the pointer until it is released, and says if it moved or only pressed. */
   function drag(view: SVGElement, down: PointerEvent, move: (right: number, below: number) => void, press: () => void): void {
@@ -172,13 +167,10 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
       if (!dragged && event.type === 'pointerup') press()
     }
   }
-  picture.addEventListener('pointerdown', (down) => {
-    if ((down.target as Element).closest('.node')) return
-    const start = [left, top] as const
-    drag(picture, down, (right, below) => pan(start[0] + right - left, start[1] + below - top), () => {
-      mark(null)
-      choose(null, edges)
-    })
+  picture.addEventListener('click', ({ target }) => {
+    if ((target as Element).closest('.node')) return
+    mark(null)
+    choose(null, edges)
   })
 
   function mark(account: string | null): void {
@@ -219,7 +211,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     ;({ clientWidth: width, clientHeight: height } = field)
     room = place(graph, width, height)
     draw()
-    pan(0, 0)
+    sight.translateExtent([[0, 0], [width, height]]).translateBy(seen, 0, 0)
     // Not while nobody is looking: a page in the background would stay halfway.
     if (isFirst && !calm && !document.hidden) replay()
   }).observe(field)
