@@ -29,14 +29,25 @@ async function show(waiting: () => string, work: () => Promise<(Node | string)[]
   output.replaceChildren(...nodes)
 }
 
-const withoutSignature = async (subject: Case, about: (Node | string)[] = [], name = '') => caseView({ case: subject, hash: await hashCase(subject), signature: null }, about, [thefts(name)])
-/** The real thefts that come with the page. */
-const thefts = (current: string) => el('nav', { className: 'thefts', ariaLabel: say('Real thefts of 2026', 'Robos reales de 2026') }, ...Object.entries(cases).map(([name, { title, titleEs }]) => {
-  const [who, day] = say(title, titleEs).split(', ')
-  const link = el('a', { href: `#${name}` }, el('b', {}, who!), el('span', {}, day!))
-  if (name === current) link.ariaCurrent = 'page'
-  return link
-}))
+const withoutSignature = async (subject: Case, about: (Node | string)[] = [], name = '') => caseView({ case: subject, hash: await hashCase(subject), signature: null }, about, thefts(name))
+/** The real thefts that come with the page: the one that is open, and a list with what happened in each. */
+function thefts(current: string): HTMLElement[] {
+  const named = (name: string) => {
+    const { title, titleEs, about, aboutEs } = cases[name as keyof typeof cases], [who, day] = say(title, titleEs).split(', ') as [string, string]
+    return { who, day, what: say(about, aboutEs) }
+  }
+  const emblem = (name: string) => el('span', { className: 'tile' }, el('i', { className: `icon ${name}` }))
+  const list = el('nav', { id: 'thefts', className: 'box thefts', popover: 'auto', ariaLabel: say('Real thefts of 2026', 'Robos reales de 2026') },
+    el('p', { className: 'small' }, say('Real thefts on Stellar in 2026, from public data. To follow another one, paste its transaction above.', 'Robos reales en Stellar en 2026, con datos públicos. Para seguir otro, pega su transacción arriba.')),
+    ...Object.keys(cases).map((name) => {
+      const { who, day, what } = named(name), link = el('a', { href: `#${name}`, onclick: () => list.hidePopover() }, emblem(name), el('span', {}, el('b', {}, who), day, el('span', {}, what)))
+      if (name === current) link.ariaCurrent = 'page'
+      return link
+    }))
+  const open = current ? named(current) : { who: say('Real thefts', 'Robos reales'), day: say('Three examples', 'Tres ejemplos') }
+  return [el('button', { type: 'button', className: 'quiet current', popoverTargetElement: list }, emblem(current || 'aquarius'),
+    el('span', {}, open.who, el('small', {}, current ? say(`Real theft, ${open.day}`, `Robo real, ${open.day}`) : open.day))), list]
+}
 const check = (state: 'yes' | 'no' | 'open', text: string) => el('li', { className: state }, text)
 
 async function openFile(contents: string): Promise<(Node | string)[]> {
@@ -64,7 +75,7 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
       ))),
     )
   }, (error) => ledger.replaceWith(check('open', `${say('Could not repeat it', 'No se pudo repetir')}. ${messageOf(error)}`)))
-  return [el('section', { className: 'notice' }, el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks), await caseView(file, [], [thefts('')])]
+  return [el('section', { className: 'notice' }, el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks), await caseView(file, [], thefts(''))]
 }
 
 /** What the engine says about a change, for the Spanish page. */
@@ -142,7 +153,7 @@ function go(address: string): void {
 }
 
 /**
- * #yieldblox, #mercado-bitcoin and #aquarius open a saved case, and the first is what a new visitor sees. #mainnet=<transactions>
+ * #aquarius, #yieldblox and #mercado-bitcoin open a saved case, and the first is what a new visitor sees. #mainnet=<transactions>
  * follows a theft, so a search can be shared. #mine opens the case the live theft has just written. #check has the forms.
  */
 function open(): void {
@@ -168,7 +179,7 @@ function open(): void {
       return [el('div', { className: 'notices' }, ...registry, trust!), view!]
     })
   } else {
-    const name = Object.hasOwn(SAVED, address) ? address as keyof typeof SAVED : 'yieldblox'
+    const name = Object.hasOwn(SAVED, address) ? address as keyof typeof SAVED : 'aquarius'
     void show(() => say('Following the money', 'Siguiendo el dinero'), async () => {
       const { source, input } = cases[name]
       const fixture = await (await fetch(SAVED[name])).json()
