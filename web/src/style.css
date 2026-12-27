@@ -26,8 +26,8 @@
   --dot-unknown: #66718c;
   --dot-returned: #0e8059;
   --dot-room: #ccd4e7;
-  --display: 'Funnel Display Variable', 'Segoe UI', system-ui, sans-serif;
-  --mono: 'DM Mono', ui-monospace, Consolas, monospace;
+  --display: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
 }
 :root[data-theme=dark] {
   color-scheme: dark;
@@ -61,7 +61,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; background: var(--deep); color: var(--ink); font: 0.9375rem/1.5 'Funnel Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  margin: 0; background: var(--deep); color: var(--ink); font: 0.9375rem/1.5 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
   display: grid; grid-template: auto minmax(0, 1fr) / 5.75rem minmax(0, 1fr); height: 100dvh; min-height: 34rem;
 }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; margin: 0; text-wrap: balance; }
@@ -247,7 +247,7 @@ summary { cursor: pointer; font-weight: 500; margin: 0.5rem 0; }
 .checks .open::before { content: '…'; background: var(--dot-unknown); }
 .scroll { overflow: auto; max-width: 100%; }
 .scroll table { border-collapse: collapse; font: 400 0.8rem/1.5 var(--mono); }
-.scroll caption { text-align: left; color: var(--soft); padding-bottom: 0.4rem; font-family: 'Funnel Sans Variable', sans-serif; }
+.scroll caption { text-align: left; color: var(--soft); padding-bottom: 0.4rem; font-family: 'Geist Variable', sans-serif; }
 .scroll th, .scroll td { text-align: left; white-space: nowrap; padding: 0.35rem 1.3rem 0.35rem 0; border-bottom: 1px solid var(--line); }
 .scroll th { font-weight: 500; color: var(--soft); }
 .panel .scroll { max-height: 16rem; }

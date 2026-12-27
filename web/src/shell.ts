@@ -1,7 +1,6 @@
 /** The top of every page: the search, the language, light or dark, and the wallet. */
-import '@fontsource-variable/funnel-display'
-import '@fontsource-variable/funnel-sans'
-import '@fontsource/dm-mono'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import './style.css'
 import { Moon, Sun } from 'lucide'
 import { hashesIn } from '../../engine/src/index.ts'
