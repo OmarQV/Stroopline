@@ -6,17 +6,22 @@ TypeScript library. Its only runtime dependency is the Stellar SDK, used for add
 |---|---|
 | `src/amounts.ts` | Amounts as integer stroops |
 | `src/source.ts` | Reads account histories from Horizon or from a fixture |
-| `src/movements.ts` | Turns Horizon records into balance changes. The only file that knows their shape |
+| `src/start.ts` | Turns the transactions of a theft into the question that starts a case |
+| `src/movements.ts` | Turns Horizon records into balance changes, and finds trades inside contracts. The only file that knows their shape |
 | `src/trace.ts` | Follows reported funds, first in first out, and balances them |
 | `src/services.ts` | Spots unlabelled accounts that are paid like a service |
 | `src/issuers.ts` | Reads what each issuer can freeze or claw back |
+| `src/vote.ts` | Reads what the validators froze, and writes the setting they vote on (CAP-77) |
 | `src/actions.ts` | Says who can act on each part, and how sure that is |
+| `src/proposal.ts` | Drafts the freeze by vote |
+| `src/clock.ts` | How long the money took to arrive |
+| `src/watch.ts` | Says what changed in the accounts that hold the money |
 | `src/case.ts`, `src/hash.ts` | The case, its only text form and its SHA-256 |
 | `src/file.ts` | Writes case files and strictly reads them |
 | `src/sign.ts`, `src/verify.ts` | SEP-53 signature of the hash, and the offline check of a file |
 | `src/recheck.ts` | Repeats a case from the ledger |
 | `src/report.ts` | Prints a case in the terminal |
-| `src/cli.ts` | `npm run trace`, `case:save` and `case:verify` |
+| `src/cli.ts` | `npm run trace`, `case:save`, `case:verify`, `case:propose` and `watch` |
 
 ## How it checks itself
 
@@ -29,7 +34,7 @@ Every trace ends at one ledger. Later activity does not change it, so another pe
 ## What verifying a case means
 
 1. **Contents:** the hash is computed again. It covers the whole case.
-2. **Signature:** checked against that hash, and compared with the account that lost the money.
+2. **Signature:** checked against that hash, and compared with the accounts that lost the money.
 3. **Ledger:** the case is rebuilt from public data and compared field by field. Any difference means the case is wrong.
 4. **Today:** balances, freezes, labels and issuer powers may have changed since. These are listed apart, because the ledger cannot prove how they were.
 
