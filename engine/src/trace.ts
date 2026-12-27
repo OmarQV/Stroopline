@@ -205,7 +205,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     if (hop > 0 && record?.data?.['config.memo_required']) return void stopped.set(account, 'memo-required')
     const history = await source.history(account)
     if (history === 'too-busy') return void stopped.set(account, 'too-busy')
-    followed.set(account, { hop, history, record, ...readMovements(account, history) })
+    followed.set(account, { hop, history, record, ...readMovements(account, history, victims) })
   }
 
   /** Runs every known movement in ledger order and says where reported money ended up. */

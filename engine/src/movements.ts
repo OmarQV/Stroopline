@@ -52,7 +52,29 @@ export interface ParsedHistory {
   unsupported: string[]
 }
 
-export function readMovements(account: string, history: AccountHistory): ParsedHistory {
+interface Leg {
+  index: number
+  from: string
+  to: string
+  money: Money
+  detail: HorizonRecord
+}
+
+/**
+ * What an account gave to contracts and got back from them in one operation, when it is one asset for another: a trade.
+ * What comes from a victim is the theft, never the result of a trade.
+ */
+function tradeOf(account: string, legs: Leg[], victims: string[]): { legs: Leg[]; sent: Money; received: Money } | null {
+  const mine = legs.filter(({ from, to }) => (from === account && to.startsWith('C')) || (to === account && from.startsWith('C')))
+  if (mine.some(({ from, to }) => victims.includes(from) || victims.includes(to))) return null
+  const net = new Map<string, bigint>()
+  for (const { from, money } of mine) net.set(money.asset, (net.get(money.asset) ?? 0n) + (from === account ? -money.stroops : money.stroops))
+  const [sent, ...moreSent] = [...net].filter(([, stroops]) => stroops < 0n), [received, ...moreReceived] = [...net].filter(([, stroops]) => stroops > 0n)
+  if (!sent || !received || moreSent.length > 0 || moreReceived.length > 0) return null
+  return { legs: mine, sent: { asset: sent[0], stroops: -sent[1] }, received: { asset: received[0], stroops: received[1] } }
+}
+
+export function readMovements(account: string, history: AccountHistory, victims: string[] = []): ParsedHistory {
   const transactions = new Map(history.transactions.map((tx) => [tx.hash, tx]))
   const operations = new Map(history.operations.map((op) => [op.id as string, op]))
   const credited = new Map<string, HorizonRecord>()
@@ -113,14 +135,23 @@ export function readMovements(account: string, history: AccountHistory): ParsedH
         if (effect) add(op, 0, CLAIMABLE, account, { asset: assetOf(effect), stroops: toStroops(effect.amount) })
         break
       }
-      case 'invoke_host_function':
+      case 'invoke_host_function': {
         // Mints have no sender and burns have no receiver: the issuer stands in for both.
-        for (const [index, change] of ((op.asset_balance_changes ?? []) as HorizonRecord[]).entries()) {
-          const money = { asset: assetOf(change), stroops: toStroops(change.amount) }
-          const issuer = issuerOf(money.asset)
-          add(op, index, change.from || issuer, change.to || issuer, money, money, change)
+        const legs = ((op.asset_balance_changes ?? []) as HorizonRecord[]).map((detail, index): Leg => {
+          const money = { asset: assetOf(detail), stroops: toStroops(detail.amount) }
+          return { index, from: detail.from || issuerOf(money.asset), to: detail.to || issuerOf(money.asset), money, detail }
+        })
+        // For everyone in the operation, so that it reads the same from any of their histories.
+        const traded = new Set<Leg>()
+        for (const holder of new Set(legs.flatMap(({ from, to }) => [from, to]).filter((address) => !address.startsWith('C')))) {
+          const trade = tradeOf(holder, legs, victims)
+          if (!trade) continue
+          for (const leg of trade.legs) traded.add(leg)
+          add(op, trade.legs[0]!.index, holder, holder, trade.sent, trade.received)
         }
+        for (const leg of legs) if (!traded.has(leg)) add(op, leg.index, leg.from, leg.to, leg.money, leg.money, leg.detail)
         break
+      }
       default:
         if (UNSUPPORTED.has(op.type)) unsupported.add(op.type)
     }

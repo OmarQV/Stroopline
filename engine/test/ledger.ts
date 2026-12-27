@@ -14,6 +14,9 @@ const asset = (name: string, prefix = '') => {
 type Step = [type: string, from: string, to: string, fields: HorizonRecord]
 export const pay = (from: string, to: string, amount: string, name = 'XLM', memo?: string): Step =>
   ['payment', from, to, { amount, ...asset(name), to_muxed_id: memo }]
+/** One contract call and the balances it changed, in order. */
+export const call = (account: string, ...changes: [from: string, to: string, amount: string, name: string][]): Step =>
+  ['invoke_host_function', account, account, { asset_balance_changes: changes.map(([from, to, amount, name]) => ({ from, to, amount, ...asset(name) })) }]
 export const swap = (account: string, sold: string, soldName: string, bought: string, boughtName: string): Step =>
   ['path_payment_strict_send', account, account, { source_amount: sold, amount: bought, ...asset(soldName, 'source_'), ...asset(boughtName) }]
 

@@ -37,9 +37,11 @@ test('the dots of the first page are thousandths of the money', () => {
   assert.equal(more.length, 0)
   const changenow = named('ChangeNow').stroops, binance = named('Binance Deposits').stroops
   const money = { first: first!, second: second!, third: third!, changenow, binance, others: xlm.delivered - changenow - binance, converted: xlm.convertedOut }
-  const share = (stroops: bigint) => Math.round(Number(stroops) / Number(xlm.received) * 1000)
-  assert.deepEqual(SHARES, Object.fromEntries(Object.entries(money).map(([name, stroops]) => [name, share(stroops)])))
-  assert.equal(Object.values(SHARES).reduce((sum, dots) => sum + dots), 1000)
+  // Whole dots first. The dots that are missing go to the parts that lost most.
+  const exact = Object.entries(money).map(([name, stroops]) => ({ name, dots: Number(stroops) / Number(xlm.received) * 1000 }))
+  const missing = 1000 - exact.reduce((sum, { dots }) => sum + Math.floor(dots), 0)
+  const rounded = new Set(exact.toSorted((a, b) => b.dots % 1 - a.dots % 1).slice(0, missing).map(({ name }) => name))
+  assert.deepEqual(SHARES, Object.fromEntries(exact.map(({ name, dots }) => [name, Math.floor(dots) + (rounded.has(name) ? 1 : 0)])))
   for (const [name, stroops] of Object.entries(money)) {
     const label = landing.split('\n').find((line) => line.includes(`data-place="${name}"`))!
     assert.ok(label.includes(`>${millions(stroops)} M<`), label)

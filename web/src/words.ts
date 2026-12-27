@@ -20,7 +20,7 @@ export const STATE_OF: Record<Step, State> = {
 }
 
 /** The XLM of the YieldBlox theft in thousandths, for the dots of the first page. A test compares them with what the engine finds. */
-export const SHARES = { first: 736, second: 41, third: 8, changenow: 64, binance: 59, others: 14, converted: 78 }
+export const SHARES = { first: 736, second: 41, third: 8, changenow: 64, binance: 59, others: 10, converted: 82 }
 
 export const code = (asset: string): string => asset.split(':')[0]!
 /** 1,000.5 instead of 1,000.5000000 */

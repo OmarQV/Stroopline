@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { formatStroops, toStroops, trace } from '../src/index.ts'
-import { EXCHANGE, FRIEND, MIDDLE, THIEF, VICTIM, exchange, input, ledger, pay, swap, units } from './ledger.ts'
+import { EXCHANGE, FRIEND, MIDDLE, THIEF, VICTIM, call, exchange, input, ledger, pay, swap, units } from './ledger.ts'
 
 test('amounts keep every stroop and reject anything that is not a plain amount', () => {
   assert.equal(toStroops('922337203685.4775807'), 9223372036854775807n)
@@ -32,6 +32,22 @@ test('a conversion splits reported and other money without losing a stroop', asy
   const usd = result.balances.find((balance) => balance.asset === 'USD:GISSUER')!
   assert.equal(formatStroops(usd.convertedIn), '0.6666667')
   assert.equal(result.holdings.find((holding) => holding.asset === 'USD:GISSUER')!.computed, toStroops('1'))
+})
+
+test('a trade inside a contract is followed like any other, and a payment to a contract is not a trade', async () => {
+  const stolen = pay(VICTIM, THIEF, '50'), rich = { [THIEF]: { XLM: '0', 'USD:GISSUER': '9' } }
+  const usdOf = async (...changes: Parameters<typeof call>[1][]) => {
+    const result = await trace(ledger([stolen, call(THIEF, ...changes)], rich), input)
+    return [units(result.balances.find(({ asset }) => asset === 'USD:GISSUER')?.convertedIn ?? 0n), result.stops.map(({ account, reason }) => [account, reason])]
+  }
+  // The pool gives back the 10 it did not need.
+  assert.deepEqual(await usdOf([THIEF, 'CPOOL', '60', 'XLM'], ['CPOOL', THIEF, '9', 'USD:GISSUER'], ['CPOOL', THIEF, '10', 'XLM']), ['9', []])
+  assert.deepEqual(await usdOf([THIEF, 'CPOOL', '50', 'XLM']), ['0', [['CPOOL', 'contract']]])
+})
+
+test('what a robbed contract paid is the theft, even when the thief traded with it', async () => {
+  const result = await trace(ledger([call(THIEF, [THIEF, 'CPOOL', '1', 'XLM'], ['CPOOL', THIEF, '50', 'USD:GISSUER'])], { [THIEF]: { XLM: '0', 'USD:GISSUER': '50' } }), { ...input, victims: ['CPOOL'] })
+  assert.deepEqual(result.balances.map(({ asset, received, held }) => [asset, units(received), units(held)]), [['USD:GISSUER', '50', '50']])
 })
 
 test('follows the money of several victims together, and refuses one who paid nothing', async () => {
