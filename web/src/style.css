@@ -165,7 +165,8 @@ footer { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; padding-block: cla
 .card h2 { font-size: 1.45rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0 1rem; }
 label { display: block; font-weight: 550; margin-bottom: 1.05rem; }
-input, select { display: block; width: 100%; min-height: 2.9rem; font: inherit; color: inherit; background: #f5f7fc; border: 1px solid #8390af; border-radius: 13px; padding: 0.55rem 0.8rem; margin-top: 0.35rem; }
+input, select, textarea { display: block; width: 100%; min-height: 2.9rem; font: inherit; color: inherit; background: #f5f7fc; border: 1px solid #8390af; border-radius: 13px; padding: 0.55rem 0.8rem; margin-top: 0.35rem; }
+textarea { resize: vertical; }
 input::placeholder { color: #5f6a86; }
 .drop input { border-style: dashed; padding: 0.7rem; }
 input::file-selector-button { font: inherit; font-weight: 600; color: var(--ink); background: var(--sheet); border: 0; border-radius: 999px; padding: 0.35rem 0.9rem; margin-right: 0.8rem; box-shadow: var(--lift); }

@@ -5,7 +5,7 @@ import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
 import { findCase } from '../../demo/registry.ts'
 import {
-  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, readCaseFile, recheck, toHex, type Case, type Network,
+  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, hashesIn, readCaseFile, recheck, theftIn, toHex, type Case, type Network, type TraceInput,
 } from '../../engine/src/index.ts'
 import { caseView } from './case-view.ts'
 import { connected } from './connect.ts'
@@ -88,14 +88,31 @@ const field = (form: FormData, name: string) => String(form.get(name)).trim()
 find<HTMLFormElement>('#follow').onsubmit = (event) => {
   event.preventDefault()
   const form = new FormData(event.currentTarget as HTMLFormElement)
+  follow(field(form, 'network') as Network, async () => ({
+    victims: [field(form, 'victim')], receiver: field(form, 'receiver'), since: new Date(`${field(form, 'since')}Z`).toISOString(),
+  }))
+}
+
+/** Reads the network as it is now. */
+function follow(network: Network, question: (source: HorizonSource) => Promise<TraceInput>): void {
   void show(() => say(
     'Following the money. This can take a minute if many accounts are involved.', 'Siguiendo el dinero. Puede tardar un minuto si hay muchas cuentas.',
   ), async () => {
-    const since = new Date(`${field(form, 'since')}Z`).toISOString()
-    const source = await HorizonSource.open(field(form, 'network') as Network)
-    return [await withoutSignature(await buildCase(source, { victims: [field(form, 'victim')], receiver: field(form, 'receiver'), since }))]
+    const source = await HorizonSource.open(network)
+    return [await withoutSignature(await buildCase(source, await question(source)))]
   })
 }
+
+find<HTMLFormElement>('#start').onsubmit = (event) => {
+  event.preventDefault()
+  const form = new FormData(event.currentTarget as HTMLFormElement)
+  const hashes = hashesIn(field(form, 'transactions'))
+  follow(field(form, 'network') as Network, async (source) => {
+    if (!hashes.length) throw new Said(say('There is no transaction there. It is 64 characters, digits and the letters a to f.', 'Ahí no hay ninguna transacción. Son 64 caracteres: números y letras de la a a la f.'))
+    return theftIn(source, hashes)
+  })
+}
+
 
 find<HTMLInputElement>('#check input').onchange = (event) => {
   const file = (event.currentTarget as HTMLInputElement).files?.[0]
