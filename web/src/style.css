@@ -1,3 +1,6 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
 /* One screen, divided by thin lines. The only strong colours say where money is: coral moves, blue is frozen, amber can be looked up, green is back. */
 :root {
   color-scheme: light;
