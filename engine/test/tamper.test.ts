@@ -40,6 +40,7 @@ function networkOf(name: string): Source {
     account: (account) => saved.account(account).catch(() => null),
     history: (account) => saved.history(account).catch(() => empty),
     label: (account) => saved.label(account),
+    frozenByVote: () => saved.frozenByVote(),
   }
 }
 

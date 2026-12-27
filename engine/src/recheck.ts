@@ -3,7 +3,8 @@ import { buildCase, canonicalJson, type Case } from './case.ts'
 import { issuerPowers, type IssuerPower } from './issuers.ts'
 import { XLM } from './movements.ts'
 import type { HorizonRecord, Label, Source } from './source.ts'
-import { balanceToday, TraceError } from './trace.ts'
+import { balanceToday, TraceError, type HeldBalance } from './trace.ts'
+import { isFrozenByVote } from './vote.ts'
 
 /** Something the case says that the ledger does not support. */
 export interface Difference {
@@ -35,6 +36,7 @@ function asRecorded(source: Source, { holdings, stops, powers }: Case): Source {
   return {
     network: source.network,
     asOfLedger: source.asOfLedger,
+    frozenByVote: async () => new Set(holdings.filter((holding) => holding.frozenByVote).map(({ account, asset }) => `${account}|${asset}`)),
     label: async (account) => (labels.has(account) ? labels.get(account)! : source.label(account)),
     async history(account) {
       const history = await source.history(account)
@@ -74,7 +76,10 @@ function compare(inCase: unknown, onLedger: unknown, where: string): Difference[
 }
 
 const describeLabel = (label: Label | null) => (label ? `${label.name} (${label.tags.join(', ')})` : 'none')
-const describeFreeze = (authorized: boolean | null) => (authorized === null ? 'does not apply' : authorized ? 'not frozen' : 'frozen')
+function describeFreeze({ authorized, frozenByVote }: Pick<HeldBalance, 'authorized' | 'frozenByVote'>): string {
+  const by = [authorized === false && 'its issuer', frozenByVote && 'the validators'].filter(Boolean)
+  return by.length ? `frozen by ${by.join(' and ')}` : 'not frozen'
+}
 const describePower = ({ homeDomain, canFreeze, canClawBack }: IssuerPower) =>
   `${homeDomain ?? 'no domain'}, ${canFreeze ? 'can' : 'cannot'} freeze, ${canClawBack ? 'can' : 'cannot'} claw back`
 
@@ -84,7 +89,9 @@ async function changesSince(source: Source, original: Case): Promise<Recheck> {
     if (inCase !== today) changes.push({ account, what, inCase, today })
   }
 
-  for (const [index, { account, asset, actual, authorized }] of original.holdings.entries()) {
+  const voted = await source.frozenByVote()
+  for (const [index, holding] of original.holdings.entries()) {
+    const { account, asset, actual } = holding
     const [record, history] = [await source.account(account), await source.history(account)]
     const today = balanceToday(record, asset)
     const code = asset.split(':')[0]
@@ -93,7 +100,8 @@ async function changesSince(source: Source, original: Case): Promise<Recheck> {
       // Nothing happened since, so the balance the case recorded must still be there.
       else differences.push(...compare(actual, today.stroops, `holdings.${index}.actual`))
     }
-    note(account, 'freeze', `${code} ${describeFreeze(authorized)}`, `${code} ${describeFreeze(today.authorized)}`)
+    note(account, 'freeze', `${code} ${describeFreeze(holding)}`,
+      `${code} ${describeFreeze({ ...today, frozenByVote: isFrozenByVote(voted, account, asset) })}`)
   }
 
   const labels = new Map([...original.holdings, ...original.stops].map(({ account, label }) => [account, label]))

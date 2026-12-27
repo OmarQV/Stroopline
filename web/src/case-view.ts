@@ -72,7 +72,7 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
       table(utc(), say('Time|Whole payment|Of it, reported|Memo|Transaction', 'Hora|Pago completo|De eso, reportado|Memo|Transacción').split('|'), payments.map(({ at, stroops: reported, paid, memo, tx }) =>
         [when(at), amount(paid), amount(reported), memo ?? say('none', 'ninguno'), tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
     ),
-    step !== 'none' && copy,
+    step !== 'none' && step !== 'frozen-by-vote' && copy,
   )
 }
 

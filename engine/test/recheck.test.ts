@@ -28,7 +28,7 @@ test('what happened later is a change, not a mistake in the case', async () => {
 
   assert.deepEqual(differences, [])
   assert.deepEqual(changes.filter(({ account }) => account !== EXCHANGE).map(({ account, what, today }) => [account, what, today]), [
-    [THIEF, 'freeze', 'USD frozen'],
+    [THIEF, 'freeze', 'USD frozen by its issuer'],
     [MIDDLE, 'balance', '0.0000000 USD'],
     [MIDDLE, 'label', 'Reported thief (malicious)'],
   ])
@@ -60,10 +60,11 @@ test('a false label, freeze or issuer power is shown next to what is true today'
   const subject = await build()
   subject.holdings.find(({ account }) => account === MIDDLE)!.label = { name: 'Big Exchange', tags: [] }
   subject.holdings[0]!.authorized = false
+  subject.holdings[0]!.frozenByVote = true
   subject.powers[0]!.canClawBack = true
   const { changes } = await recheck(ledger(steps, balances, world), subject)
   assert.deepEqual(changes.map(({ what, inCase, today }) => [what, inCase, today]), [
-    ['freeze', 'USD frozen', 'USD not frozen'],
+    ['freeze', 'USD frozen by its issuer and the validators', 'USD not frozen'],
     ['label', 'Big Exchange ()', 'none'],
     ['issuer', 'issuer.example, can freeze, can claw back', 'issuer.example, can freeze, cannot claw back'],
   ])

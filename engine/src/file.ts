@@ -77,7 +77,7 @@ const caseFile = object<CaseFile>({
       asset, received: stroops, convertedIn: stroops, held: stroops, delivered: stroops, convertedOut: stroops, fees: stroops, unexplained: stroops,
     })),
     holdings: list(object({
-      account: address, hop: count, asset, held: stroops, computed: stroops, actual: orNull(stroops), authorized: orNull(flag), label,
+      account: address, hop: count, asset, held: stroops, computed: stroops, actual: orNull(stroops), authorized: orNull(flag), frozenByVote: flag, label,
     })),
     stops: list(object({
       account: address, asset, stroops, reason, label,

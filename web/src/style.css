@@ -143,7 +143,7 @@ canvas { display: block; width: 100%; }
 .chapters article:last-child { min-height: 80vh; }
 .chapters p { font-size: 1.12rem; }
 .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.6rem; background: var(--dot-unknown); }
-.dot.moving { background: var(--dot-moving); }
+.dot.frozen { background: var(--dot-frozen); border-radius: 0; }
 .dot.service { background: var(--dot-service); }
 .ledger { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
 .ledger th, .ledger td { padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }

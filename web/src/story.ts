@@ -4,7 +4,7 @@ import { Dots, type Layout } from './dots.ts'
 import { SHARES, type State } from './words.ts'
 
 const ACTORS: Record<keyof typeof SHARES, State> = {
-  first: 'moving', second: 'moving', third: 'moving', changenow: 'service', binance: 'service', others: 'unknown', converted: 'unknown',
+  first: 'frozen', second: 'frozen', third: 'frozen', changenow: 'service', binance: 'service', others: 'unknown', converted: 'unknown',
 }
 const LAYOUT: Layout = {
   width: 560, height: 440, radius: 3,

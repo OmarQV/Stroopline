@@ -61,7 +61,7 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
 
 /** What the engine says about a change, for the Spanish page. */
 const CHANGED = { balance: 'el saldo', freeze: 'el congelamiento', label: 'la etiqueta', issuer: 'el emisor' }
-const inSpanish = (state: string) => state.replace('not frozen', 'sin congelar').replace('frozen', 'congelado').replace('does not apply', 'no aplica')
+const inSpanish = (state: string) => state.replace('not frozen', 'sin congelar').replace('frozen by', 'congelado por').replace('its issuer and the validators', 'su emisor y los validadores').replace('its issuer', 'su emisor').replace('the validators', 'los validadores')
 
 const STATUS = () => ({
   Open: say('open', 'abierto'), Acknowledged: say('acknowledged', 'recibido'), Frozen: say('frozen', 'congelado'), Closed: say('closed', 'cerrado'),

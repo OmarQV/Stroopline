@@ -1,6 +1,7 @@
 import { toStroops } from './amounts.ts'
 import { CLAIMABLE, XLM, compareOrder, issuerOf, readMovements, type Money, type Movement } from './movements.ts'
 import type { AccountHistory, HorizonRecord, Label, Network, Source } from './source.ts'
+import { isFrozenByVote } from './vote.ts'
 
 export interface TraceInput {
   /** Accounts or contracts the money was taken from. */
@@ -68,6 +69,8 @@ export interface HeldBalance {
   actual: bigint | null
   /** False when the issuer has frozen it. Null for XLM or a closed account. */
   authorized: boolean | null
+  /** True when Stellar's validators have frozen it. */
+  frozenByVote: boolean
   label: Label | null
 }
 
@@ -170,7 +173,7 @@ export const balanceLine = (record: HorizonRecord | null, asset: string): Horizo
   record?.balances.find((balance: HorizonRecord) =>
     asset === XLM ? balance.asset_type === 'native' : `${balance.asset_code}:${balance.asset_issuer}` === asset)
 
-/** Zero when the account has no line for the asset. `authorized` is null for XLM, which nobody can freeze. */
+/** Zero when the account has no line for the asset. `authorized` is null for XLM, which has no issuer. */
 export function balanceToday(record: HorizonRecord | null, asset: string): { stroops: bigint; authorized: boolean | null } {
   const line = balanceLine(record, asset)
   return { stroops: line ? toStroops(line.balance) : 0n, authorized: line?.is_authorized ?? null }
@@ -294,7 +297,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
     stops.set(key, stop)
   }
 
-  const held = new Totals(), unexplained = new Totals()
+  const held = new Totals(), unexplained = new Totals(), voted = await source.frozenByVote()
   const holdings: HeldBalance[] = []
   for (const [account, { hop, history, record }] of followed) {
     const touched = new Set(run.traced.flatMap((m) => [
@@ -310,7 +313,7 @@ export async function trace(source: Source, input: TraceInput): Promise<Trace> {
       const confirmed = actual !== null && actual < reported ? actual : reported
       held.add(asset, confirmed)
       unexplained.add(asset, reported - confirmed)
-      holdings.push({ account, hop, asset, held: confirmed, computed: sum(lots.map((lot) => lot.stroops)), actual, authorized, label: labels.get(account) ?? null })
+      holdings.push({ account, hop, asset, held: confirmed, computed: sum(lots.map((lot) => lot.stroops)), actual, authorized, frozenByVote: isFrozenByVote(voted, account, asset), label: labels.get(account) ?? null })
     }
   }
 

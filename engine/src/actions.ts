@@ -1,5 +1,4 @@
 import type { IssuerPower } from './issuers.ts'
-import { XLM } from './movements.ts'
 import { possibleServices } from './services.ts'
 import type { Delivery, HeldBalance, Stop, Trace } from './trace.ts'
 
@@ -8,8 +7,9 @@ const STEPS = [
   'freeze', // the issuer can still stop it
   'claw-back', // frozen, and the issuer can take it back
   'locate-orders', // a service can look up these payments and memos
+  'watch', // no issuer can stop it: be ready if it moves
   'keep-frozen', // the issuer already stopped it
-  'watch', // nobody can stop it: be ready if it moves
+  'frozen-by-vote', // the validators of the network already stopped it
   'review', // the trail stops here and a person has to look
   'none', // already back with the victim
 ] as const
@@ -18,7 +18,7 @@ export type Step = (typeof STEPS)[number]
 
 export interface Action {
   step: Step
-  who: 'issuer' | 'service' | 'nobody' | 'unknown'
+  who: 'issuer' | 'service' | 'validators' | 'nobody' | 'unknown'
   /** Domain or name of who can act, as the ledger or the public directory states it. */
   name: string | null
   /** 'unconfirmed' is a pattern or the account's own claim, not a fact about who runs it. */
@@ -32,12 +32,14 @@ export interface Action {
   payments: Delivery[]
 }
 
-function forHolding({ account, asset, held, computed, authorized }: HeldBalance, power: IssuerPower | undefined): Action {
+function forHolding({ account, asset, held, computed, authorized, frozenByVote }: HeldBalance, power: IssuerPower | undefined): Action {
   const part = { account, asset, stroops: held, otherMoney: computed - held, payments: [], certainty: 'observed' as const }
-  if (asset === XLM || !power) return { ...part, step: 'watch', who: 'nobody', name: null }
-  const issuer = { ...part, who: 'issuer' as const, name: power.homeDomain }
-  if (authorized === false) return { ...issuer, step: power.canClawBack ? 'claw-back' : 'keep-frozen' }
-  return power.canFreeze ? { ...issuer, step: 'freeze' } : { ...part, step: 'watch', who: 'nobody', name: null }
+  const validators = { ...part, who: 'validators' as const, name: null }
+  if (power && authorized === false) {
+    return { ...part, who: 'issuer', name: power.homeDomain, step: power.canClawBack ? 'claw-back' : 'keep-frozen' }
+  }
+  if (frozenByVote) return { ...validators, step: 'frozen-by-vote' }
+  return power?.canFreeze ? { ...part, who: 'issuer', name: power.homeDomain, step: 'freeze' } : { ...validators, step: 'watch' }
 }
 
 function forStop({ account, asset, stroops, reason, label, deliveries }: Stop, looksLikeService: boolean): Action {

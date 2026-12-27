@@ -1,4 +1,5 @@
 /** Where account histories come from: the live network, or a saved fixture. */
+import { FROZEN_LIST, readFrozenList } from './vote.ts'
 
 // Horizon records are external data with dozens of shapes. Only movements.ts reads their fields.
 export type HorizonRecord = Record<string, any>
@@ -27,11 +28,18 @@ export interface Source {
   /** The account as it is today, or null if it does not exist. Horizon does not serve past balances. */
   account(account: string): Promise<HorizonRecord | null>
   label(account: string): Promise<Label | null>
+  /** What the validators have frozen today. See vote.ts for its form. */
+  frozenByVote(): Promise<ReadonlySet<string>>
 }
 
 const HORIZON: Record<Network, string> = {
   mainnet: 'https://horizon.stellar.org',
   testnet: 'https://horizon-testnet.stellar.org',
+}
+/** Horizon does not serve network settings. Any one of these answers for the network. */
+const RPC: Record<Network, string[]> = {
+  mainnet: ['https://mainnet.sorobanrpc.com', 'https://rpc.lightsail.network', 'https://soroban-rpc.mainnet.stellar.gateway.fm'],
+  testnet: ['https://soroban-testnet.stellar.org'],
 }
 const DIRECTORY = 'https://api.stellar.expert/explorer/directory'
 const PAGE_SIZE = 200
@@ -43,11 +51,11 @@ const MAX_ATTEMPTS = 4
 const USED_EFFECTS = new Set(['trade', 'account_credited', 'account_debited'])
 const UNUSED_FIELDS = new Set(['_links', 'signatures', 'parameters', 'envelope_xdr', 'result_xdr', 'result_meta_xdr', 'fee_meta_xdr'])
 
-async function getJson(url: string): Promise<HorizonRecord | null> {
+async function getJson(url: string, request?: RequestInit): Promise<HorizonRecord | null> {
   for (let attempt = 1; ; attempt++) {
     let failure: string
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
+      const response = await fetch(url, { ...request, signal: AbortSignal.timeout(20_000) })
       if (response.status === 404) return null
       if (response.ok) return (await response.json()) as HorizonRecord
       failure = `HTTP ${response.status}`
@@ -59,6 +67,18 @@ async function getJson(url: string): Promise<HorizonRecord | null> {
     if (attempt === MAX_ATTEMPTS) throw new Error(`Gave up on ${url}: ${failure}`)
     await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt))
   }
+}
+
+async function readFrozenByVote(network: Network): Promise<string[]> {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getLedgerEntries', params: { keys: [FROZEN_LIST] } })
+  const ask = async (url: string) => {
+    const entries = (await getJson(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body }))?.result?.entries
+    if (!Array.isArray(entries)) throw new Error(`No answer from ${url}`)
+    return entries[0] ? readFrozenList(entries[0].xdr) : []
+  }
+  return Promise.any(RPC[network].map(ask)).catch(() => {
+    throw new Error('Could not read which accounts the validators have frozen')
+  })
 }
 
 const trim = (record: HorizonRecord): HorizonRecord =>
@@ -83,6 +103,7 @@ export class HorizonSource implements Source {
   readonly histories = new Map<string, AccountHistory | 'too-busy'>()
   readonly accounts = new Map<string, HorizonRecord | null>()
   readonly labels = new Map<string, Label | null>()
+  private frozen?: Promise<ReadonlySet<string>>
 
   private constructor(network: Network, asOfLedger: number) {
     this.network = network
@@ -123,6 +144,10 @@ export class HorizonSource implements Source {
     return label
   }
 
+  frozenByVote(): Promise<ReadonlySet<string>> {
+    return (this.frozen ??= readFrozenByVote(this.network).then((list) => new Set(list)))
+  }
+
   private async load(account: string): Promise<AccountHistory | 'too-busy'> {
     const base = `${HORIZON[this.network]}/accounts/${account}`
     const operations = await this.pages(`${base}/operations`, MAX_PAGES)
@@ -159,6 +184,8 @@ export interface Fixture {
   accounts: Record<string, HorizonRecord | null>
   histories: Record<string, AccountHistory | 'too-busy'>
   labels: Record<string, Label | null>
+  /** What the validators had frozen when it was saved. */
+  frozenByVote: string[]
 }
 
 export class FixtureSource implements Source {
@@ -187,5 +214,9 @@ export class FixtureSource implements Source {
 
   async label(account: string): Promise<Label | null> {
     return this.fixture.labels[account] ?? null
+  }
+
+  async frozenByVote(): Promise<ReadonlySet<string>> {
+    return new Set(this.fixture.frozenByVote)
   }
 }

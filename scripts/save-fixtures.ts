@@ -17,6 +17,7 @@ for (const [name, { input }] of Object.entries(cases)) {
     accounts: Object.fromEntries(source.accounts),
     histories: Object.fromEntries(source.histories),
     labels: Object.fromEntries(source.labels),
+    frozenByVote: [...await source.frozenByVote()],
   }
   const text = JSON.stringify(fixture)
   writeFileSync(new URL(`${name}.json`, folder), text + '\n')

@@ -9,14 +9,14 @@ export type State = (typeof STATES)[number]
 
 export const nameOf = (state: State): string => ({
   moving: say('Can still move', 'Todavía se puede mover'),
-  frozen: say('Frozen by its issuer', 'Congelado por su emisor'),
+  frozen: say('Frozen', 'Congelado'),
   service: say('Someone can look it up', 'Alguien puede buscarlo'),
   unknown: say('The trail stops here', 'El rastro termina aquí'),
   returned: say('Back with the victim', 'De vuelta con la víctima'),
 })[state]
 
 export const STATE_OF: Record<Step, State> = {
-  freeze: 'moving', watch: 'moving', 'claw-back': 'frozen', 'keep-frozen': 'frozen', 'locate-orders': 'service', review: 'unknown', none: 'returned',
+  freeze: 'moving', watch: 'moving', 'claw-back': 'frozen', 'keep-frozen': 'frozen', 'frozen-by-vote': 'frozen', 'locate-orders': 'service', review: 'unknown', none: 'returned',
 }
 
 /** The XLM of the YieldBlox theft in thousandths, for the dots of the first page. A test compares them with what the engine finds. */
@@ -35,8 +35,9 @@ export function advice({ step, who, name, certainty, asset, payments }: Action):
     case 'claw-back': return say(`Ask ${issuer} to take it back. It is already frozen.`, `Pide ${aIssuer} que lo recupere. Ya está congelado.`)
     case 'keep-frozen': return say(`Ask ${issuer} to keep it frozen.`, `Pide ${aIssuer} que lo mantenga congelado.`)
     case 'watch': return asset === XLM
-      ? say('Nobody can freeze XLM. Watch the account, and warn exchanges before it reaches them.', 'Nadie puede congelar XLM. Vigila la cuenta y avisa a las casas de cambio antes de que les llegue.')
+      ? say('XLM has no issuer. Only a vote of Stellar’s validators can freeze it, and they keep that for large thefts. Watch the account, and warn exchanges before it reaches them.', 'El XLM no tiene emisor. Solo un voto de los validadores de Stellar puede congelarlo, y lo reservan para robos grandes. Vigila la cuenta y avisa a las casas de cambio antes de que les llegue.')
       : say('Its issuer cannot freeze it. Watch the account, and warn exchanges before it reaches them.', 'Su emisor no puede congelarlo. Vigila la cuenta y avisa a las casas de cambio antes de que les llegue.')
+    case 'frozen-by-vote': return say('Stellar’s validators froze this account by a vote. It stays there until they vote again.', 'Los validadores de Stellar congelaron esta cuenta con un voto. Se queda ahí hasta que voten otra vez.')
     case 'locate-orders':
       if (who === 'issuer') return say(`The tokens went back to their issuer. Ask it about ${lookUp}.`, `Los tokens volvieron a su emisor. Pregúntale por ${lookUp}.`)
       if (certainty === 'labelled') return say(`Ask ${name} to look up ${lookUp}.`, `Pide a ${name} que busque ${lookUp}.`)

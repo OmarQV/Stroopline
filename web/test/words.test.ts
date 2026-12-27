@@ -33,7 +33,7 @@ test('the numbers on the first page are the ones the engine finds, in both langu
 })
 
 test('the dots of the first page are thousandths of the money', () => {
-  const [first, second, third, ...more] = parts.filter(({ step }) => step === 'watch').map(({ stroops }) => stroops)
+  const [first, second, third, ...more] = parts.filter(({ step }) => step === 'frozen-by-vote').map(({ stroops }) => stroops)
   assert.equal(more.length, 0)
   const changenow = named('ChangeNow').stroops, binance = named('Binance Deposits').stroops
   const money = { first: first!, second: second!, third: third!, changenow, binance, others: xlm.delivered - changenow - binance, converted: xlm.convertedOut }
@@ -65,11 +65,11 @@ test('a request carries every transaction and memo the service needs', () => {
   }
 })
 
-test('nobody is asked to freeze what cannot be frozen, and a guess is said to be one', () => {
+test('no issuer is asked to freeze what it cannot, and a guess is said to be one', () => {
   const action: Action = {
-    step: 'watch', who: 'nobody', name: null, certainty: 'observed', account: 'G', asset: XLM, stroops: 1n, otherMoney: 0n, payments: [],
+    step: 'watch', who: 'validators', name: null, certainty: 'observed', account: 'G', asset: XLM, stroops: 1n, otherMoney: 0n, payments: [],
   }
-  assert.match(advice(action), /^Nobody can freeze XLM/)
+  assert.match(advice(action), /^XLM has no issuer\. Only a vote/)
   assert.match(advice({ ...action, asset: 'USD:G' }), /^Its issuer cannot freeze it/)
   assert.match(advice({ ...action, step: 'locate-orders', who: 'service', certainty: 'unconfirmed' }), /nobody has confirmed it/)
 })

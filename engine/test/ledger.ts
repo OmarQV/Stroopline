@@ -26,6 +26,7 @@ export function ledger(steps: Step[], balances: Record<string, Record<string, st
   data?: Record<string, Record<string, string>>
   /** Extra fields of an account, or of its balance when the key is 'account asset'. */
   fields?: Record<string, HorizonRecord>
+  frozenByVote?: string[]
   /** Stop here instead of at the last step. */
   asOfLedger?: number
 } = {}) {
@@ -41,7 +42,7 @@ export function ledger(steps: Step[], balances: Record<string, Record<string, st
     const operation = { id, paging_token: id, type, from, to, transaction_hash: `tx${index + 1}`, created_at: '2026-01-02T00:00:00Z', ...fields }
     for (const account of new Set([from, to])) histories[account]!.operations.push(operation)
   })
-  return new FixtureSource({ network: 'testnet', ledger: steps.length, accounts, histories, labels: extra.labels ?? {} }, extra.asOfLedger)
+  return new FixtureSource({ network: 'testnet', ledger: steps.length, accounts, histories, labels: extra.labels ?? {}, frozenByVote: extra.frozenByVote ?? [] }, extra.asOfLedger)
 }
 
 export const exchange = { [EXCHANGE]: { name: 'Exchange', tags: ['exchange'] } }

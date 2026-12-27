@@ -25,7 +25,8 @@ test('each balance goes to whoever can stop it', async () => {
   assert.deepEqual(await steps({ auth_revocable: true }, {}), [['freeze', 'issuer', 'issuer.example']])
   assert.deepEqual(await steps({ auth_revocable: true }, { is_authorized: false }), [['keep-frozen', 'issuer', 'issuer.example']])
   assert.deepEqual(await steps({ auth_revocable: true }, { is_authorized: false, is_clawback_enabled: true }), [['claw-back', 'issuer', 'issuer.example']])
-  assert.deepEqual(await steps({ auth_revocable: false }, {}), [['watch', 'nobody', null]])
+  assert.deepEqual(await steps({ auth_revocable: false }, {}), [['watch', 'validators', null]])
+  assert.deepEqual((await actionsFor(ledger([pay(VICTIM, THIEF, '10')], { [THIEF]: { XLM: '10' } }, { frozenByVote: [THIEF] }), input)).map(({ step, who }) => [step, who]), [['frozen-by-vote', 'validators']])
 
   const [freeze] = await balance({ auth_revocable: true }, {})
   assert.equal(units(freeze!.stroops), '10')
@@ -43,18 +44,18 @@ test('a service that only the pattern suggests is never presented as confirmed',
   assert.deepEqual(actions.map(({ step, who, certainty, account }) => [step, who, certainty, account]), [
     ['locate-orders', 'service', 'unconfirmed', MIDDLE],
     ['locate-orders', 'service', 'labelled', EXCHANGE],
-    ['watch', 'nobody', 'observed', THIEF],
+    ['watch', 'validators', 'observed', THIEF],
     ['none', 'nobody', 'observed', VICTIM],
   ])
   assert.deepEqual(actions[1]!.payments.map(({ memo }) => memo), ['order-1'])
 })
 
-test('Mercado Bitcoin: the issued money is stopped and nobody can stop the XLM', async () => {
+test('Mercado Bitcoin: its issuer stopped the issued money, and the validators the XLM', async () => {
   const actions = await actionsFor(realSource('mercado-bitcoin'), realInput('mercado-bitcoin'))
   assert.deepEqual(actions.map(({ step, name, asset }) => [step, name, asset.split(':')[0]]), [
     ['keep-frozen', 'circle.com', 'USDC'],
     ['keep-frozen', 'circle.com', 'EURC'],
-    ['watch', null, 'XLM'],
+    ['frozen-by-vote', null, 'XLM'],
   ])
 })
 
