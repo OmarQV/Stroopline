@@ -152,6 +152,8 @@ canvas { display: block; width: 100%; }
 .ledger tbody:first-of-type tr > *, .ledger tfoot tr > * { font-weight: 650; }
 .ledger tfoot tr > * { border-top: 2px solid var(--ink); border-bottom: 0; }
 
+[hidden] { display: none !important; }
+
 /* The end */
 .plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 7vw, 5rem) 0; }
 .plain h2 { font-size: 1.5rem; }
@@ -202,6 +204,7 @@ input::file-selector-button { font: inherit; font-weight: 600; color: var(--ink)
 .parts > .returned h3::before { background: var(--dot-returned); }
 .parts h3 { font-variant-numeric: tabular-nums; }
 .parts p { margin-bottom: 0.45rem; }
+.actions + [role=status] { margin-top: 0.9rem; }
 summary { cursor: pointer; font-weight: 600; margin: 0.6rem 0; }
 .scroll { overflow: auto; max-height: 30rem; }
 .scroll table { border-collapse: collapse; font-size: 0.94rem; font-variant-numeric: tabular-nums; }

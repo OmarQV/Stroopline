@@ -5,6 +5,7 @@ import { action as button, download, el, external } from './dom.ts'
 import { Dots } from './dots.ts'
 import { say } from './lang.ts'
 import { signCase } from './wallet.ts'
+import { watchView } from './watch-view.ts'
 import { advice, arrival, code, nameOf, otherMoneyIn, request, STATE_OF, STATES, tidy, when } from './words.ts'
 
 const explorer = ({ network }: Case) => `https://stellar.expert/explorer/${network === 'mainnet' ? 'public' : 'testnet'}`
@@ -128,6 +129,7 @@ export async function caseView(file: CaseFile): Promise<HTMLElement> {
     el('h2', {}, say('Who can act, most urgent first', 'Quién puede actuar, lo más urgente primero')),
     el('ol', { className: 'parts' }, ...actions.map((action) => part(action, subject, hash))),
     ...proposal(subject, hash),
+    ...watchView(subject),
     el('h2', {}, say('Does it add up?', '¿Cuadra?')),
     table(say('Received + converted in = held + delivered + converted out + fees + unexplained', 'Recibido + cambiado a este activo = en cuentas + entregado + cambiado a otros + comisiones + sin explicar'),
       say('Asset|Received|Converted in|Held|Delivered|Converted out|Fees|Unexplained', 'Activo|Recibido|Cambiado a este|En cuentas|Entregado|Cambiado a otros|Comisiones|Sin explicar').split('|'),

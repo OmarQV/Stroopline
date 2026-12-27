@@ -113,6 +113,11 @@ find<HTMLFormElement>('#start').onsubmit = (event) => {
   })
 }
 
+// Someone was watching a case and its money moved.
+addEventListener('follow', (event) => {
+  const { network, input } = (event as CustomEvent<Case>).detail
+  follow(network, async () => input)
+})
 
 find<HTMLInputElement>('#check input').onchange = (event) => {
   const file = (event.currentTarget as HTMLInputElement).files?.[0]
