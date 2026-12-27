@@ -1,5 +1,7 @@
 /** Draws the accounts of a case. The money can be replayed in the order it moved, every account can be chosen or dragged, and the map can be zoomed. */
+import { ArrowLeftRight } from 'lucide'
 import type { Case } from '../../engine/src/index.ts'
+import { BADGE, badge, icon } from './badge.ts'
 import { el, svg } from './dom.ts'
 import { boxOf, curve, graphOf, isEnd, isNarrow, place, writeOn, type Box, type GraphEdge, type GraphNode } from './graph.ts'
 import { say } from './lang.ts'
@@ -34,9 +36,8 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
   })
   const circles = nodes.map((node) => {
     const name = svg('text', { class: 'who' }), sum = svg('text', { class: 'sum' })
-    // Frozen money is square, here and everywhere, so nobody needs to tell the colours apart.
-    const shape = svg(node.role === 'frozen' ? 'rect' : 'circle', { class: 'shape' })
-    const trade = node.traded && svg('text', { class: 'trade' }, '⇄', svg('title', {}, say('Changed some of it for another asset', 'Cambió una parte por otro activo')))
+    const shape = badge(node.role, node.accounts.length > 1)
+    const trade = node.traded && svg('g', { class: 'trade' }, svg('circle', { r: 8 }), icon(ArrowLeftRight), svg('title', {}, say('Changed some of it for another asset', 'Cambió una parte por otro activo')))
     const view = svg('g', {
       class: `node ${node.role}`, tabindex: 0, role: 'button',
       'aria-label': [titleOf(node), roleName(node.role), ...node.actions.map(({ stroops, asset }) => `${tidy(stroops)} ${code(asset)}`)].join(', '),
@@ -59,16 +60,15 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     for (const { node, view, shape, trade, name, sum } of circles) {
       const { x, y, radius: r } = node, [first, ...more] = node.role === 'victim' ? [] : node.actions
       view.setAttribute('transform', `translate(${Math.round(x)} ${Math.round(y)})`)
-      const box = node.role === 'frozen' ? { x: -r, y: -r, width: 2 * r, height: 2 * r, rx: 3 } : { r }
-      for (const [key, value] of Object.entries(box)) shape.setAttribute(key, String(value))
-      if (trade) trade.setAttribute('y', String(-r - 5))
+      shape.setAttribute('transform', `scale(${r / BADGE})`)
+      if (trade) trade.setAttribute('transform', `translate(${r * 0.8} ${-r * 0.8})`)
       const beside = !narrow && isEnd(node, edges)
       // Where names would touch, the sum is left to the list, names are shorter, and in a row every second one goes lower.
       const row = nodes.filter(({ column }) => column === node.column).sort((a, b) => a.x - b.x)
-      const crowded = narrow ? row.length > 4 : beside && room < 130 && node.column < graph.columns - 1
+      const crowded = narrow ? row.length > 4 : beside && room < 145 && node.column < graph.columns - 1
       const lower = narrow && crowded && row.indexOf(node) % 2 ? 13 : 0
       for (const [text, line] of [[name, 0], [sum, 1]] as const) {
-        text.setAttribute('x', String(beside ? r + 8 : 0))
+        text.setAttribute('x', String(beside ? r * 1.2 + 6 : 0))
         text.setAttribute('y', String(beside ? line * 14 - (first && !crowded ? 2 : -4) : r + 14 + line * 13 + lower))
         text.setAttribute('text-anchor', beside ? 'start' : 'middle')
       }
@@ -229,7 +229,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
   return {
     mark,
     element: el('div', { className: 'map' },
-      el('ul', { className: 'key' }, ...roles.map((role) => el('li', { className: role }, `${roleName(role)} `,
+      el('ul', { className: 'key' }, ...roles.map((role) => el('li', { className: role }, svg('svg', { viewBox: '-26 -26 52 52', 'aria-hidden': 'true' }, badge(role)), `${roleName(role)} `,
         el('b', {}, String(nodes.filter((node) => node.role === role).reduce((sum, { accounts }) => sum + accounts.length, 0)))))),
       field,
       el('div', { className: 'time' }, el('button', { type: 'button', className: 'quiet', onclick: replay }, say('Replay', 'Repetir')), slider, clock, pause,

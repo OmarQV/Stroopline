@@ -23,7 +23,7 @@ function assertFits(graph: Graph, width: number, height: number): void {
   for (const edge of graph.edges) {
     const points = curve(edge, graph.edges, width), [x, y] = points.at(-1)!
     assert.ok(points.flat().every(Number.isFinite))
-    assert.ok(Math.abs(Math.hypot(x - edge.to.x, y - edge.to.y) - edge.to.radius - 3) < 0.01, 'the arrow touches its account')
+    assert.ok(Math.abs(Math.hypot(x - edge.to.x, y - edge.to.y) - edge.to.radius - 6) < 0.01, 'the arrow touches its account')
   }
 }
 

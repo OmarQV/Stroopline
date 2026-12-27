@@ -14,6 +14,9 @@
   --dot-unknown: #8d98bd;
   --dot-returned: #45dca0;
   --dot-room: #33447a;
+  --on-role: #0b1330;
+  --through: #8396dc;
+  --focus: #fff;
   --display: 'Funnel Display Variable', 'Segoe UI', system-ui, sans-serif;
   --mono: 'DM Mono', ui-monospace, Consolas, monospace;
 }
@@ -117,15 +120,17 @@ main { min-width: 0; min-height: 0; }
 .page h2 { margin-bottom: 0.5rem; }
 .page ul:not(.checks) { padding-left: 1.2rem; }
 
+/* Lines of an icon, alone or on an account. */
+.icon { fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* The map */
 .map { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-.key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; margin: 0; padding: 0.65rem 1rem 0; font-size: 0.82rem; color: var(--soft); }
+.key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0; padding: 0.6rem 1rem 0; font-size: 0.82rem; color: var(--soft); }
 .key b { font: 500 0.8rem var(--mono); color: var(--ink); }
+.key svg { width: 1.35rem; height: 1.35rem; margin-right: 0.35rem; vertical-align: -0.38rem; }
 .zoom { display: flex; gap: 0.3rem; }
 .zoom button { width: 2rem; height: 2rem; padding: 0; font-size: 1.05rem; line-height: 1; }
 .zoom button:disabled { cursor: default; }
-.key li::before { content: ''; display: inline-block; width: 0.65em; height: 0.65em; border-radius: 50%; margin-right: 0.5em; background: var(--role); }
-.key .frozen::before { border-radius: 1px; }
 .graph-field { position: relative; min-height: 0; overflow: hidden; }
 .graph { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .zoomed { cursor: grab; touch-action: none; }
@@ -135,19 +140,25 @@ main { min-width: 0; min-height: 0; }
 .unknown { --role: var(--dot-unknown); }
 .returned { --role: var(--dot-returned); }
 .victim { --role: #fff; }
-.through { --role: #6276b8; }
+.through { --role: var(--through); }
 .line { fill: none; stroke: var(--role); stroke-opacity: 0.32; stroke-linecap: round; }
 .reach { fill: none; stroke: transparent; stroke-width: 14; }
 .bead, .arrow { fill: var(--role); }
 .edge, .node { transition: opacity 0.3s; }
 .edge:hover .line { stroke-opacity: 0.8; }
 .node { cursor: pointer; outline: none; }
-.shape { fill: color-mix(in srgb, var(--role) 26%, var(--field)); stroke: var(--role); stroke-width: 2; filter: drop-shadow(0 0 7px rgb(from var(--role) r g b / 0.55)); }
-.node:hover .shape { stroke-width: 3; }
-.node:focus-visible .shape, .chosen .shape { stroke: #fff; stroke-width: 3; }
+/* Full where someone can act or has acted, and only an outline where the money just went through or stopped. */
+.shape { fill: var(--role); stroke: color-mix(in srgb, var(--role) 32%, var(--field)); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
+.badge .icon { color: var(--on-role); }
+.through .shape, .unknown .shape { fill: var(--deep); stroke: var(--role); stroke-width: 3.5; }
+.through .icon, .unknown .icon { color: var(--role); }
+.key .shape { stroke-width: 2; }
+.node:hover .shape { stroke-width: 9; }
+.node:focus-visible .shape, .chosen .shape { stroke: var(--focus); stroke-width: 9; }
 .graph text { font: 400 11.5px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--field); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
-.node .sum { fill: color-mix(in srgb, var(--role) 70%, #fff); }
-.node .trade { font-size: 13px; fill: var(--soft); text-anchor: middle; }
+.graph .sum { fill: color-mix(in srgb, var(--role) 75%, var(--ink)); }
+.trade circle { fill: var(--deep); stroke: var(--role); stroke-width: 1.5; }
+.trade .icon { color: var(--ink); transform: translate(-5.4px, -5.4px) scale(0.45); }
 .graph .amount { fill: #fff; opacity: 0; transition: opacity 0.3s; }
 .graph .on { opacity: 1; }
 .early .sum { opacity: 0; }

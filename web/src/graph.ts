@@ -6,7 +6,7 @@ import { STATE_OF, type State } from './words.ts'
 export type Role = State | 'victim' | 'through'
 
 export interface GraphNode {
-  /** One account, or several small ones that share a circle because they would not fit. */
+  /** One account, or several small ones that share a place because they would not fit. */
   accounts: string[]
   role: Role
   name: string | null
@@ -34,7 +34,7 @@ export interface GraphEdge {
 }
 export interface Graph { nodes: GraphNode[]; edges: GraphEdge[]; columns: number }
 
-/** More than this in one column, and the smallest ones share a circle. */
+/** More than this in one column, and the smallest ones share a place. */
 const MOST = 9
 
 export function graphOf(subject: Case): Graph {
@@ -112,14 +112,16 @@ const TEXT = 30
 
 /** Gives every account its place: from left to right, or from top to bottom when the screen is narrow. Returns the space between two columns. */
 export function place({ nodes, edges, columns }: Graph, width: number, height: number): number {
-  const down = isNarrow(width), edge = down ? NARROW_EDGE : width < 760 ? { ...EDGE, right: 142 } : EDGE
+  const down = isNarrow(width), edge = down ? NARROW_EDGE : width < 760 ? { ...EDGE, right: 150 } : EDGE
   const [long, wide] = down
     ? [height - edge.top - edge.bottom, width - edge.left - edge.right]
     : [width - edge.left - edge.right, height - edge.top - edge.bottom]
   const crowd = Math.max(...Array.from({ length: columns }, (_, column) => nodes.filter((node) => node.column === column).length))
-  // Half of a row for the circle, the other half for its name.
+  // Half of a row for the account, the other half for its name.
   const largest = Math.min(down ? 22 : 34, wide / Math.max(crowd, 3) / 2, long / Math.max(columns - 1, 1) / 3)
-  for (const node of nodes) node.radius = 5 + Math.max(0, largest - 5) * Math.sqrt(node.share)
+  // Never so small that its icon cannot be read.
+  const least = Math.min(down ? 9 : 11, largest)
+  for (const node of nodes) node.radius = least + (largest - least) * Math.sqrt(node.share)
 
   const across = new Map<GraphNode, number>()
   for (let column = 0; column < columns; column++) {
@@ -154,7 +156,7 @@ export function curve(edge: GraphEdge, edges: GraphEdge[], width: number): [x: n
   const bend = (same.indexOf(edge) - (same.length - 1) / 2) * gap + (back ? 30 + Math.abs(from.column - to.column) * 14 : 0)
   const [x, y] = [(from.x + to.x) / 2, (from.y + to.y) / 2]
   const near: [x: number, y: number] = down ? [to.x + bend, back ? to.y + 12 : y] : [back ? to.x + 12 : x, to.y + bend]
-  const [right, below] = [to.x - near[0], to.y - near[1]], stop = (to.radius + 3) / (Math.hypot(right, below) || 1)
+  const [right, below] = [to.x - near[0], to.y - near[1]], stop = (to.radius + 6) / (Math.hypot(right, below) || 1)
   return [
     [from.x, from.y], down ? [from.x + bend, back ? from.y - 12 : y] : [back ? from.x - 12 : x, from.y + bend],
     near, [to.x - right * stop, to.y - below * stop],
