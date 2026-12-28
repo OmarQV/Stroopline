@@ -2,7 +2,7 @@
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Claimant, Keypair, Operation } from '@stellar/stellar-sdk'
 import { buildCase, checkFile, formatStroops, fromHex, hashCase, toHex, whoCanAct, type Case, type CaseFile } from '../engine/src/index.ts'
 import { amount } from '../engine/src/report.ts'
-import { openRegistry, send } from './registry.ts'
+import { matchRecord, openRegistry, send } from './registry.ts'
 import { build, horizon, ledgerReady, NETWORK, prepare, Rejected, withKey, type Signer } from './testnet.ts'
 
 export const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151', DOLLAR = 'TESTUSD'
@@ -136,6 +136,8 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   yield { kind: 'step', step: 'close' }
   yield did('closed', await send(victim, (options) => registry.close(caseId, options)))
   const closed = (await registry.get(caseId, {})).result.unwrap()
+  must(matchRecord(file, closed)?.issuerResponds && closed.frozen_amount === target.stroops,
+    'The asset, account, reporter, responder or frozen balance does not match the signed case')
   must(closed.status.tag === 'Closed' && toHex(closed.case_hash) === hash, 'The registry does not show the case as closed')
   const after = (time?: bigint) => Number(time! - closed.opened_at)
   yield {
