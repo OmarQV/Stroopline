@@ -69,6 +69,31 @@ async function getJson(url: string, request?: RequestInit): Promise<HorizonRecor
   }
 }
 
+/** Independent, optional comparison for the report. A live check cannot
+ * replace a snapshot or prove the state at a historical ledger. */
+export async function compareFreezeSources(network: Network) {
+  const observed = await Promise.all(RPC[network].map(async url => {
+    const host = new URL(url).hostname
+    try {
+      const response = await fetch(url, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getLedgerEntries', params: { keys: [FROZEN_LIST] } }),
+      })
+      if (!response.ok) throw new Error('RPC unavailable')
+      const { result } = await response.json()
+      if (!Array.isArray(result?.entries) || result.entries.length !== 1 ||
+          result.entries[0].key !== FROZEN_LIST || !Number.isSafeInteger(result.latestLedger)) throw new Error('Missing setting')
+      const xdr: string = result.entries[0].xdr
+      readFrozenList(xdr)
+      return { host, ledger: Number(result.latestLedger), xdr }
+    } catch { return { host, ledger: null, xdr: null } }
+  }))
+  const replies = observed.filter(item => item.xdr !== null)
+  const status = new Set(replies.map(item => item.xdr)).size > 1 ? 'different'
+    : replies.length > 1 ? 'match' : replies.length === 1 ? 'single' : 'unavailable'
+  return { status, at: new Date().toISOString(), observed } as const
+}
+
 async function readFrozenByVote(network: Network): Promise<string[]> {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getLedgerEntries', params: { keys: [FROZEN_LIST] } })
   const ask = async (url: string) => {
