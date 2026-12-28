@@ -3,6 +3,7 @@ import type { Case } from './case.ts'
 import type { AccountHistory } from './source.ts'
 
 export interface Receipt {
+  at: string | null
   asset: string
   amount: bigint
   tx: string
@@ -20,7 +21,9 @@ export function paymentsBack(subject: Case, tx: string, history: AccountHistory 
       !subject.input.victims.includes(op.to) || subject.input.victims.includes(op.from) || !/^\d+$/.test(op.id)) continue
     const asset = op.asset_type === 'native' ? 'XLM' : `${op.asset_code}:${op.asset_issuer}`
     if (!subject.balances.some(b => b.asset === asset && b.received > 0n)) continue
-    result.push({ asset, amount: toStroops(op.amount), tx, operation: String(op.id), to: op.to })
+    const at = record.created_at
+    result.push({ asset, amount: toStroops(op.amount), tx, operation: String(op.id), to: op.to,
+      at: typeof at === 'string' && Number.isFinite(Date.parse(at)) ? at : null })
   }
   return result
 }
