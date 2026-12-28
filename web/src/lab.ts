@@ -1,6 +1,6 @@
 import './shell.ts'
 // Import the helpers directly. A lazy import of the engine barrel can pull in the map page's form handlers.
-import { readCaseFile, writeCaseFile } from '../../engine/src/file.ts'
+import { readCaseFile, writeCaseFile, writeRecovery } from '../../engine/src/file.ts'
 import { whoCanAct } from '../../engine/src/actions.ts'
 import { request } from './words.ts'
 import type { TheftEvent } from '../../demo/theft.ts'
@@ -157,7 +157,10 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
             'Un solo programa hizo todos los papeles, así que estos segundos no dicen cuánto tarda un emisor real.',
           )),
           el('p', {}, proof),
-          el('div', { className: 'actions' }, open, deposit ? claim : '', action(phrase('Download it', 'Descargarlo'), async () => download(name, contents), 'quiet')),
+          el('div', { className: 'actions' }, open, deposit ? claim : '',
+            action(phrase('Recovery bundle', 'Expediente portátil'), async () =>
+              download(name.replace('.case.', '.recovery.'), writeRecovery(file, [returned], caseId)), 'quiet'),
+            action(phrase('Original case', 'Caso original'), async () => download(name, contents), 'quiet')),
         )
       }
       // On a low screen the list scrolls by itself, so the step that is happening stays in sight.
