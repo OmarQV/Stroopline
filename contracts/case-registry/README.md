@@ -14,6 +14,8 @@ Nobody can declare a freeze: `confirm_freeze` calls `authorized()` on the asset 
 
 ## Before you trust a case
 
+The reporter selects the responder. Acknowledgement proves that address authorized the call. The [reader](../../demo/registry.ts) checks whether the responder matches the issuer and derives the Stellar asset address separately. The contract accepts reports about arbitrary assets. The client checks do not change the deployed Wasm.
+
 - **Check the asset address.** Any contract can answer `authorized()`. Compute the address from the asset code and issuer, and compare.
 - **Look at `frozen_amount`.** Zero means the money had already left the account.
 - **The reporter only proves it holds its own key.** The contract does not check that the report is true.
