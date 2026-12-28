@@ -330,3 +330,72 @@ fn every_write_extends_the_life_of_the_case() {
     s.registry.acknowledge(&id);
     assert_eq!(life(&id), (LIFE, LIFE));
 }
+
+/// Differential check against a small independent state machine. Enumerate
+/// every four-step sequence, including retries and calls after closure.
+#[test]
+fn all_short_lifecycles_preserve_evidence() {
+    let s = setup();
+    for sequence in 0u32..256 {
+        let account = Address::generate(&s.env);
+        let amount = i128::from(sequence) + 1;
+        s.dollar.mint(&account, &amount);
+        let id = s.registry.open(
+            &s.reporter,
+            &s.hash,
+            &s.asset.address(),
+            &account,
+            &s.issuer,
+        );
+        let mut model = s.registry.get(&id);
+        let mut locked = false;
+        for step in 0..4 {
+            let now = OPENED_AT + u64::from(sequence) * 4 + step + 1;
+            s.env.ledger().set_timestamp(now);
+            match (sequence >> (2 * step)) & 3 {
+                0 => {
+                    locked = !locked;
+                    s.dollar.set_authorized(&account, &!locked);
+                }
+                1 => {
+                    let result = s.registry.try_acknowledge(&id);
+                    if model.status == Status::Open {
+                        assert_eq!(result, Ok(Ok(())));
+                        model.acknowledged_at = Some(now);
+                        model.status = Status::Acknowledged;
+                    } else {
+                        assert_eq!(result, Err(Ok(Error::WrongStatus)));
+                    }
+                }
+                2 => {
+                    let result = s.registry.try_confirm_freeze(&id);
+                    if matches!(model.status, Status::Closed | Status::Frozen) {
+                        assert_eq!(result, Err(Ok(Error::WrongStatus)));
+                    } else if !locked {
+                        assert_eq!(result, Err(Ok(Error::NotFrozen)));
+                    } else {
+                        assert_eq!(result, Ok(Ok(amount)));
+                        model.freeze_confirmed_at = Some(now);
+                        model.frozen_amount = Some(amount);
+                        model.status = Status::Frozen;
+                    }
+                }
+                _ => {
+                    let result = s.registry.try_close(&id);
+                    if model.status == Status::Closed {
+                        assert_eq!(result, Err(Ok(Error::WrongStatus)));
+                    } else {
+                        assert_eq!(result, Ok(Ok(())));
+                        model.closed_at = Some(now);
+                        model.status = Status::Closed;
+                    }
+                }
+            }
+            assert_eq!(
+                s.registry.get(&id),
+                model,
+                "sequence {sequence}, step {step}"
+            );
+        }
+    }
+}
