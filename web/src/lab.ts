@@ -1,4 +1,8 @@
 import './shell.ts'
+// Import the helpers directly. A lazy import of the engine barrel can pull in the map page's form handlers.
+import { readCaseFile, writeCaseFile } from '../../engine/src/file.ts'
+import { whoCanAct } from '../../engine/src/actions.ts'
+import { request } from './words.ts'
 import type { TheftEvent } from '../../demo/theft.ts'
 import type { Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf, phrase } from './dom.ts'
@@ -92,7 +96,6 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     const victim = await getVictim()
     // The Stellar SDK is large, so it loads only when someone starts.
     const { runTheft } = await import('../../demo/theft.ts')
-    const { writeCaseFile } = await import('../../engine/src/index.ts')
     running = true
     dots.reset('victim')
     result.replaceChildren()
@@ -133,8 +136,6 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         // The map opens it from here. It stays in this tab.
         sessionStorage.setItem('case', JSON.stringify({ contents, caseId, returned }))
         const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
-        const { readCaseFile, whoCanAct } = await import('../../engine/src/index.ts')
-        const { request } = await import('./words.ts')
         const file = readCaseFile(contents)
         const deposit = whoCanAct(file.case).find(a => a.step === 'locate-orders' && a.who === 'service')
         const claim = action(phrase('Copy request for the remaining 100', 'Copiar solicitud por los 100 pendientes'), async () => {
