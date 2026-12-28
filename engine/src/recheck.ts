@@ -31,12 +31,13 @@ export interface Recheck {
  * The ledger as the case saw it. Histories are read again. What Horizon only gives for today
  * (balances, freezes, labels, issuer powers) comes from the case, and `changesSince` compares it.
  */
-function asRecorded(source: Source, { holdings, stops, powers }: Case): Source {
+function asRecorded(source: Source, { holdings, stops, powers, review }: Case): Source {
   const labels = new Map([...holdings, ...stops].map(({ account, label }) => [account, label]))
   return {
     network: source.network,
     asOfLedger: source.asOfLedger,
-    frozenByVote: async () => new Set(holdings.filter((holding) => holding.frozenByVote).map(({ account, asset }) => `${account}|${asset}`)),
+    frozenByVote: async () => new Set([...(review?.contracts.flatMap(c => c.frozenKeys.map(key => `${c.address}|${key}`)) ?? []),
+      ...holdings.filter((holding) => holding.frozenByVote).map(({ account, asset }) => `${account}|${asset}`)]),
     label: async (account) => (labels.has(account) ? labels.get(account)! : source.label(account)),
     async history(account) {
       const history = await source.history(account)
@@ -90,6 +91,10 @@ async function changesSince(source: Source, original: Case): Promise<Recheck> {
   }
 
   const voted = await source.frozenByVote()
+  for (const { address, frozenKeys } of original.review?.contracts ?? []) {
+    const today = [...voted].filter(key => key.startsWith(address + '|')).map(key => key.slice(address.length + 1)).sort()
+    note(address, 'freeze', JSON.stringify(frozenKeys), JSON.stringify(today))
+  }
   for (const [index, holding] of original.holdings.entries()) {
     const { account, asset, actual } = holding
     const [record, history] = [await source.account(account), await source.history(account)]
@@ -122,7 +127,7 @@ export async function recheck(source: Source, original: Case): Promise<Recheck> 
   }
   const plain = (subject: Case): unknown => JSON.parse(canonicalJson(subject))
   try {
-    const again = await buildCase(asRecorded(source, original), original.input)
+    const again = await buildCase(asRecorded(source, original), original.input, original.version)
     const { differences, changes } = await changesSince(source, original)
     return { differences: [...compare(plain(original), plain(again), ''), ...differences], changes }
   } catch (error) {

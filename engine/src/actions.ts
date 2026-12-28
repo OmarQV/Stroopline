@@ -29,11 +29,11 @@ export interface Action {
   /** Money in the same balance that is not part of the report, or null when the trail does not follow it. */
   otherMoney: bigint | null
   /** Payments to look up, with their memos. */
-  payments: Delivery[]
+  payments: (Delivery & { operation?: string })[]
 }
 
-function forHolding({ account, asset, held, computed, authorized, frozenByVote }: HeldBalance, power: IssuerPower | undefined): Action {
-  const part = { account, asset, stroops: held, otherMoney: computed - held, payments: [], certainty: 'observed' as const }
+function forHolding({ account, asset, held, computed, actual, authorized, frozenByVote }: HeldBalance, power: IssuerPower | undefined): Action {
+  const part = { account, asset, stroops: held, otherMoney: (actual ?? computed) - held, payments: [], certainty: 'observed' as const }
   const validators = { ...part, who: 'validators' as const, name: null }
   if (power && authorized === false) {
     return { ...part, who: 'issuer', name: power.homeDomain, step: power.canClawBack ? 'claw-back' : 'keep-frozen' }
@@ -54,9 +54,27 @@ function forStop({ account, asset, stroops, reason, label, deliveries }: Stop, l
 /** One entry for every part of the reported funds, held or delivered. */
 export function whoCanAct(trace: Trace & { powers: IssuerPower[] }): Action[] {
   const services = new Set(possibleServices(trace).map(({ account }) => account))
+  // Join in ledger order. Multiple identical payments can share a transaction and memo.
+  // Derive the reference from signed movements so older case files keep their original hash.
+  const references = new Map<string, string[]>()
+  const key = (from: string, to: string, asset: string, tx: string | null, paid: bigint, at: string) =>
+    JSON.stringify([from, to, asset, tx, String(paid), at])
+  for (const m of trace.movements) {
+    if (!m.to) continue
+    const k = key(m.from, m.to, m.received.asset, m.tx, m.received.stroops, m.at)
+    const ids = references.get(k) ?? []
+    ids.push(`${m.order[0]}:${m.order[1]}`)
+    references.set(k, ids)
+  }
   return [
     ...trace.holdings.filter(({ held }) => held > 0n).map((holding) =>
       forHolding(holding, trace.powers.find(({ account, asset }) => account === holding.account && asset === holding.asset))),
-    ...trace.stops.map((stop) => forStop(stop, services.has(stop.account))),
+    ...trace.stops.map((stop) => {
+      const action = forStop(stop, services.has(stop.account))
+      action.payments = action.payments.map(p => ({
+        ...p, operation: references.get(key(p.from, stop.account, stop.asset, p.tx, p.paid, p.at))?.shift(),
+      }))
+      return action
+    }),
   ].sort((a, b) => STEPS.indexOf(a.step) - STEPS.indexOf(b.step))
 }

@@ -22,6 +22,14 @@ export function printCase(subject: Case): void {
     step: a.step, who: a.who, name: a.name ?? '', certainty: a.certainty, account: short(a.account), asset: code(a.asset),
     amount: amount(a.stroops), payments: a.payments.length, memos: new Set(a.payments.map(({ memo }) => memo).filter(Boolean)).size,
   })))
+  if (subject.review) {
+    console.log('ACCOUNT HISTORY BEFORE THE INCIDENT')
+    console.table(subject.review.accounts)
+    if (subject.review.contracts.length) {
+      console.log('FROZEN CONTRACT DATA KEYS (individual entries, not entire contracts)')
+      console.table(subject.review.contracts.map(c => ({ address: c.address, keys: c.frozenKeys.join(', ') || 'none listed' })))
+    }
+  }
   const services = possibleServices(subject)
   if (services.length) {
     console.log('UNLABELLED, BUT PAID LIKE A SERVICE')

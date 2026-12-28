@@ -66,29 +66,43 @@ const order: Reader<[bigint, number]> = (value, at) =>
 const reason = oneOf<StopReason>('returned', 'labelled-service', 'memo-required', 'issuer', 'contract', 'claimable-balance',
   'too-busy', 'below-minimum', 'max-hops', 'account-limit')
 
-const caseFile = object<CaseFile>({
-  case: object<Case>({
-    version: oneOf(2),
-    engine: text('a version', /^\d+\.\d+\.\d+$/),
-    network: oneOf('mainnet', 'testnet'),
-    asOfLedger: count,
-    input: object({ victims: list(address), receiver: address, since: time, maxHops: count }),
-    balances: list(object({
-      asset, received: stroops, convertedIn: stroops, held: stroops, delivered: stroops, convertedOut: stroops, fees: stroops, unexplained: stroops,
+const fields = {
+  engine: text('a version', /^\d+\.\d+\.\d+$/),
+  network: oneOf('mainnet', 'testnet'),
+  asOfLedger: count,
+  input: object({ victims: list(address), receiver: address, since: time, maxHops: count }),
+  balances: list(object({
+    asset, received: stroops, convertedIn: stroops, held: stroops, delivered: stroops, convertedOut: stroops, fees: stroops, unexplained: stroops,
+  })),
+  holdings: list(object({
+    account: address, hop: count, asset, held: stroops, computed: stroops, actual: orNull(stroops), authorized: orNull(flag), frozenByVote: flag, label,
+  })),
+  stops: list(object({
+    account: address, asset, stroops, reason, label,
+    deliveries: list(object({ tx: orNull(sha256), at: time, from: address, stroops, paid: stroops, memo: orNull(anyText) })),
+  })),
+  movements: list(object({
+    order, tx: orNull(sha256), at: time, from: address, to: orNull(address), sent: money, received: money, reported: stroops, memo: orNull(anyText),
+  })),
+  powers: list(object({ account: address, asset, issuer: address, homeDomain: orNull(anyText), canFreeze: flag, canClawBack: flag })),
+  unsupported: list(anyText),
+}
+const legacy = object({ version: oneOf(2), ...fields })
+const current = object({
+  version: oneOf(3), ...fields,
+  review: object({
+    accounts: list(object({ account: address, firstSeen: orNull(time), created: orNull(time), priorOperations: count })),
+    contracts: list(object({
+      address: text('a contract', /^C[A-Z2-7]{55}$/),
+      frozenKeys: list(text('a contract data key', /^(temporary|persistent)\|[A-Za-z0-9+/]+=*$/)),
     })),
-    holdings: list(object({
-      account: address, hop: count, asset, held: stroops, computed: stroops, actual: orNull(stroops), authorized: orNull(flag), frozenByVote: flag, label,
-    })),
-    stops: list(object({
-      account: address, asset, stroops, reason, label,
-      deliveries: list(object({ tx: orNull(sha256), at: time, from: address, stroops, paid: stroops, memo: orNull(anyText) })),
-    })),
-    movements: list(object({
-      order, tx: orNull(sha256), at: time, from: address, to: orNull(address), sent: money, received: money, reported: stroops, memo: orNull(anyText),
-    })),
-    powers: list(object({ account: address, asset, issuer: address, homeDomain: orNull(anyText), canFreeze: flag, canClawBack: flag })),
-    unsupported: list(anyText),
   }),
+})
+const caseFile = object<CaseFile>({
+  case: (value, at) => {
+    const version = oneOf(2, 3)((value as Case | null)?.version, at + '.version')
+    return version === 3 ? current(value, at) : legacy(value, at)
+  },
   hash: sha256,
   signature: orNull(object<CaseSignature>({ account: address, value: text('base64', /^[A-Za-z0-9+/]+={0,2}$/) })),
 })

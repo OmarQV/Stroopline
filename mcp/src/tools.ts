@@ -44,9 +44,10 @@ export function summary(subject: Case, hash: string) {
         certainty: action.certainty,
         first_arrived_after: after && elapsed(after.first),
         last_arrived_after: after && elapsed(after.last),
-        payments: action.payments.map(({ at, stroops, paid, memo, tx }) => ({ at, whole_payment: tidy(paid), of_it_reported: tidy(stroops), memo, tx })),
+        payments: action.payments.map(({ at, stroops, paid, memo, tx, operation }) => ({ at, operation, whole_payment: tidy(paid), of_it_reported: tidy(stroops), memo, tx })),
       }
     }),
+    freeze_review: subject.review,
     balance_per_asset: subject.balances.map((balance) => ({
       asset: balance.asset, received: tidy(balance.received), converted_in: tidy(balance.convertedIn), held: tidy(balance.held),
       delivered: tidy(balance.delivered), converted_out: tidy(balance.convertedOut), fees: tidy(balance.fees), unexplained: tidy(balance.unexplained),
@@ -111,7 +112,7 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ sha256 }) => {
     const proposal = proposeFreeze(tracedCase(sha256), sha256)
-    return text(proposal ? proposal.document : 'There is no account to propose in this case: nothing worth a vote is left where an issuer cannot act.')
+    return text(proposal ? proposal.document : 'There is no account to propose in this case: check the amounts, issuer powers and manual review flags in the trace.')
   })
 
   server.registerTool('check_news', {

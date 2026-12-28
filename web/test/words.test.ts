@@ -62,7 +62,10 @@ test('a request carries every transaction and memo the service needs', () => {
   for (const action of whoCanAct(yieldblox).filter(({ step }) => step === 'locate-orders')) {
     const text = request(action, yieldblox, 'f'.repeat(64))
     assert.ok(text.includes(action.account))
-    for (const { tx, memo } of action.payments) assert.ok(text.includes(`memo ${memo ?? 'none'}, transaction ${tx}`))
+    for (const { tx, memo, operation } of action.payments) {
+      assert.ok(operation)
+      assert.ok(text.includes(`memo ${memo ?? 'none'}, operation ${operation}, transaction ${tx}`))
+    }
   }
 })
 

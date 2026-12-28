@@ -2,7 +2,11 @@ import { whoCanAct } from './actions.ts'
 import { formatStroops } from './amounts.ts'
 import type { Case } from './case.ts'
 import { MINIMUM_SHARE } from './trace.ts'
+import { ageAtIncident } from './review.ts'
 import { freezeEntry } from './vote.ts'
+
+/** Conservative triage policy, not a Stellar protocol rule. */
+export const REVIEW_DAYS = 30
 
 export interface Proposal {
   accounts: string[]
@@ -22,13 +26,20 @@ export function proposeFreeze(subject: Case, hash: string): Proposal | null {
   const taken = (asset: string) => subject.balances.filter((b) => b.asset === asset).reduce((sum, b) => sum + b.received + b.convertedIn, 0n)
   const actions = whoCanAct(subject)
   const held = actions.filter(({ who, asset, stroops }) => who === 'validators' && stroops * MINIMUM_SHARE >= taken(asset))
-  const accounts = [...new Set(subject.holdings.map(({ account }) => account))].filter((account) => held.some((part) => part.account === account))
+  const candidates = [...new Set(subject.holdings.map(({ account }) => account))].filter((account) => held.some((part) => part.account === account))
+  const accounts = candidates.filter(account => {
+    const record = subject.review?.accounts.find(a => a.account === account)
+    const age = record && ageAtIncident(record, subject)
+    return age != null && age < REVIEW_DAYS
+  })
   if (accounts.length === 0) return null
 
   const money = (stroops: bigint, asset: string) => `${formatStroops(stroops)} ${asset}`
   const reasons = accounts.flatMap((account) => [
     `### Freeze ${account}`, '',
-    ...held.filter((part) => part.account === account).map(({ asset, stroops, otherMoney }) =>
+    ...subject.review!.accounts.filter(a => a.account === account).map(a =>
+      `Created ${a.created}. ${a.priorOperations} operations before the first reported payment. Verify ownership and unrelated balances before a vote.`),
+    ...actions.filter(part => part.account === account && part.otherMoney !== null).map(({ asset, stroops, otherMoney }) =>
       `It holds ${money(stroops, asset)} of the reported funds${otherMoney ? `, and ${money(otherMoney, asset)} that is not part of the report` : ''}.`),
     '', 'Reported funds that arrived there:', '',
     ...subject.movements.filter(({ from, to }) => to === account && from !== account).map(({ at, from, received, tx }) =>
@@ -58,6 +69,7 @@ export function proposeFreeze(subject: Case, hash: string): Proposal | null {
     'The `keysToUnfreeze` value is empty. This proposal does not add any transaction to `freezeBypassTxs`.', '',
     '## Settings Change Rationale', '',
     ...reasons,
+    ...candidates.filter(a => !accounts.includes(a)).map(a => `- Review manually (creation missing or at least ${REVIEW_DAYS} days old): ${a}`),
     ...(elsewhere.length ? ['### Not proposed', '', 'These accounts also received reported funds. They belong to services, or are used like one, and may hold money of other people. Their operators have to be asked instead:', '', ...elsewhere, ''] : []),
     '## Security and Operational Considerations', '',
     'A frozen account cannot be the source of any transaction or operation, so what it holds beyond the reported funds stops too. A later upgrade with the same keys in `keysToUnfreeze` reverses it. This proposal does not say how the funds would be returned.', '',

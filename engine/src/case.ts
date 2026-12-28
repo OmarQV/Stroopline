@@ -1,23 +1,27 @@
+import { reviewTrace, type Review } from './review.ts'
 import { issuerPowers, type IssuerPower } from './issuers.ts'
 import type { Source } from './source.ts'
 import { trace, type Trace, type TraceInput } from './trace.ts'
 
 /** Change it whenever the same ledger data could give a different case. */
-export const ENGINE_VERSION = '0.2.0'
+export const ENGINE_VERSION = '0.3.0'
 
 /**
  * Everything the report says, and enough to repeat it.
  * Labels, balances today, freezes and issuer powers are kept as they were read, because they change over time.
  */
 export interface Case extends Trace {
-  version: 2
+  version: 2 | 3
+  review?: Review
   engine: string
   powers: IssuerPower[]
 }
 
-export async function buildCase(source: Source, input: TraceInput): Promise<Case> {
+export async function buildCase(source: Source, input: TraceInput, version: 2 | 3 = 3): Promise<Case> {
   const result = await trace(source, input)
-  return { version: 2, engine: ENGINE_VERSION, ...result, powers: await issuerPowers(source, result) }
+  const powers = await issuerPowers(source, result)
+  if (version === 2) return { version, engine: '0.2.0', ...result, powers }
+  return { version, engine: ENGINE_VERSION, ...result, powers, review: await reviewTrace(source, result) }
 }
 
 /** The only text form of a value: keys sorted, no spaces, stroops as decimal strings. Equal values give equal text. */

@@ -76,16 +76,21 @@ async function watch(subject: Case): Promise<never> {
 const [command, ...rest] = process.argv.slice(2)
 const names = rest.filter((arg) => arg !== '--live'), last = names.at(-1)
 const live = rest.includes('--live')
-const fromFile = (path: string) => readCaseFile(readFileSync(path, 'utf8')).case
+const fromFile = async (path: string) => {
+  const file = readCaseFile(readFileSync(path, 'utf8'))
+  const check = await checkFile(file)
+  if (!check.hashMatches || check.signature === 'invalid') throw new Error('Case integrity or signature check failed')
+  return file.case
+}
 try {
   if (command === 'trace' && last) printCase(await load(names.join(' '), live))
   else if (command === 'save' && last && names.length > 1) await save(await load(names.slice(0, -1).join(' '), live), last)
   else if (command === 'verify' && last) process.exitCode = (await verify(last)) ? 0 : 1
   else if (command === 'propose' && last) {
-    const subject = fromFile(last), proposal = proposeFreeze(subject, await hashCase(subject))
-    if (!proposal) throw new Error('There is no account to propose in this case')
+    const subject = await fromFile(last), proposal = proposeFreeze(subject, await hashCase(subject))
+    if (!proposal) throw new Error('No eligible account. Check issuer powers, amounts and creation history. Trace legacy cases again.')
     console.log(proposal.document)
-  } else if (command === 'watch' && last) await watch(fromFile(last))
+  } else if (command === 'watch' && last) await watch(await fromFile(last))
   else throw new Error(usage())
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)

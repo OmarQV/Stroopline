@@ -106,8 +106,8 @@ export function request(action: Action, subject: Case, hash: string): string {
     advice(action),
     ...(action.otherMoney ? [otherMoneyIn(action.otherMoney)] : []),
     ...(action.payments.length ? ['', say('Payments:', 'Pagos:')] : []),
-    ...action.payments.map(({ at, stroops, paid, memo, tx }) =>
-      `- ${when(at)} UTC, ${amount(paid)} ${code(action.asset)}${partOf(stroops, paid)}, memo ${memo ?? none}, ${say('transaction', 'transacción')} ${tx ?? missing}`),
+    ...action.payments.map(({ at, stroops, paid, memo, tx, operation }) =>
+      `- ${when(at)} UTC, ${amount(paid)} ${code(action.asset)}${partOf(stroops, paid)}, memo ${memo ?? none}, ${say('operation', 'operación')} ${operation ?? missing}, ${say('transaction', 'transacción')} ${tx ?? missing}`),
     '',
     `${say('Taken from', 'Salió de')} ${subject.input.victims.join(', ')}`,
     `${say('First received by', 'Lo recibió primero')} ${subject.input.receiver}`,
