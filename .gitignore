@@ -8,3 +8,6 @@ test_snapshots/
 !.env.example
 *.log
 *.case.json
+*.recovery.json
+test-results/
+playwright-report/

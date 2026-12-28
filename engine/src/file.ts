@@ -117,3 +117,32 @@ export function readCaseFile(contents: string): CaseFile {
   }
   return caseFile(value, '')
 }
+
+/** A separate, unsigned cover. Never accept amounts, labels, server URLs or
+ * timestamps from it. Every reference must be looked up on the file's network. */
+export const MAX_RECEIPTS = 25
+const bundle = object({
+  format: oneOf('stroopline-recovery/1'),
+  original: caseFile,
+  caseHash: sha256,
+  network: oneOf('testnet', 'mainnet'),
+  registryId: orNull(sha256),
+  payments: list(sha256),
+})
+
+export function writeRecovery(file: CaseFile, payments: string[], registryId: string | null): string {
+  const contents = canonicalJson({ format: 'stroopline-recovery/1', original: file,
+    caseHash: file.hash, network: file.case.network, registryId, payments })
+  readEvidence(contents)
+  return contents + '\n'
+}
+
+export function readEvidence(contents: string) {
+  const value = JSON.parse(contents)
+  if (value?.format === undefined) return { file: caseFile(value, ''), references: undefined }
+  const { original, registryId, network, payments, caseHash } = bundle(value, '')
+  if (caseHash !== original.hash || network !== original.case.network) fail('original', 'the referenced case on the same network')
+  if (registryId && network !== 'testnet') fail('registryId', 'null outside testnet')
+  if (payments.length > MAX_RECEIPTS || new Set(payments).size !== payments.length) fail('payments', 'up to 25 distinct transactions')
+  return { file: original, references: { payments, registryId } }
+}
