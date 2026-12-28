@@ -22,7 +22,7 @@ Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hack
 | [A recovery](https://stroopline.vercel.app/lab.html) | Run without a wallet. Of 1,000 test dollars, 900 return and 100 reach the simulated exchange. Open the case in the same tab to check the return. |
 | [A change to evidence](https://stroopline.vercel.app/) | Change one stroop in a signed sample. See why replacing its hash cannot restore the signature. |
 
-**Two files serve different readers.** Download the HTML report for operations, or print it to PDF. Keep the original `.case.json` for verification and signing. Later payments are checked against the network and tracked separately in the tab. Their purpose needs human confirmation.
+**Hand off a case.** Download the PDF or offline HTML for a human review. Keep the original `.case.json` for verification and signing. To transfer the investigation to another device, download the **Recovery bundle** and open its `.recovery.json` in [Check a case](https://stroopline.vercel.app/app.html#check). The second browser checks the payment references against the network. A human must still establish their purpose.
 
 ## How to run
 
@@ -30,6 +30,12 @@ Use Node.js 22.18 or newer. No environment variables, private keys or account se
 
 ```bash
 npm ci
+npm run demo
+```
+
+For local development and offline checks after installation, run
+
+```bash
 npm run typecheck
 npm test
 npm run web:build
@@ -77,6 +83,9 @@ For Aquarius, the NearIntents deposit totals **236,626.4056416 XLM**. FIFO attri
 - Service requests identify each payment by transaction, operation and movement index, including the memo when present.
 - The vote review highlights other funds in traced balances, creation history and earlier activity. A missing creation record or an age of at least 30 days excludes the account from automatic drafting.
 - The report shows individual frozen contract data keys for identified contracts. A key match alone cannot establish that a payment is blocked.
+- The [incident timeline](docs/incident.md) shows UTC and elapsed time. The report distinguishes the issuer from a designated responder and the time of confirmation from the freeze itself.
+- Exact Circle CCTP and LayerZero addresses are identified by network. Investigators still need the bridge message and destination records to extend a trace.
+- [Browser checks](AGENTS.md) run against a production build. [Stellar Registry previews](docs/registry.md) simulate unsigned testnet transactions for the maintainer.
 
 ## Structure
 

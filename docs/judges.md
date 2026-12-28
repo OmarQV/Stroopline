@@ -19,7 +19,8 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 |---|---|
 | `npm ci` | It ends without errors |
 | `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the three pages |
-| `npm test` | 93 offline tests pass, including recovery after HTTP 504 |
+| `npm test` | Offline tests cover HTTP 504, wallet signatures, portable references, RPC disagreement and bridge identities |
+| `npm run test:web` | After building and installing the [browser](../AGENTS.md), the compiled pages, exports and evidence checks run at three sizes |
 | `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 payments for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |
 | `npm run case:save mercado-bitcoin mb.case.json` | A case file and its SHA-256 |
@@ -29,7 +30,9 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 | `npm run demo` | The whole theft on testnet, in about a minute, with every transaction |
 | `npm run web` | The same web app, on your computer |
 
-The contract needs Rust and Stellar CLI, on Linux, macOS or WSL: `cargo test` in [`contracts/case-registry`](../contracts/case-registry) runs 14 tests.
+The contract needs Rust and Stellar CLI. On Linux, macOS or WSL, `cargo test --locked` in [`contracts/case-registry`](../contracts/case-registry) runs 15 tests, including 256 generated action sequences against an independent state model.
+
+For a second-device check, download **Recovery bundle** after the lab and import it through **Check a case** in a fresh browser. Check the reporter, SAC, responder, timeline and 900/100 split in **Report**. Export PDF or HTML. The ledger replay and later receipts are separate checks.
 
 To use it from an AI agent, see [`mcp`](../mcp).
 
