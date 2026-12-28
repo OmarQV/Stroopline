@@ -6,13 +6,17 @@ import { writeFileSync } from 'node:fs'
 import { REGISTRY } from '../demo/registry.ts'
 import { horizon } from '../demo/testnet.ts'
 import { DEPOSITED, DOLLAR, ORDER, runTheft, STEPS, type TheftEvent } from '../demo/theft.ts'
-import { writeCaseFile } from '../engine/src/index.ts'
+import { writeCaseFile, writeRecovery, type CaseFile } from '../engine/src/index.ts'
 import { amount, printCase, short } from '../engine/src/report.ts'
 import { withWallet } from './wallet.ts'
 
 let steps = 0, exchange = '', path = ''
+let original: CaseFile | undefined, record = '', payment = ''
 
 function show(event: TheftEvent): void {
+  if (event.kind === 'signed') original = event.file
+  if (event.kind === 'opened') record = event.caseId
+  if (event.kind === 'transaction' && event.what === 'returned') payment = event.hash
   switch (event.kind) {
     case 'step': return console.log(`\n${++steps}. ${STEPS[event.step]}`)
     case 'transaction': return console.log(`   ${event.what.padEnd(12)} https://stellar.expert/explorer/testnet/tx/${event.hash}`)
@@ -27,6 +31,11 @@ function show(event: TheftEvent): void {
       return console.log(`   Saved ${path}`)
     case 'opened': return console.log(`   Registry ${REGISTRY}\n   Case     ${event.caseId}`)
     case 'closed':
+      if (original && payment && record) {
+        const bundle = path.replace('.case.json', '.recovery.json')
+        writeFileSync(bundle, writeRecovery(original, [payment], record), { flag: 'wx' })
+        console.log('Open in Check a case:', bundle)
+      }
       console.table({
         acknowledged: `${event.acknowledged} s after opening`,
         'freeze confirmed': `${event.frozen} s after opening`,
