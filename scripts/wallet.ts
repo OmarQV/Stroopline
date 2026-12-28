@@ -6,10 +6,15 @@ import { horizon, included, NETWORK, Rejected, SECONDS_TO_SIGN, sleep, type Sent
 
 const LAB = 'https://lab.stellar.org'
 
-/** Lab may simulate a contract call again, which changes its hash. The sequence number stays. */
-async function findSent({ source, sequence }: Transaction): Promise<Sent | undefined> {
+/** Lab may simulate again. Stop if that changed the signed body. A sequence
+ * number alone is not evidence that this particular transaction landed. */
+async function findSent(tx: Transaction): Promise<Sent | undefined> {
+  const { source, sequence } = tx
   const { records } = await horizon.transactions().forAccount(source).includeFailed(true).order('desc').limit(20).call()
   const record = records.find((sent) => sent.source_account === source && sent.source_account_sequence === sequence)
+  if (record && record.hash !== Buffer.from(tx.hash()).toString('hex')) {
+    throw new Error('A different transaction used this sequence. Check Stellar Lab before continuing.')
+  }
   if (record && !record.successful) throw new Rejected(record.hash, ['see it in the explorer'])
   return record && included(record)
 }
