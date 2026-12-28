@@ -4,6 +4,7 @@
 /* Almost black, almost white, and violet for what belongs to the page. The other strong colours say where money is: coral moves, violet is frozen, amber can be looked up, green is back. */
 :root {
   color-scheme: dark;
+  --logo: url('/stroopline-dark.png');
   --deep: #0b0b0c;
   --field: #101012;
   --card: #151517;
@@ -39,6 +40,7 @@
 }
 :root[data-theme=light] {
   color-scheme: light;
+  --logo: url('/stroopline-light.png');
   --deep: #fff;
   --field: #f8f7fb;
   --card: #fff;
@@ -154,6 +156,8 @@ label input, label select { display: block; width: 100%; margin-top: 0.35rem; fo
 .rail [aria-current] .icon { color: var(--dot-frozen); }
 .rail .icon { width: 1.5rem; height: 1.5rem; }
 .rail .name { color: var(--ink); padding-top: 0; margin-bottom: 0.7rem; background: none; }
+.name::before, .top h1::before { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 24%; background: var(--logo) center / contain no-repeat; }
+.name::before { content: ''; }
 
 .top { display: flex; align-items: center; gap: 0.75rem 1.25rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
 .search { flex: 1 1 22rem; min-width: 0; display: flex; max-width: 42rem; margin-inline: auto; padding: 0.2rem; border: 1px solid var(--edge); border-radius: 13px; background: var(--field); transition: border-color 0.18s; }
@@ -393,7 +397,8 @@ canvas { display: block; width: 100%; }
   .rail > * { flex: 1; padding: 0.4rem 0.1rem; }
   .rail .name { display: none; }
   .top { padding: 0.7rem 0.9rem; }
-  .top h1 { flex-basis: 100%; max-width: none; }
+  .top h1 { display: flex; align-items: center; gap: 0.6rem; flex-basis: 100%; max-width: none; }
+  .top h1::before { content: ''; }
   /* The lab is one touch away, at the bottom. */
   .try { display: none; }
   #output { height: auto; min-height: 60dvh; }

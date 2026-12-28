@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-es="Stroopline: sigue el dinero robado en Stellar">Stroopline: follow stolen money on Stellar</title>
   <meta name="description" content="See where stolen money is now on Stellar, who can still stop it, and hand them a case they can check themselves.">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/stroopline-dark.png" type="image/png">
   <!-- The map was the first page for a while. Links to a case that were already shared keep working. -->
   <script>if (location.hash) location.replace('./app.html' + location.hash)</script>
   <script>if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
@@ -15,14 +15,14 @@
 </head>
 <body class="home">
   <nav class="rail" aria-label="Stroopline">
-    <a class="name" href="./"><img src="/favicon.svg" alt="" width="28" height="28">Stroopline</a>
+    <a class="name" href="./">Stroopline</a>
     <a class="here" href="./" aria-current="page"><i class="icon home-icon"></i><span data-es="Inicio">Home</span></a>
     <a href="./app.html"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
     <a href="./lab.html"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
     <a href="./app.html#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
   </nav>
   <header class="top">
-    <a class="name" href="./"><img src="/favicon.svg" alt="" width="28" height="28">Stroopline</a>
+    <a class="name" href="./">Stroopline</a>
     <div class="tools">
       <div class="langs" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
@@ -167,7 +167,7 @@ save_case    check_case      find_case</i></pre>
 
   <footer>
     <div>
-      <a class="name" href="./"><img src="/favicon.svg" alt="" width="32" height="32">Stroopline</a>
+      <a class="name" href="./">Stroopline</a>
       <p data-es="Código abierto, con licencia MIT. Hecho para Stellar Hacks: Full Orbit.">Open source, under the MIT license. Built for Stellar Hacks: Full Orbit.</p>
       <button id="still" class="plain" type="button"></button>
     </div>

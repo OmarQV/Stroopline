@@ -130,6 +130,9 @@ footer nav a:hover, footer .plain:hover { color: var(--ink); }
   .chapters article { min-height: 62vh; }
 }
 @media (max-width: 40rem) {
+  .home .top { padding-inline: 0.625rem; column-gap: 0.5rem; }
+  .home .top .name { gap: 0.375rem; }
+  .home .top .name::before { width: 2.25rem; height: 2.25rem; }
   .home section, .home > footer { width: calc(100% - 1.5rem); }
   .hero .big { flex: 1 1 100%; }
   .hero .actions { width: 100%; }

@@ -33,8 +33,13 @@ for (const button of switches) {
 read((localStorage.getItem('language') ?? (navigator.language.startsWith('es') ? 'es' : 'en')) as Lang)
 
 const theme = find('#theme'), page = document.documentElement
-const drawTheme = () => theme.replaceChildren(svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
-  ...(page.dataset.theme === 'light' ? Moon : Sun).map(([tag, attributes]) => svg(tag as 'path', attributes as Record<string, string>))))
+const favicon = find<HTMLLinkElement>('link[rel="icon"]')
+function drawTheme(): void {
+  const light = page.dataset.theme === 'light'
+  favicon.href = light ? './stroopline-light.png' : './stroopline-dark.png'
+  theme.replaceChildren(svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    ...(light ? Moon : Sun).map(([tag, attributes]) => svg(tag as 'path', attributes as Record<string, string>))))
+}
 theme.onclick = () => {
   localStorage.setItem('theme', page.dataset.theme = page.dataset.theme === 'light' ? 'dark' : 'light')
   drawTheme()
