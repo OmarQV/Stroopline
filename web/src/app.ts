@@ -2,9 +2,9 @@ import cases from '../../fixtures/cases.json'
 import aquarius from '../../fixtures/aquarius.json?url'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
-import { findCase } from '../../demo/registry.ts'
+import { findCase, lookupIdentity, matchRecord, type LinkedRecord } from '../../demo/registry.ts'
 import {
-  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, hashesIn, readCaseFile, recheck, theftIn, toHex, type Case, type Network, type TraceInput,
+  buildCase, checkFile, FixtureSource, hashCase, HorizonSource, hashesIn, readEvidence, recheck, theftIn, toHex, type Case, type Network, type TraceInput,
 } from '../../engine/src/index.ts'
 import { evidence } from './evidence.ts'
 import { caseView } from './case-view.ts'
@@ -28,6 +28,8 @@ async function show(waiting: () => string, work: () => Promise<(Node | string)[]
   const nodes = await work().catch((error) => [el('p', { className: 'problem', role: 'alert' }, messageOf(error))])
   if (turn !== asked) return
   output.replaceChildren(...nodes)
+  const network = output.querySelector<HTMLElement>('[data-network]')?.dataset.network
+  if (network) find<HTMLSelectElement>('#start [name=network]').value = network
 }
 
 const withoutSignature = async (subject: Case, about: (Node | string)[] = [], name = '') => caseView({ case: subject, hash: await hashCase(subject), signature: null }, about, thefts(name))
@@ -51,8 +53,9 @@ function thefts(current: string): HTMLElement[] {
 }
 const check = (state: 'yes' | 'no' | 'open', text: string) => el('li', { className: state }, text)
 
-async function openFile(contents: string, labPayment?: string): Promise<(Node | string)[]> {
-  const file = readCaseFile(contents)
+async function openFile(contents: string, lab?: { payments: string[]; registryId: string }): Promise<(Node | string)[]> {
+  const { file, references } = readEvidence(contents)
+  const refs = references ?? lab
   const { hashMatches, signature, signedByVictim } = await checkFile(file)
   const checks = el('ul', { className: 'checks' },
     check(hashMatches ? 'yes' : 'no', hashMatches ? say('Nobody changed it after its hash was written', 'Nadie lo cambió después de escribir su huella') : say('It was changed after its hash was written', 'Lo cambiaron después de escribir su huella')),
@@ -78,7 +81,17 @@ async function openFile(contents: string, labPayment?: string): Promise<(Node | 
       ))),
     )
   }, (error) => ledger.replaceWith(check('open', `${say('Could not repeat it', 'No se pudo repetir')}. ${messageOf(error)}`)))
-  return [notice, await caseView(file, [], thefts(''), labPayment)]
+  let record: LinkedRecord | undefined
+  const id = refs?.registryId
+  if (id && signature === 'valid' && signedByVictim && file.case.network === 'testnet') {
+    const found = await findCase(id).catch(() => null)
+    const identity = found && matchRecord(file, found)
+    if (found && identity) record = { id, found, identity }
+  }
+  if (id) checks.append(record ? check('yes', say('Registry matches file, reporter, account and Stellar asset.',
+    'El registro coincide con el archivo, el denunciante, la cuenta y el activo Stellar.')) :
+    check('open', say('Registry unavailable or unmatched. Its events are excluded.', 'Registro no disponible o sin coincidencia. Se excluyen sus eventos.')))
+  return [notice, await caseView(file, [], thefts(''), refs ? { ...refs, record } : undefined)]
 }
 
 /** What the engine says about a change, for the Spanish page. */
@@ -93,16 +106,27 @@ async function registered(id: string): Promise<Node[]> {
   const found = await findCase(id)
   if (!found) throw new Said(say('There is no case with that number in the testnet registry', 'No hay ningún caso con ese número en el registro de testnet'))
   const { status, case_hash, opened_at, acknowledged_at, freeze_confirmed_at, closed_at } = found
+  const identity = await lookupIdentity(found)
   const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text}: ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
-  return [el('section', { className: 'notice' },
-    el('h2', {}, `${say('In the registry', 'En el registro')}: ${STATUS()[status.tag]}`),
+  const notice = el('section', { className: 'notice' },
+    el('h2', {}, `Testnet · ${STATUS()[status.tag]}`),
+    el('p', { className: 'small hash' }, say('Reporter', 'Denunciante'), ' · ', found.reporter),
+    el('p', { className: 'small hash' }, say('Account', 'Cuenta'), ' · ', found.account),
+    el('p', { className: 'small hash' }, identity ? 'SAC · ' : say('Contract · ', 'Contrato · '), found.asset),
+    el('p', { className: 'small hash' }, say('Responder', 'Responsable'), ' · ', found.responder),
+    el('p', { className: identity ? 'small hash' : 'problem' }, identity?.asset ??
+      say('Unverified contract. Freeze details are untrusted.', 'Contrato sin verificar. El congelamiento requiere revisión.')),
+    !identity?.issuerResponds && el('p', { className: 'problem' }, say('Responder not verified as issuer.', 'Responsable sin verificar como emisor.')),
     el('ul', { className: 'checks' }, at(say('Opened', 'Abierto'), opened_at),
-      at(say('Acknowledged by the issuer', 'Recibido por el emisor'), acknowledged_at),
-      at(say('Freeze confirmed by the asset itself', 'Congelamiento confirmado por el propio activo'), freeze_confirmed_at),
+      at(identity?.issuerResponds ? say('Acknowledged by the issuer', 'Recibido por el emisor') :
+        say('Acknowledged by designated responder', 'Recibido por el responsable designado'), acknowledged_at),
+      identity && at(say('Freeze confirmed by the asset itself', 'Congelamiento confirmado por el propio activo'), freeze_confirmed_at),
       at(say('Closed', 'Cerrado'), closed_at)),
     status.tag === 'Closed' && el('p', {}, say('Closed by the reporter. Check the payment separately for a refund.', 'Cerrado por el denunciante. Comprueba la devolución en su transacción.')),
     el('p', { className: 'small hash' }, `${say('SHA-256 of the case', 'SHA-256 del caso')}: ${toHex(case_hash)}`),
-  )]
+  )
+  notice.dataset.network = 'testnet'
+  return [notice]
 }
 
 const field = (form: FormData, name: string) => String(form.get(name)).trim()
@@ -184,8 +208,7 @@ function open(): void {
     if (!saved) return void show(() => '', async () => [el('p', { className: 'empty' }, say('Run the live theft in the lab to get a case here.', 'Ejecuta el robo en vivo del laboratorio para tener un caso aquí.'))])
     const { contents, caseId, returned } = JSON.parse(saved) as { contents: string; caseId: string; returned?: string }
     void show(() => say('Reading the case', 'Leyendo el caso'), async () => {
-      const [registry, [trust, view]] = await Promise.all([registered(caseId).catch(error => [el('p', { className: 'problem' }, messageOf(error))]), openFile(contents, returned)])
-      return [el('div', { className: 'notices' }, ...registry, trust!), ...(view ? [view] : [])]
+      return openFile(contents, { registryId: caseId, payments: returned ? [returned] : [] })
     })
   } else {
     const name = Object.hasOwn(SAVED, address) ? address as keyof typeof SAVED : 'aquarius'

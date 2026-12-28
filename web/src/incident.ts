@@ -1,11 +1,44 @@
 import {
   ageAtIncident, checkFile, hashesIn, HorizonSource, paymentsBack, recovery, REVIEW_DAYS, whoCanAct,
-  type Case, type CaseFile, type Receipt,
+  compareFreezeSources, MAX_RECEIPTS, writeRecovery, type Case, type CaseFile, type Receipt,
 } from '../../engine/src/index.ts'
 import { short } from '../../engine/src/report.ts'
 import { action, download, el, external, messageOf, Said } from './dom.ts'
 import { say, spoken } from './lang.ts'
-import { advice, code, tidy, when } from './words.ts'
+import { advice, code, elapsed, tidy, when } from './words.ts'
+import { addresses, bridge, similarAddresses } from '../../engine/src/safety.ts'
+import type { LinkedRecord } from '../../demo/registry.ts'
+
+export interface EvidenceLinks { payments: string[]; registryId: string | null; record?: LinkedRecord }
+
+function chronology(subject: Case, receipts: Receipt[], record?: LinkedRecord) {
+  const events: { time: number; label: string }[] = []
+  const start = Date.parse(subject.movements[0]?.at ?? subject.input.since)
+  const add = (time: number, label: string) => {
+    if (Number.isFinite(time)) events.push({ time, label })
+  }
+  add(start, say('First reported transfer', 'Primera transferencia reportada'))
+  for (const stop of subject.stops) {
+    const first = stop.deliveries[0]
+    if (first) add(Date.parse(first.at), say('First arrival', 'Primera llegada') + ' · ' + (stop.label?.name ?? short(stop.account)))
+  }
+  if (record) {
+    const { found, identity } = record
+    add(Number(found.opened_at) * 1000, say('Case opened', 'Caso abierto'))
+    add(Number(found.acknowledged_at) * 1000, identity.issuerResponds ?
+      say('Issuer acknowledged', 'Recibido por el emisor') : say('Responder acknowledged', 'Recibido por el responsable'))
+    add(Number(found.freeze_confirmed_at) * 1000, say('SAC freeze confirmation', 'Confirmación de congelamiento por el SAC') +
+      (found.frozen_amount === undefined ? '' : ' · ' + money(found.frozen_amount, identity.asset)))
+    add(Number(found.closed_at) * 1000, say('Case closed', 'Caso cerrado'))
+  }
+  for (const r of receipts) if (r.at) add(Date.parse(r.at), say('Linked payment', 'Pago asociado') + ' · ' + money(r.amount, r.asset))
+  return el('div', { className: 'chronology' },
+    el('h3', {}, say('Incident timeline · UTC', 'Cronología del incidente · UTC')),
+    ...events.sort((a, b) => a.time - b.time).map(({ time, label }) =>
+      el('p', {}, el('b', {}, time < start ? '!' : '+' + elapsed(time - start)), ' · ', label, ' · ', when(new Date(time).toISOString()))),
+    !!record && el('small', {}, say('Testnet confirmation time, not the freeze time or a service guarantee.',
+      'Hora de confirmación en testnet. El congelamiento ocurrió antes. No representa un tiempo de respuesta garantizado.')))
+}
 
 function money(value: bigint, asset: string): string {
   return tidy(value) + ' ' + code(asset)
@@ -40,9 +73,17 @@ h1,h2,h3{line-height:1.15}h2{border-bottom:2px solid #7351c9;padding-bottom:.5em
 section{break-inside:avoid;border-top:1px solid #dedbe9;padding:.65em 0}p{margin:.35em 0}small,code{font-size:.82em}
 a,strong{color:#5335a4}meter{display:block;width:100%}@media print{body{margin:0;font-size:10pt}a{color:inherit}}`
 
-export function incident(file: CaseFile, hash: string, labPayment?: string): HTMLElement {
+export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks): HTMLElement {
   const subject = file.case
-  const key = 'receipts:' + hash
+  const record = evidence?.record
+  const idsInCase = addresses(subject)
+  const bridges = [...idsInCase].flatMap(id => {
+    const info = bridge(subject.network, id)
+    return info ? [el('section', {}, external(info.source, info.name), el('code', {}, id),
+      el('p', {}, say('Known bridge contract. Verify the message and destination before inferring a cross-chain transfer.',
+        'Contrato de puente conocido. Verifica el mensaje y el destino antes de inferir una transferencia entre redes.')))] : []
+  })
+  const key = (evidence ? 'bundle:' : 'receipts:') + hash + (evidence ? JSON.stringify(evidence.payments) : '')
   const actions = whoCanAct(subject)
   const view = el('div', { className: 'page incident' })
   const body = el('div', { className: 'briefing' })
@@ -62,9 +103,25 @@ export function incident(file: CaseFile, hash: string, labPayment?: string): HTM
   }
   const tracked = el('div', { className: 'receipts' })
   const contractRows = subject.review?.contracts ?? []
+  const sources = el('div', { className: 'sources' })
+  const compare = action(say('Check current CAP-77 sources', 'Consultar fuentes actuales de CAP-77'), async () => {
+    const result = await compareFreezeSources(subject.network)
+    const message = {
+      different: say('Sources differ. Review ledgers before acting.', 'Las fuentes difieren. Revisa los ledgers antes de actuar.'),
+      single: say('Only one source. No independent comparison.', 'Solo una fuente. Sin comparación independiente.'),
+      match: say('Responding sources agree.', 'Las fuentes que respondieron coinciden.'),
+      unavailable: say('No verified responses.', 'Sin respuestas verificables.'),
+    }[result.status]
+    sources.replaceChildren(el('h3', {}, 'CAP-77 · ', when(result.at), ' UTC'),
+      el('p', { className: result.status === 'match' ? '' : 'problem' }, message, ' ',
+        say('Live setting, separate from the case.', 'Configuración actual, separada del expediente.')),
+      ...result.observed.map(r => el('code', {}, r.host, ' · ', r.ledger ? 'ledger ' + r.ledger : say('unavailable', 'sin respuesta'))))
+  }, 'quiet')
   const refresh = () => {
-    tracked.replaceChildren(...[...links.keys()].map(tx => el('div', { className: 'actions' }, short(tx),
+    tracked.replaceChildren(...[...links.keys(), ...pending].map(tx => el('div', { className: 'actions' }, tx.slice(0, 8) + '…' + tx.slice(-6),
+      pending.has(tx) && el('button', { type: 'button', className: 'plain', onclick: () => void load([tx]) }, say('Retry', 'Reintentar')),
       el('button', { type: 'button', className: 'plain', onclick: () => {
+        pending.delete(tx)
         links.delete(tx)
         refresh()
         status.textContent = say('Removed from this tab.', 'Quitado de esta pestaña.')
@@ -82,6 +139,24 @@ export function incident(file: CaseFile, hash: string, labPayment?: string): HTM
         el('p', {}, el('strong', {}, money(row.outstanding, row.asset)), say(' without a matching return', ' sin devolución asociada')))),
       el('p', { className: 'small' }, say('Original assets only. A conversion, freeze or closed case does not count as a return.',
         'Solo activos originales. Convertir, congelar o cerrar el caso no equivale a devolver.')),
+      chronology(subject, receipts(), record),
+      evidence?.registryId ? el('section', {},
+        el('h3', {}, say('Testnet registry', 'Registro de testnet')),
+        el('code', {}, evidence.registryId),
+        record ? el('div', {},
+          el('p', {}, say('File, reporter, account and SAC match.', 'Coinciden expediente, denunciante, cuenta y SAC.')),
+          el('code', {}, record.identity.asset), el('code', {}, 'SAC · ', record.found.asset),
+          el('code', {}, say('Reporter', 'Denunciante'), ' · ', record.found.reporter),
+          el('code', {}, say('Account', 'Cuenta'), ' · ', record.found.account),
+          el('code', {}, say('Responder', 'Responsable'), ' · ', record.found.responder),
+          el('p', { className: record.identity.issuerResponds ? '' : 'problem' }, record.identity.issuerResponds ?
+            say('Responder matches issuer.', 'El responsable coincide con el emisor.') :
+            say('Responder differs from issuer.', 'El responsable difiere del emisor.'))) :
+          el('p', { className: 'problem' }, say('Unverified record. Events excluded.', 'Registro sin verificar. Eventos excluidos.'))) : '',
+      ...similarAddresses(idsInCase).map(group => el('section', { className: 'problem' },
+        el('b', {}, say('Similar addresses · compare in full', 'Direcciones parecidas · compara todos los caracteres')),
+        ...[...group].map(id => el('code', {}, id)))),
+      ...bridges,
       el('h3', {}, say('At the case ledger', 'Al corte del caso')),
       ...subject.balances.map(b => {
         const frozen = subject.holdings.filter(h => h.asset === b.asset && (h.frozenByVote || h.authorized === false))
@@ -98,18 +173,22 @@ export function incident(file: CaseFile, hash: string, labPayment?: string): HTM
       el('h3', {}, say('Who can act at the case ledger', 'Quién puede actuar al corte del caso')),
       ...actions.map(a => el('section', {},
         el('b', {}, `${money(a.stroops, a.asset)} · ${a.name ?? short(a.account)}`),
-        el('p', {}, advice(a)), el('small', { className: 'hash' }, a.account, ' · ', a.asset),
+        el('p', {}, record?.found.account === a.account && record.identity.asset === a.asset && record.found.freeze_confirmed_at !== undefined
+          ? say('A freeze was later confirmed. Check current authorization and receipts before acting.',
+            'Después se confirmó el congelamiento. Revisa la autorización actual y los pagos antes de actuar.')
+          : advice(a)), el('small', { className: 'hash' }, a.account, ' · ', a.asset),
         a.otherMoney !== null && a.otherMoney > 0n && el('p', {}, money(a.otherMoney, a.asset), say(' outside the report', ' fuera del reporte')),
         ...a.payments.map(p => el('p', { className: 'small hash' }, `${when(p.at)} UTC · ${money(p.paid, a.asset)} · ${say('reported', 'reportado')} ${tidy(p.stroops)} · memo ${p.memo ?? '—'} · op ${p.operation ?? '—'} · `, p.tx && txLink(p.tx))))),
       subject.unsupported.length ? el('p', {}, say('Unread operations: ', 'Operaciones sin leer: '), subject.unsupported.join(', ')) : '',
       el('h3', {}, say('Contract data · CAP-77', 'Datos de contratos · CAP-77')),
-      !subject.review ? say('Not recorded in this older file.', 'Sin registro en esta versión anterior.') :
+      el('p', {}, !subject.review ? say('Not recorded in this older file.', 'Sin registro en esta versión anterior.') :
         !contractRows.length ? say('No contract identified in this trace.', 'Sin contratos identificados en el rastro.') :
           say('Only the listed data entries are frozen. A match does not imply a frozen contract or balance.',
-            'Solo están congeladas las entradas indicadas. Una coincidencia no implica que todo el contrato o el saldo estén congelados.'),
+            'Solo están congeladas las entradas indicadas. Una coincidencia no implica que todo el contrato o el saldo estén congelados.')),
       ...contractRows.map(c => el('section', {}, el('code', {}, c.address),
         el('p', {}, say('Frozen keys: ', 'Claves congeladas: '), String(c.frozenKeys.length)),
         ...c.frozenKeys.map(k => el('code', {}, k)))),
+      sources,
       el('h3', {}, say('Evidence', 'Evidencia')),
       el('p', { className: 'hash' }, 'SHA-256 · ', hash),
       el('p', { className: 'small' }, say('Verify the original case independently. Later payments are associated locally. Their purpose is not proven.',
@@ -117,7 +196,8 @@ export function incident(file: CaseFile, hash: string, labPayment?: string): HTM
     )
   }
   const include = async (tx: string) => {
-    if (!/^[a-f0-9]{64}$/.test(tx) || links.has(tx)) throw new Said(say('Provide one new transaction.', 'Indica una transacción nueva.'))
+    if (!/^[a-f0-9]{64}$/.test(tx) || links.has(tx) || (!pending.has(tx) && links.size + pending.size >= MAX_RECEIPTS))
+      throw new Said(say('Provide a new transaction (limit 25).', 'Indica una transacción nueva (máximo 25).'))
     const source = await HorizonSource.open(subject.network)
     const matches = paymentsBack(subject, tx, await source.transaction(tx))
     if (!matches.length) throw new Said(say('No later direct payment in the original asset to a victim.', 'Sin pago directo posterior a una víctima en el activo original.'))
@@ -127,17 +207,18 @@ export function incident(file: CaseFile, hash: string, labPayment?: string): HTM
     refresh()
   }
   const load = async (ids: string[]) => {
-    add.disabled = save.querySelector('button')!.disabled = true
+    if (add.disabled) return
+    add.disabled = exports.inert = tracked.inert = true
     status.textContent = say('Checking payments…', 'Comprobando pagos…')
     const errors: string[] = []
     for (const tx of ids) {
       try { await include(tx) } catch (error) { errors.push(messageOf(error)) }
     }
-    add.disabled = save.querySelector('button')!.disabled = false
+    add.disabled = exports.inert = tracked.inert = false
     refresh()
     status.textContent = errors.join(' ') || say('Payment linked in this tab.', 'Pago vinculado en esta pestaña.')
     if (!errors.length) input.value = ''
-    if (links.size) persist()
+    persist()
   }
   form.onsubmit = event => {
     event.preventDefault()
@@ -145,21 +226,35 @@ export function incident(file: CaseFile, hash: string, labPayment?: string): HTM
     if (ids.length === 1 && !add.disabled) void load(ids)
     else status.textContent = say('Enter one transaction hash.', 'Pega una sola transacción.')
   }
-  const save = action(say('Download report', 'Descargar informe'), async () => {
+  const report = async () => {
     const check = await checkFile(file)
     const note = el('p', {}, say('Integrity / signature', 'Integridad / firma'), ' · ',
       check.hashMatches ? 'OK' : say('CHANGED', 'ALTERADO'), ' · ', check.signature === 'missing' ? say('unsigned', 'sin firma') :
         check.signedByVictim ? say('victim key', 'clave de la víctima') : say('another key', 'otra clave'))
-    const html = `<!doctype html><html lang="${spoken()}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><meta name="viewport" content="width=device-width"><title>Stroopline · ${hash.slice(0, 8)}</title><style>${printStyle}</style><body>${body.outerHTML}${note.outerHTML}</body></html>`
+    return el('main', {}, body.cloneNode(true), note)
+  }
+  const save = action('HTML', async () => {
+    const html = `<!doctype html><html lang="${spoken()}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><meta name="viewport" content="width=device-width"><title>Stroopline · ${hash.slice(0, 8)}</title><style>${printStyle}</style><body>${(await report()).outerHTML}</body></html>`
     download(`stroopline-${hash.slice(0, 8)}.html`, html, 'text/html;charset=utf-8')
-  })
+  }, 'quiet')
+  const exports = el('div', { className: 'exports' },
+    action(say('Download PDF', 'Descargar PDF'), async () => {
+      const snapshot = await report()
+      const { savePdf } = await import('./pdf.ts')
+      savePdf(snapshot, hash, subject.network)
+    }), save,
+    action(say('Recovery bundle', 'Expediente portátil'), async () =>
+      download(`stroopline-${hash.slice(0, 8)}.recovery.json`,
+        writeRecovery(file, [...links.keys(), ...pending], evidence?.registryId ?? null)), 'quiet'))
   refresh()
-  view.append(save, el('h3', {}, say('Track a return', 'Seguir una devolución')),
+  view.append(exports, el('p', { className: 'small' }, say('Open the bundle in Check a case to recheck linked payments on another device.',
+    'Abre el expediente portátil en Comprobar para verificar los pagos en otro dispositivo.')),
+    el('h3', {}, say('Track a return', 'Seguir una devolución')),
     el('p', { className: 'small' }, say('Add only related payments. Saved in this tab, separately from the signed file.', 'Añade solo pagos relacionados. Se guardan en esta pestaña, separados del archivo firmado.')),
-    form, status, tracked, body)
+    form, status, tracked, body, compare)
   let saved: unknown
   try { saved = JSON.parse(sessionStorage.getItem(key) ?? 'null') } catch { /* Optional tab storage. */ }
-  const ids = Array.isArray(saved) ? saved : labPayment ? [labPayment] : []
+  const ids = Array.isArray(saved) ? saved.slice(0, MAX_RECEIPTS) : evidence?.payments ?? []
   for (const tx of ids) if (typeof tx === 'string' && /^[a-f0-9]{64}$/.test(tx)) pending.add(tx)
   if (pending.size) void load([...pending])
   return view

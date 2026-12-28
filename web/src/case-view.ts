@@ -1,10 +1,11 @@
-import { impact, incident } from './incident.ts'
+import { impact, incident, type EvidenceLinks } from './incident.ts'
 import cases from '../../fixtures/cases.json'
 import { hashCase, proposeFreeze, whoCanAct, writeCaseFile, type Action, type Case, type CaseFile } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
 import { badgeOf } from './badge.ts'
 import { action as button, download, el, external } from './dom.ts'
 import { graphView, sumOf, titleOf } from './graph-view.ts'
+import { addresses, bridge, similarAddresses } from '../../engine/src/safety.ts'
 import type { GraphEdge, GraphNode } from './graph.ts'
 import { say } from './lang.ts'
 import { signCase } from './wallet.ts'
@@ -31,8 +32,25 @@ function accountLink(subject: Case, account: string): Node | string {
 }
 
 /** The account on its own line, to open or to copy whole. */
-const address = (subject: Case, account: string) => el('div', { className: 'address' }, accountLink(subject, account),
-  account.length === 56 && copier(say('Copy address', 'Copiar dirección'), () => account, 'plain'))
+const similar = new WeakMap<Case, Set<string>[]>()
+function address(subject: Case, account: string) {
+  if (!similar.has(subject)) similar.set(subject, similarAddresses(addresses(subject)))
+  const group = similar.get(subject)!.find(g => g.has(account))
+  const hit = bridge(subject.network, account)
+  const full = el('details', { open: !!group, className: 'full-id' },
+    el('summary', {}, say('Full address', 'Dirección completa')), el('code', {}, account),
+    !!group && el('p', { className: 'problem' }, say('Similar addresses. Compare before copying.', 'Direcciones parecidas. Compara antes de copiar.'),
+      ...[...group].filter(a => a !== account).map(a => el('code', {}, a))))
+  return el('div', { className: 'address' }, accountLink(subject, account),
+    !!hit && external(hit.source, hit.name),
+    account.length === 56 && full,
+    account.length === 56 && copier(say('Copy address', 'Copiar dirección'), () => {
+      if (group && !window.confirm(say('Similar address in this case. Copy ', 'Hay otra dirección parecida. ¿Copiar ') + account + '?')) {
+        throw new Error(say('Copy cancelled', 'Copia cancelada'))
+      }
+      return account
+    }, 'plain'))
+}
 
 function table(caption: string, headings: string[], rows: (Node | string)[][]): HTMLElement {
   return el('div', { className: 'scroll', tabIndex: 0 }, el('table', {},
@@ -129,7 +147,7 @@ function passing(subject: Case, node: GraphNode, edges: GraphEdge[]): HTMLElemen
 }
 
 /** The whole case on one screen. `around` goes before the sections, and `about` says where it comes from. */
-export async function caseView(file: CaseFile, about: (Node | string)[] = [], around: Node[] = [], labPayment?: string): Promise<HTMLElement> {
+export async function caseView(file: CaseFile, about: (Node | string)[] = [], around: Node[] = [], evidence?: EvidenceLinks): Promise<HTMLElement> {
   const { case: subject } = file
   // Never the hash the file claims.
   const hash = await hashCase(subject)
@@ -154,7 +172,7 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
   const draft = proposal(subject, hash), watch = watchView(subject)
   const sections: [text: string, view: HTMLElement][] = [
     [say('Map', 'Mapa'), map.element],
-    [say('Report', 'Informe'), incident(file, hash, labPayment)],
+    [say('Report', 'Informe'), incident(file, hash, evidence)],
     [say('Every step', 'Cada paso'), el('div', { className: 'page' },
       el('p', {}, say('Taken from ', 'Salió de '), ...subject.input.victims.flatMap((victim, index) => [index ? ', ' : '', accountLink(subject, victim)]), say(', first received by ', ', lo recibió primero '), accountLink(subject, subject.input.receiver), say(`, from ${when(subject.input.since)} UTC.`, `, desde ${when(subject.input.since)} UTC.`)),
       el('p', { className: 'hash' }, `${say('SHA-256 of the case', 'SHA-256 del caso')} ${hash}`),
@@ -175,18 +193,20 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
     tabs[index]!.ariaPressed = String(index === chosen)
   })
   const tabs = sections.map(([text], index) => el('button', { type: 'button', onclick: () => show(index) }, text))
-  show(labPayment ? 1 : 0)
+  show(evidence ? 1 : 0)
 
   const assets = [...new Set([...actions.map(({ asset }) => asset), ...subject.balances.map(({ asset }) => asset)])]
   const total = el('div', { className: 'total' }, balance(subject, assets[0]!))
   const choice = el('select', { ariaLabel: say('Asset', 'Activo'), onchange: () => total.replaceChildren(balance(subject, choice.value)) },
     ...assets.map((asset) => el('option', { value: asset }, code(asset))))
 
-  return el('article', { className: 'case' },
+  const article = el('article', { className: 'case' },
     el('header', { className: 'bar-top' }, ...around, el('div', { className: 'tabs', role: 'group', ariaLabel: say('Parts of the case', 'Partes del caso') }, ...tabs)),
     el('div', { className: 'views' }, ...sections.map(([, view]) => view)),
     el('aside', { className: 'panel' },
       el('h2', {}, say('Who can act', 'Quién puede actuar')),
+      evidence ? el('small', { className: 'snapshot' },
+        say('At the original ledger. See Report for later payments.', 'Al corte original. Consulta los pagos posteriores en Informe.')) : '',
       list,
       el('div', { className: 'papers' },
         el('p', { className: 'small' }, ...about, say(`Read on ${subject.network} up to ledger ${subject.asOfLedger}.`, `Leído en ${subject.network} hasta el ledger ${subject.asOfLedger}.`)),
@@ -195,4 +215,6 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
           !file.signature && button(say('Sign it', 'Firmarlo'), async () => save({ case: subject, hash, signature: await signCase(hash) }), 'quiet')))),
     el('footer', { className: 'balance' }, choice, total),
   )
+  article.dataset.network = subject.network
+  return article
 }
