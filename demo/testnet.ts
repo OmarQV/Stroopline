@@ -1,5 +1,5 @@
 /** Builds, signs and sends transactions on testnet. Nothing here can reach mainnet. */
-import { Horizon, Memo, Networks, rpc, TransactionBuilder, TransactionFailedError, type Keypair, type Transaction, type xdr } from '@stellar/stellar-sdk'
+import { Horizon, Memo, NetworkError, Networks, NotFoundError, rpc, TransactionBuilder, TransactionFailedError, type Keypair, type Transaction, xdr } from '@stellar/stellar-sdk'
 import { HorizonSource, signHash, toHex, type CaseSignature } from '../engine/src/index.ts'
 
 export const RPC_URL = 'https://soroban-testnet.stellar.org'
@@ -76,15 +76,68 @@ export async function prepare(tx: Transaction): Promise<Transaction> {
   return soroban.prepareTransaction(tx)
 }
 
-export async function submit(tx: Transaction): Promise<Sent> {
-  try {
-    const { hash } = await horizon.submitTransaction(tx)
-    return included(await horizon.transactions().transaction(hash).call())
-  } catch (error) {
-    if (!(error instanceof TransactionFailedError)) throw error
-    const { transaction, operations = [] } = error.getResultCodes()
-    throw new Rejected(toHex(tx.hash()), [transaction, ...operations])
+export class Unconfirmed extends Error {
+  readonly hash: string
+  constructor(hash: string) {
+    super(`Could not confirm transaction ${hash} on testnet`)
+    this.hash = hash
   }
+}
+
+const isGatewayTimeout = (error: unknown) => error instanceof NetworkError && error.response.status === 504
+
+/** A timeout leaves the outcome unknown. Only a missing record permits another submission. */
+async function lookup(hash: string): Promise<Sent | undefined> {
+  let missing = false
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt) await sleep(2000)
+    try {
+      const record = await horizon.transactions().transaction(hash).call()
+      if (record.hash !== hash) throw new Error('Horizon returned a different transaction')
+      if (!record.successful) {
+        const result = xdr.TransactionResult.fromXDR(record.result_xdr, 'base64').result
+        const codes = ['tx_failed']
+        // The lab deliberately attempts a payment from the frozen account.
+        if (result.type === 'txFailed' && result.results.some(op =>
+          op.type === 'opInner' && op.tr.type === 'payment' && op.tr.value.type === 'paymentSrcNotAuthorized')) {
+          codes.push('op_src_not_authorized')
+        }
+        throw new Rejected(hash, codes)
+      }
+      return included(record)
+    } catch (error) {
+      missing = error instanceof NotFoundError
+      if (!missing && !isGatewayTimeout(error)) throw error
+    }
+  }
+  if (!missing) throw new Unconfirmed(hash)
+  return undefined
+}
+
+export async function submit(tx: Transaction): Promise<Sent> {
+  const hash = toHex(tx.hash())
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let timedOut = false
+    try {
+      const response = await horizon.submitTransaction(tx)
+      if (response.hash !== hash) throw new Error('Horizon returned a different transaction')
+    } catch (error) {
+      if (error instanceof TransactionFailedError) {
+        const { transaction, operations } = error.getResultCodes()
+        if (attempt && transaction === 'tx_bad_seq') {
+          const sent = await lookup(hash)
+          if (sent) return sent
+        }
+        throw new Rejected(hash, [transaction, ...operations])
+      }
+      if (!isGatewayTimeout(error)) throw error
+      timedOut = true
+    }
+    const sent = await lookup(hash)
+    if (sent) return sent
+    if (!timedOut) throw new Unconfirmed(hash)
+  }
+  throw new Unconfirmed(hash)
 }
 
 export const withKey = (key: Keypair): Signer => ({

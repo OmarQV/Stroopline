@@ -4,8 +4,9 @@ import { readCaseFile, writeCaseFile } from '../../engine/src/file.ts'
 import { whoCanAct } from '../../engine/src/actions.ts'
 import { request } from './words.ts'
 import type { TheftEvent } from '../../demo/theft.ts'
-import type { Signer } from '../../demo/testnet.ts'
+import { Unconfirmed, type Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf, phrase } from './dom.ts'
+import { say } from './lang.ts'
 import { Dots, type Layout } from './dots.ts'
 import type { Prompt } from './wallet.ts'
 
@@ -166,6 +167,11 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     if (current) {
       current.className = 'failed'
       now.replaceChildren(phrase('It stopped halfway', 'Se detuvo a medio camino'))
+      if (error instanceof Unconfirmed) {
+        current.append(el('p', { className: 'problem', role: 'alert' }, messageOf(error)),
+          external('https://stellar.expert/explorer/testnet/tx/' + error.hash, say('Check on Stellar Expert', 'Comprobar en Stellar Expert')))
+        return
+      }
       current.append(el('p', { className: 'problem', role: 'alert' }, `${messageOf(error)}. `, phrase(
         'Only test money was involved. Press “Try it live” to start again from zero.', 'Solo había dinero de prueba. Pulsa «Pruébalo en vivo» para empezar de cero.',
       )))

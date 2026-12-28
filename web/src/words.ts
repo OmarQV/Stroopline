@@ -118,6 +118,7 @@ export function request(action: Action, subject: Case, hash: string): string {
 
 /** What can be wrong with the transaction someone pastes, as the engine says it. */
 const PROBLEMS: [english: RegExp, spanish: string][] = [
+  [/^Could not confirm transaction (\S+) on testnet$/, 'No se pudo confirmar la transacción $1 en testnet. Comprueba su estado antes de iniciar otro caso'],
   [/^No transaction to start from$/, 'No hay ninguna transacción para empezar'],
   [/^Transaction (\S+) is not on this network$/, 'La transacción $1 no está en esta red. Revisa si es de Mainnet o de Testnet'],
   [/^Transaction (\S+) failed, so it moved nothing$/, 'La transacción $1 falló, así que no movió nada'],

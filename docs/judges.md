@@ -19,7 +19,7 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 |---|---|
 | `npm ci` | It ends without errors |
 | `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the three pages |
-| `npm test` | 89 offline tests pass |
+| `npm test` | 93 offline tests pass, including recovery after HTTP 504 |
 | `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 payments for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |
 | `npm run case:save mercado-bitcoin mb.case.json` | A case file and its SHA-256 |
