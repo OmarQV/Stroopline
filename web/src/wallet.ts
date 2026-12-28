@@ -1,6 +1,6 @@
 /** Signs with the browser extension of the person. The key never leaves it. */
 import { signMessage, signTransaction } from '@stellar/varial-sdk'
-import { TransactionBuilder } from '@stellar/stellar-sdk'
+import { verifiedEnvelope } from '../../demo/signed.ts'
 import { horizon, NETWORK, submit, type Signer } from '../../demo/testnet.ts'
 import { isSignatureValid, messageFor, type CaseSignature } from '../../engine/src/index.ts'
 import { ask, connect, network } from './connect.ts'
@@ -37,8 +37,14 @@ export async function victimWithWallet(prompt: Prompt): Promise<Signer> {
     async send(tx) {
       const signed = await prompt('Approve this transaction in your wallet, on Test Net. It only moves test money.', 'Aprueba esta transacción en tu cartera, en Test Net. Solo mueve dinero de prueba.', () =>
         ask(signTransaction(tx.toXDR(), { networkPassphrase: NETWORK, address })))
-      const transaction = TransactionBuilder.fromXDR(signed.signedTxXdr, NETWORK)
-      if (!('source' in transaction)) throw new Error('The wallet changed the transaction')
+      if (await network() !== NETWORK) throw new Said(say('Switch back to Test Net.', 'Vuelve a Test Net.'))
+      let transaction
+      try {
+        transaction = verifiedEnvelope(tx, signed.signedTxXdr, address)
+      } catch {
+        throw new Said(say('The transaction or signature did not match. Nothing sent.',
+          'La transacción o la firma no coincide. No se envió nada.'))
+      }
       return submit(transaction)
     },
     signCase: (hash) => prompt('Sign the case in your wallet. A signed message moves no money.', 'Firma el caso en tu cartera. Un mensaje firmado no mueve dinero.', () => signCase(hash, address)),
