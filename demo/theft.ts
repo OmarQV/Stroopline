@@ -2,7 +2,7 @@
 import { Asset, AuthClawbackEnabledFlag, AuthRevocableFlag, Claimant, Keypair, Operation } from '@stellar/stellar-sdk'
 import { buildCase, checkFile, formatStroops, fromHex, hashCase, toHex, whoCanAct, type Case, type CaseFile } from '../engine/src/index.ts'
 import { amount } from '../engine/src/report.ts'
-import { matchRecord, openRegistry, send } from './registry.ts'
+import { matchRecord, openRegistry, REGISTRY, SEP58_REGISTRY, send } from './registry.ts'
 import { build, horizon, ledgerReady, NETWORK, prepare, Rejected, withKey, type Signer } from './testnet.ts'
 
 export const STOLEN = '1000', MOVED = '900', DEPOSITED = '100', ORDER = 'order 48151', DOLLAR = 'TESTUSD'
@@ -40,7 +40,7 @@ function must(condition: unknown, otherwise: string): asserts condition {
 }
 
 /** Runs it, and stops at the first thing that is not as expected. Without a victim it creates one. */
-export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
+export async function* runTheft(own?: Signer, registryId: typeof REGISTRY | typeof SEP58_REGISTRY = REGISTRY): AsyncGenerator<TheftEvent> {
   const did = (what: Happened, { hash }: { hash: string }): TheftEvent => ({ kind: 'transaction', what, hash })
   // Disposable accounts. Their keys live only while this runs.
   const issuerKey = Keypair.random(), thiefKey = Keypair.random(), hideoutKey = Keypair.random(), exchangeKey = Keypair.random()
@@ -52,7 +52,11 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   await horizon.friendbot(issuer.address).call()
   const setup = await build(issuer.address, [
     Operation.setOptions({ setFlags: AuthRevocableFlag | AuthClawbackEnabledFlag }),
-    ...[...(own ? [] : [victim]), thief, hideout, exchange].map(({ address }) => Operation.createAccount({ destination: address, startingBalance: '20' })),
+    // The first open also extends the instance TTL. Leave room for rent and the
+    // trustline reserve on the disposable reporter. Never fund a user's wallet.
+    ...[...(own ? [] : [victim]), thief, hideout, exchange].map(({ address }) => Operation.createAccount({
+      destination: address, startingBalance: address === victim.address ? '100' : '20',
+    })),
     ...[thief, hideout, exchange].map(({ address }) => Operation.changeTrust({ asset: dollar, source: address })),
     // SEP-29: this account asks for a memo with every payment, as exchanges do.
     Operation.manageData({ name: 'config.memo_required', value: '1', source: exchange.address }),
@@ -97,7 +101,7 @@ export async function* runTheft(own?: Signer): AsyncGenerator<TheftEvent> {
   yield { kind: 'note', about: 'forged', text: 'A copy with one stroop more and a new hash: its signature is not valid', value: '' }
 
   yield { kind: 'step', step: 'open' }
-  const registry = await openRegistry()
+  const registry = await openRegistry(registryId)
   const report = {
     reporter: victim.address, case_hash: fromHex(hash), asset: dollar.contractId(NETWORK), account: target.account, responder: issuer.address,
   }

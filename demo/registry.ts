@@ -5,6 +5,8 @@ import type { CaseFile } from '../engine/src/file.ts'
 import { NETWORK, RPC_URL, rpcReady, SECONDS_TO_SIGN, type Sent, type Signer } from './testnet.ts'
 
 export const REGISTRY = 'CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC'
+// The reproduction exercise has separate state. All ordinary case lookups use REGISTRY.
+export const SEP58_REGISTRY = 'CA5JNZUM2FQO4YMUJPNYFXB26O2HJJKTHLMR4BLRJOFTP4ZS6H35CU7S'
 
 type Prepared<T> = Promise<contract.AssembledTransaction<contract.Result<T>>>
 type Method<Args, T> = (args: Args, options: contract.MethodOptions) => Prepared<T>
@@ -78,7 +80,8 @@ interface Registry {
 }
 
 /** Reads the methods from the deployed contract itself. */
-export const openRegistry = () => contract.Client.from<Registry>({ contractId: REGISTRY, networkPassphrase: NETWORK, rpcUrl: RPC_URL })
+export const openRegistry = (contractId: typeof REGISTRY | typeof SEP58_REGISTRY = REGISTRY) =>
+  contract.Client.from<Registry>({ contractId, networkPassphrase: NETWORK, rpcUrl: RPC_URL })
 
 /** The case with this id, or null if there is none. Nobody has to sign. */
 export async function findCase(id: string): Promise<RegisteredCase | null> {
