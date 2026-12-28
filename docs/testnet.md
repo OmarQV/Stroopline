@@ -9,6 +9,8 @@
 
 ## Reading the outcome
 
+The **Recovery bundle** in the lab and the CLI's `.recovery.json` both carry the original file, testnet case ID and payment references. Import it into **Check a case** on another device to verify the handoff. The [optional name registration](registry.md) is a separate operation and is never run by the lab.
+
 The transactions below are historical runs. In a fresh run, select **Open this case and check it** in the same tab. The signed snapshot predates the return. The report looks up the later issuer payment independently. A successful lookup shows **900 returned, 100 outstanding**. Closing the registry entry records the end of the workflow. Testnet resets can remove earlier transactions.
 
 ## One whole case

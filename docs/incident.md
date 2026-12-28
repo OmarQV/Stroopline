@@ -28,4 +28,21 @@ In **Report**, paste the return transaction and select **Check payment**. Only s
 
 In the lab, opening the completed case in the same tab supplies the payment hash. Expect 900 returned and 100 outstanding if the ledger lookup succeeds. At the end of the lab, **Copy request for the remaining 100** prepares the service request without sending it. A closed registry entry or a freeze alone never adds a payment. The original trace can also contain funds already returned.
 
-**Download report** saves a standalone HTML document. Open it offline or print to PDF. It includes addresses, payments and potentially sensitive memos. Share only through an authorized channel. Preserve the JSON and payment references separately. Reopening a report does not restore the session. Closing the tab can discard linked receipts.
+## Hand off a recovery
+
+1. Select **Recovery bundle** in the lab or the report. The portable JSON contains the original case, including its signature if present, and up to 25 distinct transaction hashes. Testnet bundles can also include a registry ID.
+2. In another browser open **Check a case** and select the downloaded file. Check the signature, reporter and ledger replay independently. The cover and linked references are unsigned. The cover cannot supply balances or payment times.
+3. Wait for receipt checks. Lookups that fail stay visible and excluded from the totals. Use **Retry** or **Remove**. Verify intent with the operator even for a successful transfer. Export again after changes.
+4. Select **Download PDF** or **HTML** for a readable snapshot. Both contain addresses and potentially sensitive memos. Share through an authorized channel. Keep the JSON for independent verification.
+
+## Read the timeline
+
+The first reported movement starts the UTC clock. Service arrivals come from the case. Later payments use the transaction time on Horizon. A linked testnet record must match the signed file hash, victim signer, holding and derived Stellar Asset Contract. Only an exact responder and issuer match is called issuer acknowledgement. The freeze confirmation can occur later than the freeze. A lab run measures an automated demonstration.
+
+**Check current CAP-77 sources** compares the current setting returned by the available RPC providers. The report records the observation time, responding hosts and ledgers. A single response does not establish agreement. Differences can reflect a change between ledgers. This optional observation never replaces signed case data.
+
+## Review addresses
+
+Compare the full addresses in the detail panel, especially when the first five and last four characters match another address in this case. This warning is a visual aid and makes no claim about ownership or intent.
+
+Bridge names are annotations for exact contract addresses in traced movements and contract data. The sources are [Circle deployments](https://developers.circle.com/cctp/references/stellar-contracts), [Stellar USDT0 and LayerZero](https://developers.stellar.org/docs/tokens/usdt0-layerzero) and the [LayerZero testnet endpoint](https://docs.layerzero.network/v2/deployments/chains/stellar-testnet). An invocation without a visible address can be missed. Confirm the message and destination independently.

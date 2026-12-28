@@ -50,14 +50,14 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 
 - Read the [operator guide](incident.md) before sharing a report. The downloadable HTML is a summary. Verify the case JSON and the payment references separately.
 - A linked receipt shows a later payment in the original asset to a reported victim. It cannot establish intent. The tracker excludes indirect transfers, swaps and unrelated assets. It groups original amounts by asset across victims.
-- The browser remembers receipt references within the tab and rechecks them when the case is opened. A failed lookup can leave the total incomplete. There is no shared case database, Telegram bot or webhook service.
+- The browser remembers edits within the tab. Transfer the recovery bundle before closing it. Later references are unsigned and can be omitted or replaced. Reopening checks payments on the network, not intent or completeness. There is no shared case database, Telegram bot or webhook service.
 - Version 2 files retain their original hash and replay format. Trace again to obtain the version 3 review fields and an eligible draft.
 
 ## The registry contract
 
 - Testnet only, and not audited.
 - Anyone can open a case about any account. It records who reported and when, not that the report is true.
-- Any contract can say that it is an asset. Compute the address from the asset code and issuer, and compare.
+- The reporter chooses a contract and responder. The registry itself allows arbitrary addresses. The app and MCP independently derive the reserved asset address from code, issuer and network. A standalone lookup uses the contract name only as a candidate. Even a verified address does not establish brand identity, ownership or the truth of a report.
 - A freeze can be undone later. The record says what the asset answered at that moment.
 - Records are kept for 120 days after the last write, and can be restored after that.
 
