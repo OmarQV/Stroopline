@@ -6,6 +6,7 @@ import { findCase } from '../../demo/registry.ts'
 import {
   buildCase, checkFile, FixtureSource, hashCase, HorizonSource, hashesIn, readCaseFile, recheck, theftIn, toHex, type Case, type Network, type TraceInput,
 } from '../../engine/src/index.ts'
+import { evidence } from './evidence.ts'
 import { caseView } from './case-view.ts'
 import { connected } from './connect.ts'
 import { el, external, find, loading, messageOf, Said } from './dom.ts'
@@ -50,7 +51,7 @@ function thefts(current: string): HTMLElement[] {
 }
 const check = (state: 'yes' | 'no' | 'open', text: string) => el('li', { className: state }, text)
 
-async function openFile(contents: string): Promise<(Node | string)[]> {
+async function openFile(contents: string, labPayment?: string): Promise<(Node | string)[]> {
   const file = readCaseFile(contents)
   const { hashMatches, signature, signedByVictim } = await checkFile(file)
   const checks = el('ul', { className: 'checks' },
@@ -60,6 +61,8 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
         : signedByVictim ? check('yes', say('Signed with the key of the account that lost the money', 'Firmado con la clave de la cuenta que perdió el dinero'))
           : check('no', say(`Signed with the key of another account: ${file.signature!.account}`, `Firmado con la clave de otra cuenta: ${file.signature!.account}`)),
   )
+  const notice = el('section', { className: 'notice' }, el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks)
+  if (!hashMatches || signature === 'invalid') return [notice]
   const ledger = check('open', say(`Repeating it on ${file.case.network}, from public data`, `Repitiéndolo en ${file.case.network}, con datos públicos`))
   checks.append(ledger)
   HorizonSource.open(file.case.network, file.case.asOfLedger).then((source) => recheck(source, file.case)).then(({ differences, changes }) => {
@@ -75,7 +78,7 @@ async function openFile(contents: string): Promise<(Node | string)[]> {
       ))),
     )
   }, (error) => ledger.replaceWith(check('open', `${say('Could not repeat it', 'No se pudo repetir')}. ${messageOf(error)}`)))
-  return [el('section', { className: 'notice' }, el('h2', {}, say('Can you trust this file?', '¿Puedes confiar en este archivo?')), checks), await caseView(file, [], thefts(''))]
+  return [notice, await caseView(file, [], thefts(''), labPayment)]
 }
 
 /** What the engine says about a change, for the Spanish page. */
@@ -97,6 +100,7 @@ async function registered(id: string): Promise<Node[]> {
       at(say('Acknowledged by the issuer', 'Recibido por el emisor'), acknowledged_at),
       at(say('Freeze confirmed by the asset itself', 'Congelamiento confirmado por el propio activo'), freeze_confirmed_at),
       at(say('Closed', 'Cerrado'), closed_at)),
+    status.tag === 'Closed' && el('p', {}, say('Closed by the reporter. Check the payment separately for a refund.', 'Cerrado por el denunciante. Comprueba la devolución en su transacción.')),
     el('p', { className: 'small hash' }, `${say('SHA-256 of the case', 'SHA-256 del caso')}: ${toHex(case_hash)}`),
   )]
 }
@@ -164,6 +168,11 @@ function open(): void {
     output.replaceChildren()
     checking.hidden = false
     again = () => {}
+    const proof = find('#demo-proof')
+    if (!proof.childElementCount) {
+      void fetch(aquarius).then(r => r.json()).then(data => buildCase(new FixtureSource(data), cases.aquarius.input))
+        .then(evidence).then(node => proof.replaceChildren(node)).catch(error => { proof.textContent = messageOf(error) })
+    }
   } else if (network === 'mainnet' || network === 'testnet') {
     follow(network, async (source) => {
       const hashes = hashesIn(transactions ?? '')
@@ -173,10 +182,10 @@ function open(): void {
   } else if (address === 'mine') {
     const saved = sessionStorage.getItem('case')
     if (!saved) return void show(() => '', async () => [el('p', { className: 'empty' }, say('Run the live theft in the lab to get a case here.', 'Ejecuta el robo en vivo del laboratorio para tener un caso aquí.'))])
-    const { contents, caseId } = JSON.parse(saved) as { contents: string; caseId: string }
+    const { contents, caseId, returned } = JSON.parse(saved) as { contents: string; caseId: string; returned?: string }
     void show(() => say('Reading the case', 'Leyendo el caso'), async () => {
-      const [registry, [trust, view]] = await Promise.all([registered(caseId), openFile(contents)])
-      return [el('div', { className: 'notices' }, ...registry, trust!), view!]
+      const [registry, [trust, view]] = await Promise.all([registered(caseId).catch(error => [el('p', { className: 'problem' }, messageOf(error))]), openFile(contents, returned)])
+      return [el('div', { className: 'notices' }, ...registry, trust!), ...(view ? [view] : [])]
     })
   } else {
     const name = Object.hasOwn(SAVED, address) ? address as keyof typeof SAVED : 'aquarius'

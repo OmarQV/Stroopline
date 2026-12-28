@@ -1,3 +1,4 @@
+import { impact, incident } from './incident.ts'
 import cases from '../../fixtures/cases.json'
 import { hashCase, proposeFreeze, whoCanAct, writeCaseFile, type Action, type Case, type CaseFile } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
@@ -74,8 +75,8 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
     otherMoney !== null && otherMoney > 0n && el('p', {}, otherMoneyIn(otherMoney)),
     payments.length > 0 && el('details', {},
       el('summary', {}, `${counted(payments.length, 'payment', 'pago')} ${say('to look up', 'por buscar')}`),
-      table(utc(), say('Time|Whole payment|Of it, reported|Memo|Transaction', 'Hora|Pago completo|De eso, reportado|Memo|Transacción').split('|'), payments.map(({ at, stroops: reported, paid, memo, tx }) =>
-        [when(at), amount(paid), amount(reported), memo ?? say('none', 'ninguno'), tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
+      table(utc(), say('Time|Whole payment|Of it, reported|Memo|Operation|Transaction', 'Hora|Pago completo|De eso, reportado|Memo|Operación|Transacción').split('|'), payments.map(({ at, stroops: reported, paid, memo, tx, operation }) =>
+        [when(at), amount(paid), amount(reported), memo ?? say('none', 'ninguno'), operation ?? '—', tx ? external(`${explorer(subject)}/tx/${tx}`, short8(tx)) : ''])),
     ),
     step !== 'none' && step !== 'frozen-by-vote' && copier(say('Copy the request', 'Copiar la solicitud'), () => request(action, subject, hash)),
   )
@@ -89,7 +90,12 @@ const short8 = (hash: string) => `${hash.slice(0, 8)}…`
 /** For the money that no issuer can freeze: what the validators of the network would vote on. */
 function proposal(subject: Case, hash: string): HTMLElement[] {
   const draft = proposeFreeze(subject, hash)
-  if (!draft) return []
+  const candidates = whoCanAct(subject).filter(a => a.who === 'validators')
+  const review = [...new Set(candidates.map(a => a.account))].map(account => impact(subject, account))
+  if (!draft) return subject.network === 'mainnet' && review.length ? [
+    el('h2', {}, say('No automatic draft', 'Sin borrador automático')),
+    el('p', {}, say('Review the amount and history before considering a vote.', 'Revisa el importe y el historial antes de considerar un voto.')), ...review,
+  ] : []
   const voted = Object.values(cases).map((known) => ('voted' in known ? known.voted : null)).find((vote) => vote?.entry === draft.entry)
   return [
     el('h2', {}, say('For Stellar’s validators', 'Para los validadores de Stellar')),
@@ -97,6 +103,10 @@ function proposal(subject: Case, hash: string): HTMLElement[] {
       `No issuer can freeze XLM, but the validators of the network can, by a vote. This case gives them ${draft.accounts.length === 1 ? 'one account' : `${draft.accounts.length} accounts`}:`,
       `Ningún emisor puede congelar XLM, pero los validadores de la red sí, con un voto. Este caso les da ${draft.accounts.length === 1 ? 'una cuenta' : `${draft.accounts.length} cuentas`}:`,
     )),
+    el('p', { className: 'small' }, say(
+      'A draft skips accounts with unknown creation or at least 30 days of history. This is a review policy. Verify all balances before acting.',
+      'El borrador excluye cuentas sin creación verificable o con 30 días o más de antigüedad. Es un criterio de revisión. Comprueba todos los saldos antes de actuar.')),
+    ...review,
     el('ul', {}, ...draft.accounts.map((account) => el('li', {}, accountLink(subject, account)))),
     voted ? el('p', {}, say('It is the same setting, byte for byte, that they voted for in ', 'Es el mismo ajuste, byte por byte, que votaron en '), external(voted.url, voted.name), '.')
       : el('p', {}, say('A freeze by vote is exceptional. A person has to finish the proposal, sign it and defend it.', 'Un congelamiento por voto es algo excepcional. Una persona tiene que terminar la propuesta, firmarla y defenderla.')),
@@ -119,7 +129,7 @@ function passing(subject: Case, node: GraphNode, edges: GraphEdge[]): HTMLElemen
 }
 
 /** The whole case on one screen. `around` goes before the sections, and `about` says where it comes from. */
-export async function caseView(file: CaseFile, about: (Node | string)[] = [], around: Node[] = []): Promise<HTMLElement> {
+export async function caseView(file: CaseFile, about: (Node | string)[] = [], around: Node[] = [], labPayment?: string): Promise<HTMLElement> {
   const { case: subject } = file
   // Never the hash the file claims.
   const hash = await hashCase(subject)
@@ -144,6 +154,7 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
   const draft = proposal(subject, hash), watch = watchView(subject)
   const sections: [text: string, view: HTMLElement][] = [
     [say('Map', 'Mapa'), map.element],
+    [say('Report', 'Informe'), incident(file, hash, labPayment)],
     [say('Every step', 'Cada paso'), el('div', { className: 'page' },
       el('p', {}, say('Taken from ', 'Salió de '), ...subject.input.victims.flatMap((victim, index) => [index ? ', ' : '', accountLink(subject, victim)]), say(', first received by ', ', lo recibió primero '), accountLink(subject, subject.input.receiver), say(`, from ${when(subject.input.since)} UTC.`, `, desde ${when(subject.input.since)} UTC.`)),
       el('p', { className: 'hash' }, `${say('SHA-256 of the case', 'SHA-256 del caso')} ${hash}`),
@@ -164,7 +175,7 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
     tabs[index]!.ariaPressed = String(index === chosen)
   })
   const tabs = sections.map(([text], index) => el('button', { type: 'button', onclick: () => show(index) }, text))
-  show(0)
+  show(labPayment ? 1 : 0)
 
   const assets = [...new Set([...actions.map(({ asset }) => asset), ...subject.balances.map(({ asset }) => asset)])]
   const total = el('div', { className: 'total' }, balance(subject, assets[0]!))

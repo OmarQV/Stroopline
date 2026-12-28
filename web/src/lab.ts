@@ -104,7 +104,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     mode.replaceChildren(phrase('Live on Stellar testnet', 'En vivo en la testnet de Stellar'))
     if (stage.getBoundingClientRect().top > innerHeight / 2) stage.scrollIntoView()
 
-    let contents = '', name = '', caseId = ''
+    let contents = '', name = '', caseId = '', returned = ''
     for await (const event of runTheft(victim)) {
       if (event.kind === 'step') {
         current?.classList.replace('now', 'done')
@@ -113,6 +113,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         const { en, es } = (item.firstElementChild as HTMLElement).dataset
         now.replaceChildren(phrase(en!, es!))
       } else if (event.kind === 'transaction') {
+        if (event.what === 'returned') returned = event.hash
         SHOW[event.what]?.()
         const link = external(`https://stellar.expert/explorer/testnet/tx/${event.hash}`, '')
         link.append(phrase(...TRANSACTIONS[event.what]))
@@ -130,8 +131,19 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         current!.classList.replace('now', 'done')
         now.replaceChildren(phrase('Done: 900 of the 1000 are back with the victim', 'Listo: 900 de los 1000 volvieron a la víctima'))
         // The map opens it from here. It stays in this tab.
-        sessionStorage.setItem('case', JSON.stringify({ contents, caseId }))
+        sessionStorage.setItem('case', JSON.stringify({ contents, caseId, returned }))
         const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
+        const { readCaseFile, whoCanAct } = await import('../../engine/src/index.ts')
+        const { request } = await import('./words.ts')
+        const file = readCaseFile(contents)
+        const deposit = whoCanAct(file.case).find(a => a.step === 'locate-orders' && a.who === 'service')
+        const claim = action(phrase('Copy request for the remaining 100', 'Copiar solicitud por los 100 pendientes'), async () => {
+          if (!deposit) return
+          await navigator.clipboard.writeText(request(deposit, file.case, file.hash))
+          claim.querySelector('button')!.replaceChildren(phrase('Copied', 'Copiado'))
+        }, 'quiet')
+        const proof = external('https://stellar.expert/explorer/testnet/tx/' + returned, '')
+        proof.append(phrase('View the return payment', 'Ver la transacción de devolución'))
         result.replaceChildren(
           el('h2', {}, phrase('900 of the 1000 are back with the victim', '900 de los 1000 volvieron a la víctima')),
           el('p', {}, phrase(
@@ -142,7 +154,8 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
             'One program played every part, so these seconds say nothing about how fast a real issuer answers.',
             'Un solo programa hizo todos los papeles, así que estos segundos no dicen cuánto tarda un emisor real.',
           )),
-          el('div', { className: 'actions' }, open, action(phrase('Download it', 'Descargarlo'), async () => download(name, contents), 'quiet')),
+          el('p', {}, proof),
+          el('div', { className: 'actions' }, open, deposit ? claim : '', action(phrase('Download it', 'Descargarlo'), async () => download(name, contents), 'quiet')),
         )
       }
       // On a low screen the list scrolls by itself, so the step that is happening stays in sight.

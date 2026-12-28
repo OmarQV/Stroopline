@@ -1,5 +1,5 @@
 /** The YieldBlox theft, told by the same dots while the person scrolls. */
-import { find } from './dom.ts'
+import { find, phrase } from './dom.ts'
 import { Dots, type Layout } from './dots.ts'
 import { SHARES, type State } from './words.ts'
 
@@ -29,19 +29,28 @@ const apart = () => ranges.forEach(({ name, range }) => dots.send(range, name, {
 const CHAPTERS: Record<string, () => void> = {
   taken: () => { together(); dots.colour([0, 1000], 'moving') },
   followed: () => { apart(); dots.colour([0, 1000], 'moving') },
-  actors: () => { apart(); ranges.forEach(({ name, range }) => dots.colour(range, ACTORS[name])) },
+  actors: () => { if (picture.dataset.chapter !== 'followed') apart(); ranges.forEach(({ name, range }) => dots.colour(range, ACTORS[name])) },
   balanced: () => { together(); ranges.forEach(({ name, range }) => dots.colour(range, ACTORS[name])) },
 }
 
-const watcher = new IntersectionObserver((entries) => {
-  for (const { isIntersecting, target } of entries) {
-    const chapter = (target as HTMLElement).dataset.chapter!
-    if (!isIntersecting || picture.dataset.chapter === chapter) continue
-    picture.dataset.chapter = chapter
-    CHAPTERS[chapter]!()
-  }
-}, { rootMargin: '-55% 0px -45% 0px' })
-for (const article of document.querySelectorAll('[data-chapter]')) if (article.matches('article')) watcher.observe(article)
+const chapters = [...document.querySelectorAll<HTMLElement>('article[data-chapter]')]
+const titles: Record<string, [string, string]> = {
+  taken: ['01 / Outflow', '01 / Salida'], followed: ['02 / Destinations', '02 / Destinos'],
+  actors: ['03 / Who can act', '03 / Responsables'], balanced: ['04 / Balance', '04 / Cuadre'],
+}
+function followScroll() {
+  const stacked = chapters[0]!.getBoundingClientRect().left < picture.getBoundingClientRect().right
+  const line = stacked ? Math.min(innerHeight * 0.85, (picture.offsetHeight + innerHeight) / 2) : innerHeight / 2
+  const current = chapters.find(article => article.getBoundingClientRect().bottom > line) ?? chapters.at(-1)!
+  const chapter = current.dataset.chapter!
+  if (picture.dataset.chapter === chapter) return
+  find('#phase').replaceChildren(phrase(...titles[chapter]!))
+  CHAPTERS[chapter]!()
+  picture.dataset.chapter = chapter
+}
+window.addEventListener('scroll', followScroll, { passive: true })
+window.addEventListener('resize', followScroll)
+followScroll()
 
 // The line of the day is drawn once, when it comes into view.
 const day = find('#day')

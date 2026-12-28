@@ -1,6 +1,6 @@
 import aquarius from '../../fixtures/aquarius.json?url'
 import cases from '../../fixtures/cases.json'
-import { buildCase, FixtureSource, hashCase, whoCanAct } from '../../engine/src/index.ts'
+import { buildCase, FixtureSource, whoCanAct } from '../../engine/src/index.ts'
 import { badgeOf } from './badge.ts'
 import { el, find, messageOf, phrase } from './dom.ts'
 import { graphView } from './graph-view.ts'
@@ -8,6 +8,7 @@ import { say, spoken } from './lang.ts'
 import { cloth, isStill, nameInDots, sea, setStill } from './scenery.ts'
 import { onSearch } from './shell.ts'
 import { code, nameOf, STATE_OF, tidy, who } from './words.ts'
+import { evidence } from './evidence.ts'
 import './story.ts'
 
 onSearch((address) => location.assign(`./app.html#${address}`))
@@ -29,17 +30,13 @@ write()
 const map = find('#map')
 try {
   const subject = await buildCase(new FixtureSource(await (await fetch(aquarius)).json()), cases.aquarius.input)
-  // The same case with the next ledger instead of its own.
-  const [hash, changed] = await Promise.all([subject, { ...subject, asOfLedger: subject.asOfLedger + 1 }].map(hashCase))
-  const line = (state: 'yes' | 'no', text: string, value: string) => el('li', { className: state }, text, el('span', { className: 'hash' }, value))
   const draw = () => {
     map.replaceChildren(graphView(subject, () => {}).element)
     find('#actors').replaceChildren(...whoCanAct(subject).map(({ step, stroops, asset, name, account }) =>
       el('li', {}, badgeOf(STATE_OF[step]), el('span', {}, el('b', {}, name ?? who(account)), nameOf(STATE_OF[step])), el('span', { className: 'much' }, `${tidy(stroops).split('.')[0]} ${code(asset)}`))))
-    find('#proof').replaceChildren(el('ul', { className: 'checks' },
-      line('yes', say('The case of this theft', 'El caso de este robo'), hash!), line('no', say('The same one with a single number changed', 'El mismo, con un solo número cambiado'), changed!)))
   }
   draw()
+  find('#proof').replaceChildren(await evidence(subject))
   addEventListener('language', draw)
 } catch (error) {
   map.replaceChildren(el('p', { className: 'problem' }, messageOf(error)))

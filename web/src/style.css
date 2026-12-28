@@ -457,3 +457,34 @@ canvas { display: block; width: 100%; }
   @view-transition { navigation: none; }
   .graph:not(.playing) .bead { display: none; }
 }
+
+/* The incident report uses the same colour roles as the map. */
+.proof-demo { padding: 0.85rem; min-width: 0; overflow-wrap: anywhere; }
+#demo-proof { border-top: 1px solid var(--line); }
+#demo-proof .proof-demo { padding-inline: 0; }
+.evidence { display: grid; margin: 0.45rem 0 0.75rem; gap: 0.3rem; font-size: 0.84rem; }
+.evidence .hash { font: 0.75rem var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+.proof .evidence .checks { display: block; padding: 0; margin: 0; }
+.proof-demo button { width: 100%; }
+.incident, .impact { overflow-wrap: anywhere; }
+.incident > .action { margin-bottom: 1rem; }
+.incident .search { margin: 0.7rem 0; }
+.incident .receipts .actions { align-items: center; }
+.briefing { margin-top: 1.2rem; overflow-wrap: anywhere; }
+.briefing code { display: block; font-size: 0.78rem; }
+.briefing .recovery h3 { line-height: 1.35; }
+.briefing h3 { margin: 1rem 0 0.45rem; }
+.briefing section { border-top: 1px solid var(--line); padding-block: 0.8rem; }
+.briefing section p, .impact p { margin: 0.3rem 0; }
+.briefing .recovery, .impact { margin: 0.8rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; }
+.recovery h3 { margin-top: 0.25rem; }
+.recovery meter { display: block; width: 100%; accent-color: var(--dot-returned); }
+.recovery strong { color: var(--dot-service); }
+.impact strong { color: var(--link); }
+.tabs { flex-wrap: wrap; max-width: 100%; }
+@media (max-width: 40rem) {
+  .tabs button { min-height: 2.4rem; flex: 1 0 29%; }
+  .incident .search { flex-wrap: wrap; }
+  .incident .search input { flex-basis: 100%; }
+  .incident .search button { width: 100%; }
+}
