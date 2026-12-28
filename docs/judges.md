@@ -1,11 +1,15 @@
 # Guide for judges
 
-## Two minutes, nothing to install
+## Browser walkthrough
 
-1. Open [stroopline.vercel.app](https://stroopline.vercel.app/) and press **Try it live**. In about a minute, 1,000 test dollars are stolen, followed, frozen and returned on testnet. Each step links to its transaction.
-2. Open [the YieldBlox case](https://stroopline.vercel.app/app.html#yieldblox): a real theft of February 2026, followed through eight accounts, with 0 unexplained. **Replay** shows the money in the order it moved, and any account can be chosen. Under **Vote** is the setting the validators voted on to freeze it, byte for byte.
-3. Under **Watch**, press **Watch these accounts**: it looks at the live ledger every 20 seconds.
-4. Under **Check a case**, at the side, paste this case number: `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`. It is a case [signed by a person with their own wallet](testnet.md#signed-with-a-wallet).
+1. On the [home page](https://stroopline.vercel.app/), try **Change one stroop** and restore the original. The disposable key signs a sample. Both the content hash and signature checks should fail on the edited copy.
+2. [Open YieldBlox](https://stroopline.vercel.app/app.html#yieldblox). Replay eight accounts. Check the 17 ChangeNow payments and their operation references in **Report**. Download the HTML brief. In **Vote**, compare account age, other balances and the XDR with SLP-0006. **Watch** polls while open.
+3. [Run the lab](https://stroopline.vercel.app/lab.html) without a wallet. Follow the Soroban confirmation and rejected spend. Choose **Open this case and check it** in the same tab. After the payment lookup, **Report** should show **900 of 1,000 returned, 100 outstanding** at the simulated exchange. The closed registry case and the payment are separate observations.
+4. In **Check a case**, look up `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`, a [case signed with a wallet](testnet.md#signed-with-a-wallet). Testnet resets can remove older records. Use the fresh lab case if needed.
+
+In the [Aquarius case](https://stroopline.vercel.app/app.html#aquarius), compare the NearIntents deposit of 236,626.4056416 XLM with the 143,116.6142139 XLM attributed to the incident under FIFO. Support can use the full amount to locate the deposit.
+
+If public services are slow, use the saved examples and offline tests. [Operator guide](incident.md) covers the evidence, payment and freeze checks.
 
 ## On your computer
 
@@ -13,9 +17,10 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 
 | Command | What you should see |
 |---|---|
-| `npm install` | It ends without errors |
-| `npm test` | 79 tests pass, offline |
-| `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 memos for ChangeNow, 0 unexplained |
+| `npm ci` | It ends without errors |
+| `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the three pages |
+| `npm test` | 89 offline tests pass |
+| `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 payments for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |
 | `npm run case:save mercado-bitcoin mb.case.json` | A case file and its SHA-256 |
 | `npm run case:verify mb.case.json` | The live ledger gives the same case. Change one digit and it fails |
@@ -56,6 +61,8 @@ To use it from an AI agent, see [`mcp`](../mcp).
 | How stolen money is followed and balanced | [`engine/src/trace.ts`](../engine/src/trace.ts) |
 | Who can act, and how sure that is | [`engine/src/actions.ts`](../engine/src/actions.ts) |
 | How a theft is read from its transactions | [`engine/src/start.ts`](../engine/src/start.ts) |
+| Payment checks and freeze review | [`recovery.ts`](../engine/src/recovery.ts), [`review.ts`](../engine/src/review.ts), [tests](../engine/test/review.test.ts) |
+| Report and tamper sample | [`incident.ts`](../web/src/incident.ts), [`evidence.ts`](../web/src/evidence.ts) |
 | How the vote is drafted | [`engine/src/proposal.ts`](../engine/src/proposal.ts), [`engine/src/vote.ts`](../engine/src/vote.ts) |
 | How a case is repeated from the ledger | [`engine/src/recheck.ts`](../engine/src/recheck.ts) |
 | How the contract confirms a freeze | [`contracts/case-registry/src/lib.rs`](../contracts/case-registry/src/lib.rs) |

@@ -7,6 +7,10 @@
 | Deployment | [`68967438…`](https://stellar.expert/explorer/testnet/tx/689674384fb8ce22116ca81898a9bdca59808305f1cc57008369f5d82074fd4e) |
 | SHA-256 of the code | `46bfd1f077694f831a81cd39a3277cb2cf5a8cc72717aafb8e432774f7d8e02b` |
 
+## Reading the outcome
+
+The transactions below are historical runs. In a fresh run, select **Open this case and check it** in the same tab. The signed snapshot predates the return. The report looks up the later issuer payment independently. A successful lookup shows **900 returned, 100 outstanding**. Closing the registry entry records the end of the workflow. Testnet resets can remove earlier transactions.
+
 ## One whole case
 
 Written by `npm run demo` on 26 December 2026. Run it again and you get your own.

@@ -4,16 +4,18 @@ Three static pages. There is no server: they ask public Stellar servers for ledg
 
 | Page | What it does |
 |---|---|
-| `index.html` | Says what this is, with a real theft on the first screen |
+| `index.html` | Starts with the transaction form, followed by the Aquarius map and the YieldBlox walkthrough |
 | `app.html` | Follows stolen money, shows, signs and watches a case, drafts a freeze by vote, checks a file from someone else, and looks up the registry |
 | `lab.html` | Runs the staged theft of [`demo`](../demo) live |
 
-Every case has its own address in `app.html`, so it can be shared: `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, or `#mainnet=` and the transactions of any other theft.
+Public examples and transaction searches can be linked in `app.html` using `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, or `#mainnet=` and the transactions of any other theft. Local files and the lab route `#mine` rely on local data. Share the original case separately. Read the [operator guide](../docs/incident.md).
 
 | File | Job |
 |---|---|
 | `src/shell.ts` | What the pages share: the search, the language, light or dark, and the wallet |
 | `src/landing.ts` | Puts a real theft on the first page: its map, who can act, and what happens to its hash if one number changes |
+| `src/evidence.ts` | Signs a disposable sample, changes one stroop and verifies both copies |
+| `src/incident.ts` | Executive HTML report, receipt checks, tab storage and account impact |
 | `src/scenery.ts` | The moving backgrounds: a sea of dots with a stolen line running through it, a cloth, and the name in dots. Our own WebGL, without a library |
 | `src/story.ts` | Moves the dots of the first page while someone reads |
 | `src/lab.ts` | Runs the theft and moves the dots as each step reaches the ledger |

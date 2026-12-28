@@ -41,9 +41,17 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 - Only an issuer that allows it can freeze its asset, and it is their decision.
 - XLM has no issuer. Stellar's validators can freeze an account by a vote (CAP-77). It is exceptional, enough of them have to agree on the same setting, and they did it twice in 2026, for millions of XLM. Our draft makes nobody vote.
 - The draft lists the accounts where no issuer can act and at least a thousandth of the money is left. It leaves out services. A person has to check it, because a wrong freeze stops everything in that account.
-- The list of what the validators froze comes from one of three public servers. Frozen contract data is not read.
+- The list of what the validators froze comes from one of three public servers. For contracts identified in the trace, the engine matches CAP-77 contract data entries by address and reports their durability and key XDR. This does not establish the effect on a particular function, balance or payment. Snapshot coverage depends on the recorded data.
+- Automatic drafting also excludes accounts without a recorded creation and those at least 30 days old at the first reported transfer. This is a review policy. Counts cover available earlier operations only. Young accounts can also be shared. The exposure estimate covers traced balances, not every asset or the ownership of other funds.
 - Watching works while the page or the program is open, and looks every 20 seconds. It warns, it does not stop anything.
 - Nobody has to answer a case. We have not tested this with a real issuer.
+
+## Returns and evidence
+
+- Read the [operator guide](incident.md) before sharing a report. The downloadable HTML is a summary. Verify the case JSON and the payment references separately.
+- A linked receipt shows a later payment in the original asset to a reported victim. It cannot establish intent. The tracker excludes indirect transfers, swaps and unrelated assets. It groups original amounts by asset across victims.
+- The browser remembers receipt references within the tab and rechecks them when the case is opened. A failed lookup can leave the total incomplete. There is no shared case database, Telegram bot or webhook service.
+- Version 2 files retain their original hash and replay format. Trace again to obtain the version 3 review fields and an eligible draft.
 
 ## The registry contract
 
