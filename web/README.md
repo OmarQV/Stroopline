@@ -4,7 +4,7 @@ Three static pages. There is no server: they ask public Stellar servers for ledg
 
 | Page | What it does |
 |---|---|
-| `index.html` | Starts with the transaction form, followed by the Aquarius map and the YieldBlox walkthrough |
+| `index.html` | Starts with the transaction form, followed by the Aquarius map and the YieldBlox walkthrough. The footer links to the lab contract, its WASM, Stellar Expert and the separate SEP-58 build. |
 | `app.html` | Follows stolen money, shows, signs and watches a case, drafts a freeze by vote, checks a file from someone else, and looks up the registry |
 | `lab.html` | Runs the staged theft of [`demo`](../demo) live |
 

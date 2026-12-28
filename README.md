@@ -13,6 +13,15 @@ When a customer reports a theft, a wallet's support team has a transaction hash.
 
 Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) in December 2026. Mainnet access is read-only. The [Soroban registry](docs/testnet.md) runs on testnet.
 
+### Inspect the testnet contracts
+
+| Purpose | Stellar Registry | Code |
+|---|---|---|
+| Lab, case lookup and recovery files | [unverified/stroopline-case-registry](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry) | [WASM v0.1.0](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry/v/0.1.0) · [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) |
+| Reproduce the build from published source | [unverified/stroopline-case-registry-sep58](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry-sep58) | [SEP-58 recipe](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0) · [Rebuild and compare](docs/registry.md#reproduce-the-sep-58-build) |
+
+Both instances use the same contract source and keep separate case records. Two clean builds reproduced the second instance's deployed bytes. The [testnet receipts](docs/registry.md) show the freeze, rejected transfer and return. Stellar Expert source verification is a separate check and remains unconfirmed.
+
 ## Try it in the browser
 
 | Start with | What to look for |
@@ -85,7 +94,7 @@ For Aquarius, the NearIntents deposit totals **236,626.4056416 XLM**. FIFO attri
 - The report shows individual frozen contract data keys for identified contracts. A key match alone cannot establish that a payment is blocked.
 - The [incident timeline](docs/incident.md) shows UTC and elapsed time. The report distinguishes the issuer from a designated responder and the time of confirmation from the freeze itself.
 - Exact Circle CCTP and LayerZero addresses are identified by network. Investigators still need the bridge message and destination records to extend a trace.
-- [Browser checks](AGENTS.md) run against a production build. [Stellar Registry previews](docs/registry.md) simulate unsigned testnet transactions for the maintainer.
+- [Browser checks](AGENTS.md) run against a production build. [Registry checks](docs/registry.md) compare the name, owner and code with testnet.
 
 ## Structure
 

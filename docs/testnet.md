@@ -1,5 +1,7 @@
 # On Stellar testnet
 
+The lab uses the original [named instance](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry). The [SEP-58 reproduction](registry.md#reproduce-the-sep-58-build) has its own address, code hash and cases. The table below identifies the lab.
+
 | | |
 |---|---|
 | Case registry | [`CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC`](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) |
@@ -9,7 +11,9 @@
 
 ## Reading the outcome
 
-The **Recovery bundle** in the lab and the CLI's `.recovery.json` both carry the original file, testnet case ID and payment references. Import it into **Check a case** on another device to verify the handoff. The [optional name registration](registry.md) is a separate operation and is never run by the lab.
+The **Recovery bundle** in the lab and the CLI's `.recovery.json` both carry the original file, testnet case ID and payment references. Import it into **Check a case** on another device to verify the handoff. The lab uses the pinned contract address and never writes to the [naming service](registry.md).
+
+Opening a case can extend the lifetime of contract storage. The simulated victim starts with 100 test XLM from the disposable issuer to cover reserves and fees. Wallet mode never funds the selected address. Review the simulated fee in your wallet before signing.
 
 The transactions below are historical runs. In a fresh run, select **Open this case and check it** in the same tab. The signed snapshot predates the return. The report looks up the later issuer payment independently. A successful lookup shows **900 returned, 100 outstanding**. Closing the registry entry records the end of the workflow. Testnet resets can remove earlier transactions.
 

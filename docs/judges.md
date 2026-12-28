@@ -38,10 +38,13 @@ To use it from an AI agent, see [`mcp`](../mcp).
 
 ## Check it without trusting us
 
-- **The deployed contract is this code.** From `contracts/case-registry`, both commands give `46bfd1f077694f831a81cd39a3277cb2cf5a8cc72717aafb8e432774f7d8e02b`:
+- **Check the two deployments.** The [original registry](registry.md) holds the lab cases. For the separate [SEP-58 build](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0), run `node scripts/verify-sep58.ts` after `npm ci`. This reads the catalog, checks ownership and hashes the code fetched from testnet. Run `bash scripts/reproduce-sep58.sh` on Linux or WSL with Docker to reproduce that hash from the published archive. The two builds intentionally have different hashes. The SEP-58 recipe is publisher-supplied and Stellar Expert has not confirmed source verification.
+
+- **Compare the original lab build.** With Rust 1.98.1 and Stellar CLI 30.1.0 in `contracts/case-registry`, both files should hash to `46bfd1f077694f831a81cd39a3277cb2cf5a8cc72717aafb8e432774f7d8e02b`.
 
   ```bash
   stellar contract build --locked
+  sha256sum target/wasm32v1-none/release/case_registry.wasm
   stellar contract fetch --network testnet --id CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC --out-file deployed.wasm && sha256sum deployed.wasm
   ```
 

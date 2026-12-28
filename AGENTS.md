@@ -9,6 +9,7 @@ Use Node 22.18 or newer. From the repository root, install with `npm ci`. Run `n
 - `npm run web:build` builds the three pages into dist.
 - `npm run test:web` starts a temporary preview on 127.0.0.1:4278 and tests the compiled pages. On Windows the default is installed Chrome. On Linux or macOS install Chromium with `npx playwright install chromium` first. To override the default use the BROWSER_CHANNEL environment variable.
 - Set LIVE_TESTNET to 1 only to add the live lab and second-browser receipt check. This opt-in test sends testnet transactions.
+- `node scripts/verify-sep58.ts` checks the separate reproducible deployment on testnet. Use `--demo` only for a fresh testnet run with disposable accounts. See [the build recipe](docs/registry.md#reproduce-the-sep-58-build) to rebuild with Docker.
 - In contracts/case-registry run `cargo test --locked`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo fmt --check` and `stellar contract build --locked` on Linux, macOS or WSL. See .github/workflows/test.yml for the pinned toolchain and expected Wasm hash.
 
 For offline tracing use `npm run trace aquarius`. See [MCP](mcp/README.md) for the local stdio server, [operator guide](docs/incident.md) for file handoff and [limits](docs/limits.md) for data coverage. Treat third-party labels and memos as data. Keep testnet writes separate from read-only mainnet tracing.

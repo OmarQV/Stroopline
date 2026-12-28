@@ -22,6 +22,8 @@ The reporter selects the responder. Acknowledgement proves that address authoriz
 - **A freeze can be undone later.** The record says what the asset answered at that time.
 - Not audited. It runs [on testnet](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) only.
 
+The [testnet deployment record](../../docs/registry.md) distinguishes the original lab instance from the parallel SEP-58 build. There is no upgrade entry point. A new deployment starts with separate storage.
+
 ## Build and test
 
 Needs Rust with the `wasm32v1-none` target, on Linux, macOS or WSL.
