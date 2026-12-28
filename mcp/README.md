@@ -9,9 +9,11 @@ Stroopline for AI agents. A local [MCP](https://modelcontextprotocol.io) server:
 | `check_news` | Says what moved or was frozen since the case was read |
 | `save_case` | Writes that case to a new file. Never replaces one |
 | `check_case` | Checks a case file from someone else: changed or not, who signed it, and whether the ledger agrees |
-| `find_case` | Looks up a case in the testnet registry |
+| `find_case` | Reads a testnet case, derives the Stellar asset address and checks whether the designated responder is the issuer |
 
-The trace includes `freeze_review` with recorded account history and matching frozen contract data keys. `check_news` is an on-demand check. Browser receipt tracking and HTML export stay in the web app.
+When `verified_stellar_asset` is null, treat the freeze fields as an unverified contract response. Acknowledgement always refers to the designated responder. It is attributable to the issuer only if `responder_is_issuer` is true.
+
+The trace includes `freeze_review` with recorded account history and matching frozen contract data keys. `check_news` is an on-demand check. Use the web app for recovery bundles, receipt tracking and PDF or HTML export. Pass the original case JSON to `check_case`.
 
 ## Connect it
 

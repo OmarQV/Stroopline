@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { extname, isAbsolute } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod'
-import { findCase } from '../../demo/registry.ts'
+import { findCase, lookupIdentity } from '../../demo/registry.ts'
 import {
   arrivedAfter, buildCase, checkFile, hashCase, HorizonSource, proposeFreeze, readCaseFile, recheck, theftIn, toHex, watchCase, whoCanAct, writeCaseFile,
   type Case, type FixtureSource, type News,
@@ -149,15 +149,22 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
 
   server.registerTool('find_case', {
     title: 'Look up a case in the registry',
-    description: 'Looks up a case by its number in the Stroopline registry on Stellar testnet: when it was opened, seen by the issuer, confirmed as frozen and closed.',
+    description: 'Looks up a testnet case and compares the designated responder to the derived Stellar asset issuer. Without a verified SAC, freeze information is an untrusted contract response.',
     inputSchema: z.object({ case_id: sha256.describe('Number of the case in the registry') }),
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async ({ case_id }) => {
     const found = await findCase(case_id)
     if (!found) return text('There is no case with that number in the testnet registry.')
+    const identity = await lookupIdentity(found)
     const time = (seconds?: bigint) => (seconds === undefined ? null : new Date(Number(seconds) * 1000).toISOString())
     return text({
       status: found.status.tag,
+      network: 'testnet',
+      reporter: found.reporter,
+      designated_responder: found.responder,
+      verified_stellar_asset: identity?.asset ?? null,
+      responder_is_issuer: identity?.issuerResponds ?? null,
+      freeze_source: identity ? 'Stellar Asset Contract' : 'unverified contract',
       sha256_of_the_case: toHex(found.case_hash),
       account: found.account,
       asset_contract: found.asset,
