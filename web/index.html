@@ -160,34 +160,58 @@ save_case    check_case      find_case</i></pre>
     </section>
 
     <section class="modes" aria-labelledby="modes-title">
-      <div class="modes-intro">
-        <h2 id="modes-title" data-es="Elige dónde investigar">Choose where to investigate</h2>
-        <div class="switch-net" role="group" aria-label="Network" data-es-aria-label="Red">
-          <button type="button" data-net="mainnet" aria-pressed="true">Mainnet</button>
-          <button type="button" data-net="testnet" aria-pressed="false">Testnet</button>
+      <div class="network-showcase">
+        <div class="modes-intro">
+          <div class="switch-net" role="group" aria-label="Network" data-es-aria-label="Red">
+            <button type="button" data-net="mainnet" aria-pressed="true" aria-controls="mainnet-guide">Mainnet</button>
+            <button type="button" data-net="testnet" aria-pressed="false" aria-controls="testnet-guide">Testnet</button>
+          </div>
+          <div aria-live="polite" id="modes-title">
+            <div id="mainnet-guide">
+              <h2 data-es="Sigue un caso real">Trace a real case</h2>
+              <p data-es="Reconstruye el recorrido y localiza los depósitos. Aquí solo lees datos públicos de Stellar.">Follow the trail and locate deposits using public Stellar data. Mainnet is read-only.</p>
+              <a class="button go" href="./app.html#aquarius" data-es="Explorar el mapa">Explore the map</a>
+            </div>
+            <div id="testnet-guide" hidden>
+              <h2 data-es="Ensaya la devolución">Rehearse a recovery</h2>
+              <p data-es="Sigue 1.000 dólares de prueba hasta el congelamiento y la devolución. Puedes usar cuentas temporales.">Follow 1,000 test dollars through the freeze and repayment. Use temporary accounts or your own test wallet.</p>
+              <a class="button go" href="./lab.html" data-es="Ir al laboratorio">Open the lab</a>
+            </div>
+          </div>
         </div>
-        <div aria-live="polite">
-          <div id="mainnet-guide">
-            <p data-es="Consulta pagos reales, reconstruye la ruta y prepara solicitudes. Solo lectura. Stroopline no mueve ni congela fondos en Mainnet.">Trace real transfers and prepare requests. Read only. Stroopline cannot move or freeze funds on Mainnet.</p>
-            <a class="button go" href="./app.html#aquarius" data-es="Explorar un caso real">Explore a real case</a>
-          </div>
-          <div id="testnet-guide" hidden>
-            <p data-es="Ensaya el robo y la devolución con fondos de prueba. El laboratorio usa un contrato verificado de Soroban y cuentas temporales. La cartera es opcional.">Rehearse a theft and return with test funds. The lab uses a verified Soroban contract and temporary accounts. A wallet is optional.</p>
-            <a class="button go" href="./lab.html" data-es="Ir al laboratorio">Open the lab</a>
-          </div>
+        <div class="net-art" aria-hidden="true">
+          <svg viewBox="0 0 560 410" fill="none" focusable="false">
+            <defs>
+              <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="0">
+                <stop stop-color="currentColor" stop-opacity="0"/>
+                <stop offset=".25" stop-color="currentColor"/>
+                <stop offset=".75" stop-color="currentColor"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+              </linearGradient>
+              <g id="pin"><circle r="18" fill="currentColor" opacity=".16"/><circle r="10" stroke="currentColor" fill="var(--card)"/><circle r="5" fill="currentColor"/></g>
+            </defs>
+            <g id="waves" stroke="url(#fabric)" stroke-width="1"></g>
+            <g class="route-line">
+              <path d="M84 215 280 110 476 215 280 320Z" stroke="currentColor" stroke-dasharray="2 6"/>
+              <path d="M84 215 280 110 476 215 280 320" stroke="currentColor" stroke-width="2" class="travel"/>
+              <use href="#pin" x="84" y="215"/><use href="#pin" x="476" y="215"/>
+              <use href="#pin" x="280" y="320"/><use href="#pin" x="280" y="110"/>
+            </g>
+          </svg>
+          <div class="network-label"><i></i><span data-es="Solo lectura">Read only</span><span data-es="Fondos de prueba">Test funds</span></div>
         </div>
       </div>
       <div class="access">
         <article>
           <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg><span data-es="Modo público">Public mode</span></h3>
-          <small data-es="Disponible · sin registro">Available · no sign-up</small>
-          <p data-es="Abre un expediente en tu navegador, comprueba su firma y prepara un ticket. Tú eliges qué archivos compartir.">Open a case in your browser, check its signature and prepare a ticket. You choose which files to share.</p>
+          <small data-es="Activo">Available</small>
+          <p data-es="Verifica firmas y prepara tickets desde tu navegador, sin crear una cuenta. Tú decides qué compartir.">Check signatures and prepare tickets in your browser without an account. You choose what to share.</p>
           <a href="./app.html#example" data-es="Ver ejemplo firmado en Testnet →">See a signed Testnet example →</a>
         </article>
         <article>
           <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="2"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/></svg><span data-es="Modo empresarial">Enterprise mode</span></h3>
-          <small data-es="En diseño · aún no disponible">Planned · not available yet</small>
-          <p data-es="Queremos que soporte y cumplimiento puedan asignar casos, separar permisos y recibir alertas incluso con el navegador cerrado.">We plan to let support and compliance teams assign cases, manage access and receive alerts even when the browser is closed.</p>
+          <small data-es="En diseño">Planned</small>
+          <p data-es="Para equipos de soporte y cumplimiento. Estamos diseñando la asignación de casos, permisos por rol y alertas continuas.">For support and compliance teams. We’re designing shared case assignments, role-based access and continuous alerts.</p>
         </article>
       </div>
     </section>

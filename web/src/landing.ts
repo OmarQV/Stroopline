@@ -2,7 +2,7 @@ import aquarius from '../../fixtures/aquarius.json?url'
 import cases from '../../fixtures/cases.json'
 import { buildCase, FixtureSource, whoCanAct } from '../../engine/src/index.ts'
 import { badgeOf } from './badge.ts'
-import { el, find, messageOf, phrase } from './dom.ts'
+import { el, find, messageOf, phrase, svg } from './dom.ts'
 import { graphView } from './graph-view.ts'
 import { say, spoken } from './lang.ts'
 import { cloth, isStill, nameInDots, sea, setStill } from './scenery.ts'
@@ -20,7 +20,10 @@ cloth(canvas('#cloth-end'))
 void document.fonts.load("700 100px 'Geist Variable'", 'A').then(() => nameInDots(canvas('#name'), 'Stroopline'))
 
 const pause = find('#still')
-const write = () => pause.replaceChildren(isStill() ? phrase('Move the backgrounds', 'Mover los fondos') : phrase('Stop the backgrounds', 'Detener los fondos'))
+const write = () => {
+  find('.network-showcase').classList.toggle('still', isStill())
+  pause.replaceChildren(isStill() ? phrase('Move the backgrounds', 'Mover los fondos') : phrase('Stop the backgrounds', 'Detener los fondos'))
+}
 pause.onclick = () => {
   setStill(!isStill())
   write()
@@ -42,6 +45,13 @@ try {
   map.replaceChildren(el('p', { className: 'problem' }, messageOf(error)))
 }
 
+// Draw one continuous mesh. The route is illustrative and never represents account data.
+const waves = find('#waves')
+for (let i = 0; i <= 44; i++) {
+  const y = 168 + 2.9 * i
+  waves.append(svg('path', { d: `M0 ${y} C135 ${y - 16 - 4*i}, 158 ${y + 220 - 4*i}, 300 ${y + 15} S459 ${y - 120 + 5*i}, 560 ${y - 48}`,
+    opacity: 0.16 + Math.sin(i * Math.PI / 44) * 0.44 }))
+}
 // Both controls select the search network. The lab always uses disposable testnet funds.
 const network = find<HTMLSelectElement>('#start [name=network]')
 const choices = document.querySelectorAll<HTMLButtonElement>('[data-net]')
@@ -67,6 +77,7 @@ async function readLedger(): Promise<void> {
 }
 function choose() {
   const test = network.value === 'testnet'
+  find('.network-showcase').classList.toggle('sandbox', test)
   for (const button of choices) button.ariaPressed = String(button.dataset.net === network.value)
   find('#testnet-guide').hidden = !test
   find('#mainnet-guide').hidden = test
