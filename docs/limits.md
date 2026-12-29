@@ -43,7 +43,8 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 - The draft lists the accounts where no issuer can act and at least a thousandth of the money is left. It leaves out services. A person has to check it, because a wrong freeze stops everything in that account.
 - The list of what the validators froze comes from one of three public servers. For contracts identified in the trace, the engine matches CAP-77 contract data entries by address and reports their durability and key XDR. This does not establish the effect on a particular function, balance or payment. Snapshot coverage depends on the recorded data.
 - Automatic drafting also excludes accounts without a recorded creation and those at least 30 days old at the first reported transfer. This is a review policy. Counts cover available earlier operations only. Young accounts can also be shared. The exposure estimate covers traced balances, not every asset or the ownership of other funds.
-- Watching works while the page or the program is open, and looks every 20 seconds. It warns, it does not stop anything.
+- Watching works while the page or the program is open, and looks every 20 seconds. It reports outgoing movements, new freezes and released restrictions (restored issuer authorization or removal from CAP-77), keeping the last observed state if a lookup fails. Browser notifications are optional and background tabs may pause. It warns, it does not stop anything.
+- **Compare with today** reads current balances and restrictions separately from the signed case. A lower balance does not prove repayment.
 - Nobody has to answer a case. We have not tested this with a real issuer.
 
 ## Returns and evidence
@@ -64,8 +65,10 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 ## The web app
 
 - Signing needs the Varial (Freighter) extension on a computer. Everything else works without a wallet.
+- **Enterprise mode** shown on the home page is planned and not available yet: there are no user accounts, cloud database, role permissions, webhooks or 24/7 background alerts in this release.
+- The **Optional usability timer** runs locally in memory for voluntary evaluation and uploads nothing.
 - Tested in Chrome. Not tested in Safari or on a physical phone.
-- The live theft uses the public testnet, which is sometimes slow and is reset a few times a year.
+- The live theft uses the public testnet, which is sometimes slow and is reset a few times a year. An offline static summary (`example.html`) and a signed testnet sample (`lab.recovery.json`) are bundled for reference.
 
 ## The MCP server
 

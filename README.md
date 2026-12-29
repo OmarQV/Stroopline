@@ -29,12 +29,13 @@ All three builds share the same contract source and keep separate case records. 
 
 | Start with | What to look for |
 |---|---|
-| [A transaction](https://stroopline.vercel.app/) | Choose the network, paste a hash or explorer link and follow the transfer. Scroll down for the Aquarius map and the YieldBlox walkthrough. |
-| [An incident](https://stroopline.vercel.app/app.html#yieldblox) | Replay the transfers. Open **Report** for a printable brief, **Vote** for account history and exposure, or **Watch** for new activity. |
-| [A recovery](https://stroopline.vercel.app/lab.html) | Run without a wallet. Of 1,000 test dollars, 900 return and 100 reach the simulated exchange. Open the case in the same tab to check the return. |
+| [A transaction](https://stroopline.vercel.app/) | Choose Mainnet (read-only) or Testnet, paste a hash or explorer link and follow the transfer. Scroll down for the Aquarius map, the YieldBlox walkthrough, and the public vs. planned enterprise modes. |
+| [An incident](https://stroopline.vercel.app/app.html#yieldblox) | Replay the transfers. Open **Report** for the executive summary, support ticket, CSV/PDF/HTML exports and live comparison, **Vote** for account history and exposure, or **Watch** for movements and released freezes. |
+| [A recovery](https://stroopline.vercel.app/lab.html) | Run without a wallet. Of 1,000 test dollars, 900 return and 100 reach the simulated exchange, with a recovery summary and ledger milestones. Open the case in the same tab to check the return. |
+| [A signed sample](https://stroopline.vercel.app/app.html#example) | Open a victim-signed testnet recovery bundle in one click without running the lab, or read the [offline snapshot](https://stroopline.vercel.app/example.html) if testnet is slow. |
 | [A change to evidence](https://stroopline.vercel.app/) | Change one stroop in a signed sample. See why replacing its hash cannot restore the signature. |
 
-**Hand off a case.** Download the PDF or offline HTML for a human review. Keep the original `.case.json` for verification and signing. To transfer the investigation to another device, download the **Recovery bundle** and open its `.recovery.json` in [Check a case](https://stroopline.vercel.app/app.html#check). The second browser checks the payment references against the network. A human must still establish their purpose.
+**Hand off a case.** Copy an internal **support ticket** or download TXT, Markdown, JSON, formula-safe **Movements CSV**, PDF or offline HTML for human review. Keep the original `.case.json` for verification and signing. To transfer the investigation to another device, download the **Recovery bundle** and open its `.recovery.json` in [Check a case](https://stroopline.vercel.app/app.html#check). The second browser checks the payment references against the network. A human must still establish their purpose.
 
 ## How to run
 
@@ -95,7 +96,8 @@ For Aquarius, the NearIntents deposit totals **236,626.4056416 XLM**. FIFO attri
 - Service requests identify each payment by transaction, operation and movement index, including the memo when present.
 - The vote review highlights other funds in traced balances, creation history and earlier activity. A missing creation record or an age of at least 30 days excludes the account from automatic drafting.
 - The report shows individual frozen contract data keys for identified contracts. A key match alone cannot establish that a payment is blocked.
-- The [incident timeline](docs/incident.md) shows UTC and elapsed time. The report distinguishes the issuer from a designated responder and the time of confirmation from the freeze itself.
+- The [incident timeline](docs/incident.md) shows UTC and elapsed time, plus milestone intervals. The report separates the fixed ledger snapshot from **Compare with today** and declares what is traced, modelled or outside scope.
+- **Watch** and MCP `check_news` report outgoing movements, new freezes and released restrictions (restored issuer authorization or removal from CAP-77) while open.
 - Exact Circle CCTP and LayerZero addresses are identified by network. Investigators still need the bridge message and destination records to extend a trace.
 - [Browser checks](AGENTS.md) run against a production build. [Registry checks](docs/registry.md) compare the name, owner and code with testnet.
 

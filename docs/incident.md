@@ -6,9 +6,11 @@ Paste a transaction hash or explorer URL on the [home page](https://stroopline.v
 
 ## 2. Triage the payments
 
-Open **Report**. For each original asset compare the amount reported, returns and outstanding amount. The ledger snapshot below it stays fixed. **Balance** breaks down conversions, deliveries, fees and the unexplained amount. Zero unexplained means the arithmetic closes for the assets read.
+Open **Report**. The **Executive summary** appears first, comparing reported, returned and outstanding amounts per original asset. Below it, **Coverage and sources** separates traced ledger amounts, FIFO attribution and out-of-scope items (contract-only tokens, unsupported operations and cross-chain transfers). **Balance** breaks down conversions, deliveries, fees and the unexplained amount. Zero unexplained means the arithmetic closes for the assets read.
 
-Choose a destination in **Who can act**. Check the public label independently. Copy a request and review it before using a trusted support channel. The amount paid may include funds outside the claim. For example, if only 2 of a 5 XLM deposit were reported, the service should look for 5. In a reference like `12345:2`, the first part is the Horizon operation ID and the second identifies the movement within it. Keep the network, transaction and memo together.
+Use **Copy ticket** or expand **Preview ticket and export data** to export an internal support ticket as **TXT**, **Markdown** or **JSON**, or download a formula-safe **Movements CSV** for spreadsheets. Every target payment lists both the full deposit amount (to locate the deposit) and the FIFO-attributed portion, along with its transaction, operation reference and memo. Nothing is sent automatically; verify the recipient through a trusted support channel.
+
+You can also choose a destination in **Who can act**. Check the public label independently. Copy a request and review it before using a trusted support channel. The amount paid may include funds outside the claim. For example, if only 2 of a 5 XLM deposit were reported, the service should look for 5. In a reference like `12345:2`, the first part is the Horizon operation ID and the second identifies the movement within it. Keep the network, transaction and memo together.
 
 ## 3. Review a freeze
 
@@ -39,7 +41,15 @@ In the lab, opening the completed case in the same tab supplies the payment hash
 
 The first reported movement starts the UTC clock. Service arrivals come from the case. Later payments use the transaction time on Horizon. A linked testnet record must match the signed file hash, victim signer, holding and derived Stellar Asset Contract. Only an exact responder and issuer match is called issuer acknowledgement. The freeze confirmation can occur later than the freeze. A lab run measures an automated demonstration.
 
+**Compare with today** checks Horizon and RPC for the accounts holding reported funds at the snapshot, listing case vs. current balances and authorization/CAP-77 flags alongside the UTC timestamp and ledgers. Missing responses or RPC disagreements are shown explicitly. A balance drop does not prove repayment.
+
 **Check current CAP-77 sources** compares the current setting returned by the available RPC providers. The report records the observation time, responding hosts and ledgers. A single response does not establish agreement. Differences can reflect a change between ledgers. This optional observation never replaces signed case data.
+
+## Watch and usability checks
+
+In **Watch**, Stroopline checks movements, new freezes and released restrictions (restored issuer authorization or removal from CAP-77) every 20 seconds while the case stays open. Browser notifications are optional and require explicit permission. Background tabs may pause.
+
+In **Check a case**, **Open sample case** loads a signed testnet recovery bundle (`#example`), with an offline HTML snapshot (`example.html`) if testnet is slow or reset. Inside **Report**, the collapsed **Optional usability timer** lets a consenting reviewer time a task locally and export an anonymous JSON summary (`task`, `seconds`, `hints`, `outcome`); nothing is uploaded.
 
 ## Review addresses
 

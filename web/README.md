@@ -4,18 +4,23 @@ Three static pages. There is no server: they ask public Stellar servers for ledg
 
 | Page | What it does |
 |---|---|
-| `index.html` | Starts with the transaction form, followed by the Aquarius map and the YieldBlox walkthrough. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
-| `app.html` | Follows stolen money, shows, signs and watches a case, drafts a freeze by vote, checks a file from someone else, and looks up the registry |
-| `lab.html` | Runs the staged theft of [`demo`](../demo) live on the [verified testnet contract](../docs/registry.md#stellar-expert-source-verification) |
+| `index.html` | Starts with the transaction form, followed by the Aquarius map, the YieldBlox walkthrough, and the Mainnet/Testnet and Public/planned Enterprise overview. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
+| `app.html` | Follows stolen money, shows, signs and watches a case (including released freezes), exports tickets/CSV/PDF/HTML, compares with today, drafts a freeze by vote, checks files or `#example`, and looks up the registry |
+| `lab.html` | Runs the staged theft of [`demo`](../demo) live on the [verified testnet contract](../docs/registry.md#stellar-expert-source-verification), with a recovery summary and ledger milestone timings |
 
-Public examples and transaction searches can be linked in `app.html` using `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, or `#mainnet=` and the transactions of any other theft. Local files and the lab route `#mine` rely on local data. Share the original case separately. Read the [operator guide](../docs/incident.md).
+Public examples and transaction searches can be linked in `app.html` using `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, `#example` (signed testnet sample), or `#mainnet=` and the transactions of any other theft. `public/example.html` provides an offline summary without network calls. Local files and the lab route `#mine` rely on local data. Share the original case separately. Read the [operator guide](../docs/incident.md).
 
 | File | Job |
 |---|---|
 | `src/shell.ts` | What the pages share: the search, the language, light or dark, and the wallet |
 | `src/landing.ts` | Puts a real theft on the first page: its map, who can act, and what happens to its hash if one number changes |
 | `src/evidence.ts` | Signs a disposable sample, changes one stroop and verifies both copies |
-| `src/incident.ts` | Executive HTML report, receipt checks, tab storage and account impact |
+| `src/incident.ts` | Executive summary, coverage and sources, interactive timeline, HTML/PDF/bundle/ticket/CSV exports, receipt checks and account impact |
+| `src/ticket.ts` | Internal support ticket (TXT, Markdown, JSON) and formula-safe Movements CSV |
+| `src/current.ts` | Live comparison against Horizon and RPC CAP-77 sources, kept separate from the signed case |
+| `src/metrics.ts` | Elapsed ledger milestone intervals for the lab summary and incident timeline |
+| `src/practice.ts` | Voluntary, local usability timer with anonymous JSON export |
+| `src/pdf.ts` | Client-side multilingual PDF report generation via `pdfmake`, without remote resources |
 | `src/scenery.ts` | The moving backgrounds: a sea of dots with a stolen line running through it, a cloth, and the name in dots. Our own WebGL, without a library |
 | `src/story.ts` | Moves the dots of the first page while someone reads |
 | `src/lab.ts` | Runs the theft and moves the dots as each step reaches the ledger |

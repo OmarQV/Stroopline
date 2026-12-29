@@ -6,7 +6,7 @@ Stroopline for AI agents. A local [MCP](https://modelcontextprotocol.io) server:
 |---|---|
 | `trace_theft` | Follows money from the transactions that took it, or from the accounts it was taken from. Says where it is, who can act, and which payments, operations and memos to send them |
 | `propose_freeze` | Drafts the freeze by vote for money that no issuer can freeze. Checks recorded creation and age first. It sends nothing |
-| `check_news` | Says what moved or was frozen since the case was read |
+| `check_news` | Says what moved, was frozen, or had restrictions released (issuer authorization restored or removed from CAP-77) since the case was read |
 | `save_case` | Writes that case to a new file. Never replaces one |
 | `check_case` | Checks a case file from someone else: changed or not, who signed it, and whether the ledger agrees |
 | `find_case` | Reads a testnet case, derives the Stellar asset address and checks whether the designated responder is the issuer |

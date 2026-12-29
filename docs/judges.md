@@ -2,10 +2,10 @@
 
 ## Browser walkthrough
 
-1. On the [home page](https://stroopline.vercel.app/), try **Change one stroop** and restore the original. The disposable key signs a sample. Both the content hash and signature checks should fail on the edited copy.
-2. [Open YieldBlox](https://stroopline.vercel.app/app.html#yieldblox). Replay eight accounts. Check the 17 ChangeNow payments and their operation references in **Report**. Download the HTML brief. In **Vote**, compare account age, other balances and the XDR with SLP-0006. **Watch** polls while open.
-3. [Run the lab](https://stroopline.vercel.app/lab.html) without a wallet. Follow the Soroban confirmation and rejected spend. Choose **Open this case and check it** in the same tab. After the payment lookup, **Report** should show **900 of 1,000 returned, 100 outstanding** at the simulated exchange. The closed registry case and the payment are separate observations.
-4. In **Check a case**, look up `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`, a [case signed with a wallet](testnet.md#signed-with-a-wallet). Testnet resets can remove older records. Use the fresh lab case if needed.
+1. On the [home page](https://stroopline.vercel.app/), switch between **Mainnet** and **Testnet** in the investigation modes section, see the **Public** vs. planned **Enterprise** modes, and try **Change one stroop** (then restore the original). The disposable key signs a sample; both hash and signature checks fail on the edited copy.
+2. [Open YieldBlox](https://stroopline.vercel.app/app.html#yieldblox). Replay eight accounts. In **Report**, review the executive summary, **Coverage and sources**, and the 17 ChangeNow payments with operation references. Preview and export the **support ticket** (TXT/Markdown/JSON) or **Movements CSV**, download PDF or HTML, and try **Compare with today**. In **Vote**, compare account age, other balances and the XDR with SLP-0006. **Watch** polls movements, freezes and released restrictions while open.
+3. [Run the lab](https://stroopline.vercel.app/lab.html) without a wallet. Follow the Soroban confirmation, rejected spend, percentage bar and milestone timings. Choose **Open this case and check it** in the same tab. After the payment lookup, **Report** should show **900 of 1,000 returned, 100 outstanding** at the simulated exchange. The closed registry case and the payment are separate observations.
+4. Or open the [signed testnet sample](https://stroopline.vercel.app/app.html#example) in one click without running the lab (with an [offline summary](https://stroopline.vercel.app/example.html) if testnet is slow or reset). In **Check a case**, you can also look up `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`, an earlier [case signed with a wallet](testnet.md#signed-with-a-wallet) on the original registry.
 
 In the [Aquarius case](https://stroopline.vercel.app/app.html#aquarius), compare the NearIntents deposit of 236,626.4056416 XLM with the 143,116.6142139 XLM attributed to the incident under FIFO. Support can use the full amount to locate the deposit.
 
@@ -19,7 +19,7 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 |---|---|
 | `npm ci` | It ends without errors |
 | `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the three pages |
-| `npm test` | Offline tests cover HTTP 504, wallet signatures, portable references, RPC disagreement and bridge identities |
+| `npm test` | 105 offline tests cover tracing, HTTP 504, wallet signatures, portable references, RPC disagreement, bridge identities, unfreeze detection, tickets, CSV safety and response metrics |
 | `npm run test:web` | After building and installing the [browser](../AGENTS.md), the compiled pages, exports and evidence checks run at three sizes |
 | `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 payments for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |
@@ -69,7 +69,7 @@ To use it from an AI agent, see [`mcp`](../mcp).
 | Who can act, and how sure that is | [`engine/src/actions.ts`](../engine/src/actions.ts) |
 | How a theft is read from its transactions | [`engine/src/start.ts`](../engine/src/start.ts) |
 | Payment checks and freeze review | [`recovery.ts`](../engine/src/recovery.ts), [`review.ts`](../engine/src/review.ts), [tests](../engine/test/review.test.ts) |
-| Report and tamper sample | [`incident.ts`](../web/src/incident.ts), [`evidence.ts`](../web/src/evidence.ts) |
+| Report, tickets, live compare and tamper sample | [`incident.ts`](../web/src/incident.ts), [`ticket.ts`](../web/src/ticket.ts), [`current.ts`](../web/src/current.ts), [`metrics.ts`](../web/src/metrics.ts), [`evidence.ts`](../web/src/evidence.ts) |
 | How the vote is drafted | [`engine/src/proposal.ts`](../engine/src/proposal.ts), [`engine/src/vote.ts`](../engine/src/vote.ts) |
 | How a case is repeated from the ledger | [`engine/src/recheck.ts`](../engine/src/recheck.ts) |
 | How the contract confirms a freeze | [`contracts/case-registry/src/lib.rs`](../contracts/case-registry/src/lib.rs) |
