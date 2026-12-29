@@ -6,7 +6,7 @@ import { EXCHANGE, FRIEND, THIEF, VICTIM, exchange, input, ledger, pay, swap, un
 const stolen = [pay(VICTIM, THIEF, '50'), pay(VICTIM, THIEF, '10', 'USD:GISSUER')]
 const at = (ledger: number) => ({ last_modified_ledger: ledger })
 const GISSUER = { flags: { auth_revocable: true } }
-const told = (news: News[]) => news.map((item) => (item.kind === 'frozen' ? [item.asset, item.by] : [units(item.movement.sent.stroops), item.movement.to, item.label?.name ?? null]))
+const told = (news: News[]) => news.map((item) => (item.kind !== 'moved' ? [item.asset, item.by] : [units(item.movement.sent.stroops), item.movement.to, item.label?.name ?? null]))
 
 test('says once what left, what was traded and what was frozen, and nothing else', async () => {
   const before = ledger(stolen, { [THIEF]: { XLM: '50', 'USD:GISSUER': '10' }, GISSUER: {} }, { fields: { GISSUER, [THIEF]: at(2) } })
@@ -31,4 +31,24 @@ test('what could not be read is told the next time', async () => {
   await assert.rejects(look(), /connection lost/)
   after.history = history
   assert.equal((await look()).length, 3)
+})
+
+test('release needs an observed line and is specific to the authority', async () => {
+  const snapshot = (auth: boolean | null, voted: boolean) => ledger(stolen,
+    { [THIEF]: auth === null ? { XLM: '50' } : { XLM: '50', 'USD:GISSUER': '10' }, GISSUER: {} },
+    { fields: { GISSUER, [THIEF]: at(2), [THIEF + ' USD:GISSUER']: { is_authorized: auth } },
+      frozenByVote: voted ? [THIEF + '|USD:GISSUER'] : [] })
+  let source = snapshot(false, true)
+  const look = watchCase(await buildCase(source, input), async () => source)
+  source = snapshot(null, false)
+  assert.deepEqual(await look(), [])
+  source = snapshot(true, true)
+  assert.deepEqual(await look(), [{ kind: 'released', by: 'issuer', account: THIEF, asset: 'USD:GISSUER' }])
+  assert.deepEqual(await look(), [])
+  source = snapshot(true, false)
+  source.frozenByVote = async () => { throw new Error('offline') }
+  await assert.rejects(look(), /offline/)
+  source = snapshot(true, false)
+  assert.deepEqual(await look(), [{ kind: 'released', by: 'validators', account: THIEF, asset: 'USD:GISSUER' }])
+  assert.deepEqual(await look(), [])
 })

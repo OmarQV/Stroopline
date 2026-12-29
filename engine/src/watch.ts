@@ -1,13 +1,14 @@
 import type { Case } from './case.ts'
 import { readMovements, type Movement } from './movements.ts'
 import { HorizonSource, type Label, type Source } from './source.ts'
-import { balanceToday } from './trace.ts'
+import { balanceLine, balanceToday } from './trace.ts'
 import { isFrozenByVote } from './vote.ts'
 
 export type News =
   /** Money left. `movement.to` is the same account when it was traded for another asset. */
   | { kind: 'moved'; account: string; movement: Movement; label: Label | null }
   | { kind: 'frozen'; account: string; asset: string; by: 'issuer' | 'validators' }
+  | { kind: 'released'; account: string; asset: string; by: 'issuer' | 'validators' }
 
 const ledgerOf = ({ order }: Movement): number => Number(order[0] >> 32n)
 
@@ -23,13 +24,24 @@ export function watchCase(subject: Case, open: () => Promise<Source> = () => Hor
 
   return async () => {
     const source = await open(), voted = await source.frozenByVote(), news: News[] = [], still = new Set<string>()
+    if (source.network !== subject.network || source.asOfLedger < seen) throw new Error('Stale or incorrect watch network')
     for (const account of new Set(held.map(({ account }) => account))) {
       const record = await source.account(account)
       for (const { asset } of held.filter((holding) => holding.account === account)) {
-        const now = { issuer: balanceToday(record, asset).authorized === false, validators: isFrozenByVote(voted, account, asset) }
+        const line = balanceLine(record, asset)
+        const authorization = balanceToday(record, asset).authorized
+        const now = { issuer: authorization === null ? null : !authorization, validators: isFrozenByVote(voted, account, asset) }
         for (const by of ['issuer', 'validators'] as const) {
           const key = `${account}|${asset}|${by}`
-          if (!now[by]) continue
+          // Unknown is not an authorization. Preserve the last observation until a real line returns.
+          if (now[by] === null || (!line && !now[by])) {
+            if (frozen.has(key)) still.add(key)
+            continue
+          }
+          if (!now[by]) {
+            if (frozen.has(key)) news.push({ kind: 'released', account, asset, by })
+            continue
+          }
           still.add(key)
           if (!frozen.has(key)) news.push({ kind: 'frozen', account, asset, by })
         }
