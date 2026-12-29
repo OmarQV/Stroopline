@@ -6,17 +6,19 @@ import { tidy } from './words.ts'
 const line = (value: string) => value.replace(/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ')
 
 export function supportTicket(subject: Case, hash: string, receipts: Receipt[], pending: number, registryId?: string) {
+  // Amounts in a machine-readable ticket use a decimal point and no grouping.
+  const decimal = (value: bigint) => tidy(value).replaceAll(',', '')
   const amounts = recovery(subject, receipts).map(row => ({
-    asset: row.asset, reported: tidy(row.received), returned: tidy(row.returned), outstanding: tidy(row.outstanding),
+    asset: row.asset, reported: decimal(row.received), returned: decimal(row.returned), outstanding: decimal(row.outstanding),
   }))
   const targets = whoCanAct(subject).filter(a => a.step === 'locate-orders').map(a => ({
     destination: a.account, service: a.name, certainty: a.certainty, asset: a.asset,
-    payments: a.payments.map(p => ({ at: p.at, from: p.from, paid: tidy(p.paid), attributed: tidy(p.stroops),
+    payments: a.payments.map(p => ({ at: p.at, from: p.from, paid: decimal(p.paid), attributed: decimal(p.stroops),
       memo: p.memo, operation: p.operation ?? null, transaction: p.tx })),
   }))
   const data = { format: 'stroopline-ticket/1', network: subject.network, ledger: subject.asOfLedger, caseHash: hash,
     registryId: registryId ?? null, amounts, targets, excludedPayments: pending,
-    receipts: receipts.map(({ amount, ...r }) => ({ ...r, amount: tidy(amount) })) }
+    receipts: receipts.map(({ amount, ...r }) => ({ ...r, amount: decimal(amount) })) }
   const text = [
     'Stroopline · ' + subject.network + ' · ledger ' + subject.asOfLedger,
     'SHA-256 · ' + hash,

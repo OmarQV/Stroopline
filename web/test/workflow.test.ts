@@ -28,6 +28,8 @@ test('timings distinguish opening, first later payment, freeze confirmation and 
 test('internal ticket keeps the deposit, memo and exact operation separate from unverified returns', () => {
   const ticket = supportTicket(file.case, file.hash, [], 1)
   assert.equal(ticket.data.excludedPayments, 1)
+  assert.equal(ticket.data.amounts[0]?.reported, '1000')
+  assert.equal(ticket.data.amounts[0]?.outstanding, '1000')
   assert.equal(ticket.data.amounts[0]?.returned, '0')
   const deposit = ticket.data.targets[0]?.payments[0]
   assert.equal(deposit?.operation, '27902628700647425:0')
