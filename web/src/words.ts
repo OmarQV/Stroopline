@@ -10,7 +10,7 @@ export type State = (typeof STATES)[number]
 export const nameOf = (state: State): string => ({
   moving: say('Can still move', 'Todavía se puede mover'),
   frozen: say('Frozen', 'Congelado'),
-  service: say('Someone can look it up', 'Alguien puede buscarlo'),
+  service: say('Locate deposit', 'Localizar depósito'),
   unknown: say('The trail stops here', 'El rastro termina aquí'),
   returned: say('Back with the victim', 'De vuelta con la víctima'),
 })[state]
@@ -56,6 +56,12 @@ export function arrival(action: Action, subject: Case): string | null {
 /** Something that happened in an account of the case since it was read. */
 export function newsLine(news: News): string {
   const account = short(news.account)
+  if (news.kind === 'released') {
+    const subject = code(news.asset) + ' · ' + account
+    return subject + ' — ' + (news.by === 'issuer'
+      ? say('Issuer authorization restored. Check other restrictions.', 'El emisor volvió a autorizar el saldo. Revisa otras restricciones.')
+      : say('No longer listed under CAP-77. Check other restrictions.', 'Ya no figura en CAP-77. Revisa otras restricciones.'))
+  }
   if (news.kind === 'frozen') {
     const by = news.by === 'issuer' ? say('its issuer', 'su emisor') : say('the validators', 'los validadores')
     return say(`${code(news.asset)} in ${account} was frozen by ${by}.`, `${code(news.asset)} en ${account} fue congelado por ${by}.`)
