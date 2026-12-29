@@ -1,6 +1,5 @@
 import cases from '../../fixtures/cases.json'
-import aquaLogo from './logos/aquarius.png'
-import yieldLogo from './logos/yieldblox.png'
+import { caseMarks } from './badge.ts'
 import aquarius from '../../fixtures/aquarius.json?url'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
@@ -42,7 +41,7 @@ function thefts(current: string): HTMLElement[] {
     return { who, day, what: say(about, aboutEs) }
   }
   const emblem = (name: string) => {
-    const logo = name === 'aquarius' ? aquaLogo : name === 'yieldblox' ? yieldLogo : null
+    const logo = Object.hasOwn(caseMarks, name) ? caseMarks[name as keyof typeof caseMarks] : null
     return el('span', { className: 'tile' }, logo ? el('img', { src: logo, alt: '', width: 26, height: 26 }) :
       el('i', { className: `icon ${name}` }))
   }

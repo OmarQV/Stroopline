@@ -6,7 +6,12 @@ import usdt0 from './logos/usdt0.png'
 import near from './logos/near.png'
 import changelly from './logos/changelly.png'
 import changeNow from './logos/changenow.png'
-import { XLM } from '../../engine/src/index.ts'
+import binance from './logos/binance.jpg'
+import mercado from './logos/mercado-bitcoin.jpg'
+import aquarius from './logos/aquarius.png'
+import yieldblox from './logos/yieldblox.png'
+import cases from '../../fixtures/cases.json'
+import { XLM, type Case } from '../../engine/src/index.ts'
 import { svg } from './dom.ts'
 import type { Role } from './graph.ts'
 
@@ -24,20 +29,45 @@ export function badge(role: Role, size: number, together = false): SVGGElement {
     svg('rect', { class: 'shape', x: -size / 2, y: -size / 2, width: size, height: size, rx: size * 0.3 }), glyph(together ? 'group' : role, size * 0.74))
 }
 // Only mark a known directory entry, never an arbitrary name in an imported case.
+export const caseMarks = { aquarius, yieldblox, 'mercado-bitcoin': mercado } satisfies Record<keyof typeof cases, string>
 const services = new Map([
+  ['GABFQIK63R2NETJM7T673EAMZN4RJLLGP3OFUEJU5SZVTGWUKULZJNL6', { name: 'Binance Deposits', logo: binance }],
   ['GBQYTZQHIHEP4GAACBCDM4X7OGMHULRUMX5B7L5WANGVXISDWJTUPM25', { name: 'Changelly', logo: changelly }],
   ['GDJ4JZXZELZD737NVFORH4PSSQDWFDZTKW3AIDKHYQG23ZXBPDGGQBJK', { name: 'NearIntents', logo: near }],
   ['GDBIXGZ3EKI3M4DBM65ADLHVNYIOG7JXGOHW5DHUZQAXPORY3QNO2PNY', { name: 'ChangeNow', logo: changeNow }],
 ])
-export function accountBadge(network: string, node: { role: Role; accounts: string[]; name?: string | null }, size: number) {
-  const group = node.accounts.length > 1
-  const service = network === 'mainnet' && !group && node.role === 'service' && services.get(node.accounts[0]!)
-  if (!service || service.name !== node.name) return badge(node.role, size, group)
-  const half = size * 0.37
+type Identity = { role: Role; accounts: string[]; name?: string | null }
+
+function markFor({ network, input }: Case, { role, accounts, name }: Identity) {
+  if (network !== 'mainnet' || accounts.length !== 1) return
+  const account = accounts[0]!
+  if (role === 'service') {
+    const service = services.get(account)
+    return service && service.name === name ? service.logo : undefined
+  }
+  if (role !== 'victim' || name) return
+  // An incident logo describes a specific saved event, not every transfer by that account.
+  for (const key of Object.keys(caseMarks) as (keyof typeof cases)[]) {
+    const known = cases[key].input
+    if (known.receiver === input.receiver && Date.parse(known.since) === Date.parse(input.since) &&
+        known.victims.includes(account) && known.victims.length === input.victims.length &&
+        known.victims.every(id => input.victims.includes(id))) return caseMarks[key]
+  }
+}
+
+export function accountBadge(subject: Case, node: Identity, size: number) {
+  const logo = markFor(subject, node)
+  if (!logo) return badge(node.role, size, node.accounts.length > 1)
+  const half = size * (node.role === 'victim' ? 0.44 : 0.39)
   return svg('g', { class: 'badge branded' },
     svg('rect', { class: 'shape', x: -size / 2, y: -size / 2, width: size, height: size, rx: size * 0.3 }),
-    svg('image', { href: service.logo, x: -half, y: -half, width: half * 2, height: half * 2 }))
+    svg('image', { href: logo, x: -half, y: -half, width: half * 2, height: half * 2 }))
 }
+export function actionBadge(subject: Case, role: Role, account: string, name?: string | null) {
+  return svg('svg', { class: role, viewBox: '-17 -17 34 34', 'aria-hidden': 'true' },
+    accountBadge(subject, { role, accounts: [account], name }, 32))
+}
+
 /** The same on its own, for a list. */
 export const badgeOf = (role: Role): SVGSVGElement => svg('svg', { class: role, viewBox: '-16 -16 32 32', 'aria-hidden': 'true' }, badge(role, 32))
 

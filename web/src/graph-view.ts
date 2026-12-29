@@ -92,7 +92,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
         name.textContent = few ? `+${node.accounts.length}` : fit(account, room, nameFont)
         sum.textContent = first && !crowded ? fit(below, room, FONTS[2]) : ''
         for (const [text, at] of [[name, high + 14 + lower], [sum, high + 28]] as const) for (const [key, value] of [['x', 0], ['y', at], ['text-anchor', 'middle']] as const) text.setAttribute(key, String(value))
-        view.replaceChildren(accountBadge(subject.network, node, 2 * high), ...[trade(wide - 5, -high)].filter((part) => part !== false), name, sum)
+        view.replaceChildren(accountBadge(subject, node, 2 * high), ...[trade(wide - 5, -high)].filter((part) => part !== false), name, sum)
         continue
       }
       const size = Math.min(wide < 64 ? 24 : 30, 2 * high - (high < 17 ? 6 : 10)), left = -wide + size + (wide < 64 ? 10 : 13), room = wide - left - 6
@@ -104,7 +104,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
       for (const [part, at] of [[name, left], [sum, left + shift]] as const) for (const [key, value] of [['x', at], ['y', part === sum ? 13 : twoLines ? -3 : 4], ['text-anchor', 'start']] as const) part.setAttribute(key, String(value))
       name.textContent = fit(account, room, nameFont)
       sum.textContent = text
-      const mark = accountBadge(subject.network, node, size), share = (2 * wide - 28) * node.share
+      const mark = accountBadge(subject, node, size), share = (2 * wide - 28) * node.share
       mark.setAttribute('transform', `translate(${-wide + 5 + size / 2} 0)`)
       const parts = [
         svg('rect', { class: 'plate', x: -wide, y: -high, width: 2 * wide, height: 2 * high, rx: 13 }), mark, name,

@@ -1,7 +1,7 @@
 import aquarius from '../../fixtures/aquarius.json?url'
 import cases from '../../fixtures/cases.json'
 import { buildCase, FixtureSource, whoCanAct } from '../../engine/src/index.ts'
-import { badgeOf } from './badge.ts'
+import { actionBadge } from './badge.ts'
 import { el, find, messageOf, phrase, svg } from './dom.ts'
 import { graphView } from './graph-view.ts'
 import { say, spoken } from './lang.ts'
@@ -36,7 +36,7 @@ try {
   const draw = () => {
     map.replaceChildren(graphView(subject, () => {}).element)
     find('#actors').replaceChildren(...whoCanAct(subject).map(({ step, stroops, asset, name, account }) =>
-      el('li', {}, badgeOf(STATE_OF[step]), el('span', {}, el('b', {}, name ?? who(account)), nameOf(STATE_OF[step])), el('span', { className: 'much' }, `${tidy(stroops).split('.')[0]} ${code(asset)}`))))
+      el('li', {}, actionBadge(subject, STATE_OF[step], account, name), el('span', {}, el('b', {}, name ?? who(account)), nameOf(STATE_OF[step])), el('span', { className: 'much' }, `${tidy(stroops).split('.')[0]} ${code(asset)}`))))
   }
   draw()
   find('#proof').replaceChildren(await evidence(subject))

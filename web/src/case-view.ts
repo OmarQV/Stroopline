@@ -2,7 +2,7 @@ import { impact, incident, type EvidenceLinks } from './incident.ts'
 import cases from '../../fixtures/cases.json'
 import { hashCase, proposeFreeze, whoCanAct, writeCaseFile, type Action, type Case, type CaseFile } from '../../engine/src/index.ts'
 import { amount } from '../../engine/src/report.ts'
-import { badgeOf } from './badge.ts'
+import { actionBadge } from './badge.ts'
 import { action as button, download, el, external } from './dom.ts'
 import { graphView, sumOf, titleOf } from './graph-view.ts'
 import { addresses, bridge, similarAddresses } from '../../engine/src/safety.ts'
@@ -85,7 +85,7 @@ function part(action: Action, subject: Case, hash: string): HTMLElement {
   const said = arrival(action, subject)
   const view = el('details', { className: `part ${STATE_OF[step]}`, name: 'part' },
     el('summary', {},
-      badgeOf(STATE_OF[step]),
+      actionBadge(subject, STATE_OF[step], account, name),
       el('span', {}, el('b', {}, `${tidy(stroops)} ${code(asset)}`), `${nameOf(STATE_OF[step])}, ${name ?? who(account)}`)),
     address(subject, account),
     el('p', {}, advice(action)),
