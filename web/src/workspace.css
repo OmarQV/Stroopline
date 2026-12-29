@@ -1,0 +1,116 @@
+/* A single navigation surface for the map, evidence checker and lab. */
+.workspace { --rim: rgb(from var(--ink) r g b / 0.1); --lift: 0 12px 40px rgb(0 0 0 / 0.12); }
+.workspace .rail, .workspace .top { border: 0; padding: 0; }
+.dock .rail .icon { transition: transform 180ms; }
+.dock .rail a:is(:hover, :focus-visible) .icon { transform: translateY(-2px); }
+.dock .rail [aria-current] { color: var(--link); background: rgb(from var(--dot-frozen) r g b / 0.13); }
+.dock .rail .name { margin: 0 0 0.5rem; padding-block: 0.4rem; }
+.dock .mobile-brand { display: none; }
+.dock .trace-open { background: var(--ink); color: var(--deep); padding: 0.55rem; gap: 0.4rem; }
+.trace-open svg { width: 1.25rem; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.dock .try { color: var(--link); font-size: 0.76rem; display: flex; gap: 0.3rem; align-items: center; margin: 0; text-decoration: none; padding: 0.55rem 0; }
+.dock .try:hover { text-decoration: underline; }
+.dock .try i { width: 0.95rem; height: 0.95rem; }
+#trace-box, .workspace .panel {
+  background: color-mix(in srgb, var(--glass) 60%, var(--card));
+  backdrop-filter: blur(22px); color: var(--ink); box-shadow: var(--lift);
+  border: 1px solid var(--rim); border-radius: 20px;
+}
+#trace-box { width: min(38rem, 100% - 1.5rem); margin: auto; inset: 0 0 24dvh; overflow: auto; padding: 1.6rem; }
+#trace-box h1 { padding-right: 1rem; }
+#trace-box p { margin-block: 0.5rem 1rem; }
+#trace-box a { display: inline-block; margin-top: 1rem; color: var(--link); font-size: 0.83rem; }
+#trace-box::backdrop { background: rgb(8 6 18 / 0.36); backdrop-filter: blur(3px); }
+.dismiss { position: absolute; top: 0.65rem; right: 0.65rem; width: 2.25rem; padding: 0; color: var(--ink); background: var(--raised); border-radius: 50%; font-size: 1.35rem; }
+.dismiss:hover { color: var(--deep); background: var(--ink); }
+.workspace .case { grid-template-columns: minmax(0, 1fr); }
+.workspace .bar-top { gap: 0.5rem 0.75rem; background: var(--deep); }
+.workspace .inspect { font-size: 0.8rem; padding-inline: 0.75rem; background: rgb(from var(--dot-frozen) r g b / 0.1); color: var(--link); }
+.inspect b { font: 500 0.74rem var(--mono); background: var(--deep); min-width: 1.4rem; line-height: 1.4rem; border-radius: 8px; }
+.inspect:is(:hover,:focus-visible) { border-color: var(--link); }
+.workspace .panel { display: none; position: fixed; inset: 4.75rem 1rem 1rem auto; margin: 0; padding: 0; width: min(22rem, 100% - 2rem); height: auto; max-height: none; }
+.workspace .panel:popover-open { display: flex; }
+.workspace .panel h2 { padding-right: 3.2rem; }
+.workspace .list { position: relative; overflow: auto; min-height: 9rem; overscroll-behavior: contain; }
+.workspace .panel .part { border: 1px solid var(--rim); }
+.workspace .graph-field { background: radial-gradient(circle, rgb(from var(--soft) r g b / 0.16) 0.8px, transparent 1px) center/22px 22px; }
+.workspace .key { justify-content: center; }
+.workspace .time { background: var(--glass); border: 1px solid var(--rim); margin: 0 auto 0.8rem; width: min(44rem, 100% - 1.5rem); border-radius: 18px; padding: 0.5rem; box-shadow: var(--lift); }
+.workspace .balance { justify-content: center; }
+.workspace .tabs { border: 1px solid var(--line); }
+.workspace .checking { gap: clamp(0.75rem, 2vw, 2rem); padding: clamp(1rem, 3vw, 3rem); }
+.workspace .checking form { min-width: 0; box-shadow: var(--lift); }
+.workspace .checking input { max-width: 100%; }
+.workspace .drop input:invalid { color: transparent; cursor: pointer; }
+.workspace .drop input:invalid::file-selector-button { width: 100%; margin: 0; cursor: pointer; }
+.script h1 { font-size: 1.32rem; letter-spacing: -0.04em; margin: 0.25rem 0 1rem; }
+.script .actions button { flex: 1; padding-inline: 0.45rem; min-height: 2.7rem; }
+.script #run, .dock .trace-open { transition: box-shadow 180ms, transform 180ms; }
+.script #run:hover, .dock .trace-open:hover { background: var(--ink); box-shadow: 0 0 0 3px rgb(from var(--dot-frozen) r g b / 0.4); }
+.lab-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 1rem; margin-block: 0.8rem; color: var(--link); font-size: 0.83rem; }
+.lab-proof a::after { content: ' ↗'; }
+.lab .stage-head { padding: 0.6rem 0.7rem; border-radius: 14px; background: var(--glass); border: 1px solid var(--rim); }
+.lab .stage-head .mode { white-space: nowrap; }
+@media (min-width: 56.01rem) {
+  .workspace { grid-template: minmax(0,1fr) / 7rem minmax(0,1fr); background: var(--field); }
+  .workspace main { background: var(--deep); }
+  .workspace .dock {
+    margin: 0.65rem; padding: 0.45rem; display: flex; flex-direction: column; gap: 0.65rem;
+    border: 1px solid var(--rim); border-radius: 22px; background: var(--glass); box-shadow: var(--lift);
+    overflow-y: auto; scrollbar-width: thin;
+  }
+  .dock .top { flex: 1; flex-flow: column; gap: 0.4rem; }
+  .dock .tools { flex-direction: column; margin: auto 0 0; width: 100%; padding-top: 0.65rem; border-top: 1px solid var(--line); }
+  .dock .rail a { font-size: 0.72rem; padding-inline: 0; }
+  .dock .trace-open { width: 100%; flex-direction: column; font-size: 0.74rem; border-radius: 13px; }
+  .dock .langs button { padding-inline: 0.48rem; }
+  .dock #wallet { width: 100%; padding: 0.4rem 0.1rem; white-space: normal; flex-wrap: wrap; gap: 0; font-size: 0.72rem; }
+  .dock #wallet span { width: 100%; }
+  .dock #wallet.on { font-size: 0.66rem; letter-spacing: -0.04em; gap: 0.2rem; }
+  .workspace #wallet-box { inset: auto auto 1rem 7rem; }
+  .workspace .panel.opposite { inset-inline: 7.5rem auto; }
+  .workspace .checking { align-content: safe center; }
+  .workspace .checking canvas { left: 7rem; width: calc(100% - 7rem); }
+  .workspace.lab main { grid-template-columns: clamp(20rem, 27vw, 24rem) minmax(0,1fr); }
+  .workspace .script { background: var(--field); border: 0; }
+  .workspace .stage { margin: 0.65rem 0.65rem 0.65rem 0; border: 1px solid var(--rim); border-radius: 22px; }
+  .workspace.lab main { background: var(--field); }
+}
+@media (min-width: 56.01rem) and (max-height: 46rem) {
+  .dock .rail > a { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.15rem; padding-block: 0.4rem; }
+  .dock .rail .icon { width: 1.18rem; height: 1.18rem; }
+  .dock .rail .name { margin: 0; }
+  .dock .rail .name::before { width: 2rem; height: 2rem; }
+  .dock .trace-open { padding-block: 0.3rem; }
+}
+@media (max-width: 56rem) {
+  .workspace { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .workspace .rail { inset: auto 0.6rem calc(0.5rem + env(safe-area-inset-bottom)); padding: 0.32rem; border: 1px solid var(--rim); background: var(--glass); backdrop-filter: blur(18px); border-radius: 19px; box-shadow: var(--lift); }
+  .dock .rail > a { font-size: 0.69rem; }
+  .dock .try { display: none; }
+  .dock .top { padding: 0.55rem 0.8rem; gap: 0.45rem; border-bottom: 1px solid var(--line); }
+  .dock .mobile-brand { display: flex; font-size: 0; }
+  .dock .mobile-brand::before { width: 2rem; height: 2rem; }
+  .dock .tools { gap: 0.3rem; }
+  .dock #wallet { padding-inline: 0.45rem; font-size: 0.75rem; }
+  .workspace .bar-top { padding: 0.65rem; }
+  .workspace .tabs { order: 2; overflow-x: auto; }
+  .workspace .current { flex: 1 1 auto; }
+  .workspace .current small { font-size: 0.65rem; }
+  .workspace .inspect { margin-left: auto; font-size: 0.73rem; gap: 0.35rem; padding-inline: 0.45rem; }
+  .workspace .inspect i { display: none; }
+  .workspace .panel { inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)); width: calc(100% - 1rem); height: min(65dvh, 34rem); }
+  .workspace .papers { padding: 0.7rem; }
+  .workspace .thefts { inset: 7.5rem auto auto 0.6rem; }
+  .script h1 { margin-block: 1.15rem 0; }
+}
+@media (max-width: 32rem) {
+  #trace-box { padding: 1.1rem; }
+  #trace-box form { flex-wrap: wrap; }
+  #trace-box input { flex-basis: 100%; }
+  #trace-box :is(select,button) { flex: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace .panel:popover-open, #trace-box:popover-open { animation: reveal-dock 180ms ease-out; }
+  @keyframes reveal-dock { from { opacity: 0; transform: translateY(8px); } }
+}
