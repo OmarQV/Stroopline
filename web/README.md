@@ -17,11 +17,11 @@ Public examples and transaction searches can be linked in `app.html` using `#yie
 | `src/landing.ts` | Puts a real theft on the first page: its map, who can act, and what happens to its hash if one number changes |
 | `src/evidence.ts` | Signs a disposable sample, changes one stroop and verifies both copies |
 | `src/incident.ts` | Executive summary, coverage and sources, interactive timeline, HTML/PDF/bundle/ticket/CSV exports, receipt checks and account impact |
-| `src/ticket.ts` | Internal support ticket (TXT, Markdown, JSON) and formula-safe Movements CSV |
+| `src/ticket.ts` | Internal support ticket (TXT, Markdown, JSON), minimal Linear draft and formula-safe Movements CSV |
 | `src/current.ts` | Live comparison against Horizon and RPC CAP-77 sources, kept separate from the signed case |
 | `src/metrics.ts` | Elapsed ledger milestone intervals for the lab summary and incident timeline |
 | `src/practice.ts` | Voluntary, local usability timer with anonymous JSON export |
-| `src/pdf.ts` | Client-side multilingual PDF report generation via `pdfmake`, without remote resources |
+| `src/pdf.ts` | Client-side multilingual PDF report generation via lazy-loaded `pdfmake` with local upright Roboto regular and medium faces |
 | `src/scenery.ts` | The moving backgrounds: a sea of dots with a stolen line running through it, a cloth, and the name in dots. Our own WebGL, without a library |
 | `src/story.ts` | Moves the dots of the first page while someone reads |
 | `src/lab.ts` | Runs the theft and moves the dots as each step reaches the ledger |
@@ -30,8 +30,8 @@ Public examples and transaction searches can be linked in `app.html` using `#yie
 | `src/case-view.ts` | One case: the map, who can act, every step and whether it adds up |
 | `src/graph.ts` | Which accounts and payments go in the map, and where, so that nothing is cut or covered |
 | `src/graph-view.ts` | Draws the map, replays the money, and lets people zoom, choose an account or drag it. The zoom is [d3-zoom](https://d3js.org/d3-zoom) |
-| `src/badge.ts` | The icon of each kind of account, and the logo of each asset, only when it comes from its real issuer |
-| `src/icons` | Our icons, all made of the same two parts: a coin and a line |
+| `src/badge.ts` | Role icons, service marks matched by mainnet address and label, and asset logos matched by issuer |
+| `src/icons` | Original 32-unit line icons for navigation, accounts and report actions |
 | `src/logos` | The logos of XLM, USDC and EURC, and where they come from |
 | `src/style.css`, `src/home.css` | The look of every page, and of the first one |
 | `src/watch-view.ts` | Looks at the accounts of a case while the page is open |

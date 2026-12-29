@@ -37,6 +37,8 @@ All three builds share the same contract source and keep separate case records. 
 | [A signed sample](https://stroopline.vercel.app/app.html#example) | Open a victim-signed testnet recovery bundle in one click without running the lab, or read the [offline snapshot](https://stroopline.vercel.app/example.html) if testnet is slow. |
 | [A change to evidence](https://stroopline.vercel.app/) | Change one stroop in a signed sample. See why replacing its hash cannot restore the signature. |
 
+**Support integrations.** Open a minimal Linear draft in **Report** or preview a private Zendesk note from a ticket JSON file. [Review what leaves the device](docs/tickets.md) before sharing.
+
 **Hand off a case.** Copy an internal **support ticket** or download TXT, Markdown, JSON, formula-safe **Movements CSV**, PDF or offline HTML for human review. Keep the original `.case.json` for verification and signing. To transfer the investigation to another device, download the **Recovery bundle** and open its `.recovery.json` in [Check a case](https://stroopline.vercel.app/app.html#check). The second browser checks the payment references against the network. A human must still establish their purpose.
 
 ## How to run

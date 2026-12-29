@@ -64,7 +64,8 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 
 ## The web app
 
-- Signing needs the Varial (Freighter) extension on a computer. Everything else works without a wallet.
+- Signing needs the Varial (Freighter) extension on a computer. Everything else works without a wallet. A manual Chrome test with Varial completed all ten steps on the verified testnet registry. Each run uses a distinct TESTUSD issuer. Match the issuer shown in the result before comparing balances.
+- [Support integrations](tickets.md) are optional. A Linear draft shares a partial reference. The local Zendesk command needs an authorized agent and a separate send confirmation. Neither export verifies a service's identity.
 - **Enterprise mode** shown on the home page is planned and not available yet: there are no user accounts, cloud database, role permissions, webhooks or 24/7 background alerts in this release.
 - The **Optional usability timer** runs locally in memory for voluntary evaluation and uploads nothing.
 - Tested in Chrome. Not tested in Safari or on a physical phone.
