@@ -99,7 +99,8 @@ async function readFrozenByVote(network: Network): Promise<string[]> {
   const ask = async (url: string) => {
     const entries = (await getJson(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body }))?.result?.entries
     if (!Array.isArray(entries)) throw new Error(`No answer from ${url}`)
-    return entries[0] ? readFrozenList(entries[0].xdr) : []
+    if (entries.length !== 1 || entries[0]?.key !== FROZEN_LIST) throw new Error(`Missing CAP-77 setting from ${url}`)
+    return readFrozenList(entries[0].xdr)
   }
   return Promise.any(RPC[network].map(ask)).catch(() => {
     throw new Error('Could not read which accounts the validators have frozen')
