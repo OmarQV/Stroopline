@@ -110,6 +110,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     if (stage.getBoundingClientRect().top > innerHeight / 2) stage.scrollIntoView()
 
     let contents = '', name = '', caseId = '', returned = ''
+    const links = new Map<Transaction, string>()
     for await (const event of runTheft(victim)) {
       if (event.kind === 'step') {
         current?.classList.replace('now', 'done')
@@ -119,6 +120,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         now.replaceChildren(phrase(en!, es!))
       } else if (event.kind === 'transaction') {
         if (event.what === 'returned') returned = event.hash
+        links.set(event.what, event.hash)
         SHOW[event.what]?.()
         const link = external(`https://stellar.expert/explorer/testnet/tx/${event.hash}`, '')
         link.append(phrase(...TRANSACTIONS[event.what]))
@@ -151,8 +153,14 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
           await navigator.clipboard.writeText(request(deposit, file.case, file.hash))
           claim.querySelector('button')!.replaceChildren(phrase('Copied', 'Copiado'))
         }, 'quiet')
-        const proof = external('https://stellar.expert/explorer/testnet/tx/' + returned, '')
-        proof.append(phrase('View the return payment', 'Ver la transacción de devolución'))
+        const proof = el('div', { className: 'lab-proof' })
+        for (const what of ['opened', 'confirmed', 'refused', 'returned'] as const) {
+          const hash = links.get(what)
+          if (!hash) continue
+          const link = external('https://stellar.expert/explorer/testnet/tx/' + hash, '')
+          link.append(phrase(...TRANSACTIONS[what]))
+          proof.append(link)
+        }
         result.replaceChildren(
           el('h2', {}, phrase(`${paid} of the ${tidy(total)} TESTUSD returned`, `${paid} de los ${tidy(total)} TESTUSD devueltos`)),
           el('div', { className: 'return-line' }, el('meter', { min: 0, max: 100, value: pct, ariaLabel: 'TESTUSD' }), el('b', {}, pct + '%')),
@@ -170,7 +178,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
             'One program played every part, so these seconds say nothing about how fast a real issuer answers.',
             'Un solo programa hizo todos los papeles, así que estos segundos no dicen cuánto tarda un emisor real.',
           )),
-          el('p', {}, proof),
+          proof,
           el('div', { className: 'actions' }, open, deposit ? claim : '',
             action(phrase('Recovery bundle', 'Expediente portátil'), async () =>
               download(name.replace('.case.', '.recovery.'), writeRecovery(file, [returned], caseId)), 'quiet'),
