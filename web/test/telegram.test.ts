@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { command, config, monitor, pair, telegram, verify, type Update, type State } from '../../supabase/functions/stroopline-bot/bot.ts'
+import { command, config, keyboard, monitor, pair, replyMarkup, telegram, verify, type Update, type State } from '../../supabase/functions/stroopline-bot/bot.ts'
 
 const id = '12345'
 const address = 'G' + 'A'.repeat(55)
@@ -8,6 +8,50 @@ const message = (text: string, from = 12345, chat = 12345, type = 'private'): Up
   ({ update_id: 1, message: { chat: { id: chat, type }, from: { id: from }, text } })
 const payment = (n: number) => ({ paging_token: String(n), transaction_hash: 'a'.repeat(64), type: 'payment', to: address })
 const read = async () => [payment(81)]
+
+test('Vigilar asks for a public address with native ForceReply, then accepts a paste without a command', async () => {
+  const state: State = {}
+  for (const input of ['🔎 Vigilar', '/vigilar', '/vigilar@StrooplineBot', 'G123', '/vigilar ' + address + ' extra']) {
+    const answer = await command(state, message(input), id, async () => assert.fail())
+    assert.deepEqual(replyMarkup(answer!), { force_reply: true, input_field_placeholder: 'Pega aquí tu dirección pública G…' })
+    assert.match(replyMarkup(answer!).input_field_placeholder, /Pega/)
+  }
+  assert.deepEqual(state, {})
+  assert.equal(replyMarkup((await command(state, message('/cancelar'), id))!), keyboard)
+  const answer = await command(state, message('  ' + address + '\n'), id, read)
+  assert.equal(replyMarkup(answer!), keyboard)
+  assert.deepEqual(state, { address, cursor: '81', paused: false })
+  for (const input of ['🔎 Vigilar', address, 'G' + 'B'.repeat(55)]) {
+    await command(state, message(input), id, async () => assert.fail())
+    assert.equal(state.cursor, '81')
+    assert.equal(state.address, address)
+  }
+})
+
+test('pasting a secret, unknown account or empty history leaves no watch', async () => {
+  const state: State = {}
+  const secret = 'S' + 'A'.repeat(55)
+  const error = await command(state, message(secret), id, async () => assert.fail())
+  assert.ok(!error!.includes(secret))
+  for (const lookup of [async () => [], async () => { throw new Error('offline') }]) {
+    assert.ok('force_reply' in replyMarkup((await command(state, message(address), id, lookup))!))
+  }
+  assert.deepEqual(state, {})
+})
+
+test('payment alert shows direction, exact amount and Testnet explorer link', async () => {
+  for (const incoming of [true, false]) {
+    const state = { address, cursor: '81' }
+    const row = { ...payment(82), amount: incoming ? '0.0100000' : '900.0000000',
+      asset_type: incoming ? 'native' : 'credit_alphanum12', asset_code: 'TESTUSD',
+      from: incoming ? 'other' : address, to: incoming ? address : 'other' }
+    let text = ''
+    await monitor(state, async msg => { text = msg }, async () => [row])
+    assert.ok(text.includes(incoming ? 'Pago recibido · 0.01 XLM' : 'Pago enviado · 900 TESTUSD'))
+    assert.ok(text.endsWith('https://stellar.expert/explorer/testnet/tx/' + row.transaction_hash))
+    assert.equal(state.cursor, '82')
+  }
+})
 
 test('Telegram rejects wrong chat, wrong user, groups and malformed credentials', async () => {
   for (const update of [message('/estado', 1), message('/estado', 12345, 2), message('/estado', 12345, 12345, 'group')]) {
