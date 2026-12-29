@@ -1,4 +1,4 @@
-import { command, config, keyboard, monitor, pair, telegram, verify, type State, type Update } from './bot.ts'
+import { command, config, replyMarkup, monitor, pair, telegram, verify, type State, type Update } from './bot.ts'
 
 type Runtime = { env: { get: (key: string) => string | undefined }; serve: (handler: (req: Request) => Promise<Response>) => void }
 const runtime = (globalThis as unknown as { Deno: Runtime }).Deno
@@ -56,7 +56,7 @@ runtime.serve(async request => {
       if (!await database('&lease=eq.' + worker, { state, last_ok: new Date().toISOString() })) throw new Error('Lease expired')
     }
     const send = (text: string) => api('sendMessage', {
-      chat_id: settings.id, text, reply_markup: keyboard, link_preview_options: { is_disabled: true },
+      chat_id: settings.id, text, reply_markup: replyMarkup(text), link_preview_options: { is_disabled: true },
     })
     stage = 'telegram'
     await verify(api, settings.id)

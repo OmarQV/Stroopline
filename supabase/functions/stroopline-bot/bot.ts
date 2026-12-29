@@ -10,14 +10,22 @@ export interface Update {
   update_id: number
   message?: { chat: { id: number; type: string }; from?: { id: number; is_bot?: boolean }; text?: string; date?: number }
 }
-type Payment = { paging_token: string; transaction_hash: string; type: string; from?: string; to?: string }
+type Payment = {
+  paging_token: string; transaction_hash: string; type: string; from?: string; to?: string
+  amount?: string; asset_type?: string; asset_code?: string
+}
 type Read = (address: string, cursor?: string) => Promise<Payment[]>
 const short = (value: string) => value.slice(0, 6) + '…' + value.slice(-5)
-const guide = '🔎 Para empezar, escribe /vigilar y después tu dirección pública de Testnet.\n\nEjemplo  /vigilar G…  (56 caracteres)\n🔒 Nunca envíes tu clave secreta.'
+const guide = 'Pulsa 🔎 Vigilar o pega aquí tu dirección pública de Stellar Testnet.\n🔒 Nunca envíes tu clave secreta.'
+const prompt = '🔎 ¿Qué cuenta quieres vigilar?\n\nCopia la dirección pública de tu cartera en Testnet y pégala abajo. Empieza por G y tiene 56 caracteres.\n\n🔒 Nunca envíes tu clave secreta.\n/cancelar para volver al menú.'
+const retry = 'Revisa la dirección y pega solo los 56 caracteres que empiezan por G.\n🔒 Nunca envíes una clave secreta.\n/cancelar para volver al menú.'
 export const keyboard = {
   keyboard: [['🔎 Vigilar', '📊 Estado'], ['⏸ Pausar', '▶️ Reanudar'], ['🧪 Prueba', '🗑 Quitar']],
-  resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Comando o dirección pública con /vigilar',
+  resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Pega una dirección G… o elige una opción',
 }
+export const replyMarkup = (text: string) => text === prompt || text.endsWith(retry)
+  ? { force_reply: true, input_field_placeholder: 'Pega aquí tu dirección pública G…' }
+  : keyboard
 
 export function config(token: string | undefined, id: string | undefined) {
   if (!token || !/^\d{5,15}:[\w-]{25,100}$/.test(token) || !id || !/^[1-9]\d{0,15}$/.test(id) || !Number.isSafeInteger(Number(id))) {
@@ -101,7 +109,14 @@ export async function command(state: State, update: Update, id: string, read: Re
   if (!m?.text || m.chat.type !== 'private' || m.from?.is_bot || String(m.chat.id) !== id || String(m.from?.id) !== id) return
   const input = m.text.trim()
   if (/^\/(?:vincular|start)\s/i.test(input) || /^\d+$/.test(input)) return
-  const [verb, address, extra] = input.split(/\s+/)
+  const [verb, arg, extra] = input.split(/\s+/)
+  if (input === '/cancelar') return 'Volviste al menú. La vigilancia sigue sin cambios.'
+  if (input === '🔎 Vigilar' || /^\/vigilar(?:@strooplinebot)?$/i.test(input)) {
+    if (!state.address) return prompt
+    return '📍 ' + short(state.address) + ' · Testnet' +
+      (state.paused ? ' · En pausa. Pulsa ▶️ Reanudar.' : ' · Vigilancia activa.') +
+      '\nPara cambiar de cuenta, pulsa 🗑 Quitar y luego 🔎 Vigilar.'
+  }
   if (input === '/start' || input === '/help') return '🟢 Stroopline  ·  Stellar Testnet\n\nRecibe avisos de pagos en este chat aunque cierres la web.\n\n' + guide
   if (input === '/prueba' || input === '🧪 Prueba') return '✅ Stroopline conectado.\n\n🧪 Prueba privada · Stellar Testnet\nLa conexión funciona. No se movieron fondos.'
   if (input === '/estado' || input === '📊 Estado') return state.address ?
@@ -117,18 +132,21 @@ export async function command(state: State, update: Update, id: string, read: Re
     state.paused = input === '/pausar' || input === '⏸ Pausar'
     return state.paused ? 'Avisos en pausa.' : 'Vigilancia reanudada. Revisaré también los pagos durante la pausa.'
   }
-  if (verb !== '/vigilar' || !address || extra || !/^G[A-Z2-7]{55}$/.test(address)) return guide
+  const address = /^\/vigilar(?:@strooplinebot)?$/i.test(verb!) ? arg : input
+  if (!address || extra || !/^G[A-Z2-7]{55}$/.test(address)) {
+    return /^(?:\/vigilar|[GS])/i.test(input) ? retry : guide
+  }
   if (state.address && state.address !== address) return 'Ya vigilas otra cuenta. Usa /quitar antes de cambiarla.'
   if (state.address === address) return 'Esta cuenta ya está registrada. Consulta /estado.'
   try {
     const latest = await read(address)
-    if (!latest.length) return 'No encontré pagos de esta cuenta en Testnet. Verifica la dirección y la red.'
+    if (!latest.length) return 'Esta cuenta aún no tiene movimientos en Testnet. Actívala con Friendbot y vuelve a intentarlo.\n\n' + retry
     state.cursor = latest[0]!.paging_token
     state.address = address
     state.paused = false
-    return '🟢 Vigilando ' + short(address) + ' en Testnet desde ahora. Te avisaré de los nuevos pagos.'
+    return '🟢 Vigilancia activa · Stellar Testnet\n' + short(address) + '\n\nTe avisaré aquí cuando entre o salga un pago nuevo. Puedes cerrar Telegram.'
   } catch {
-    return 'No pude confirmar la cuenta en Testnet. Comprueba la dirección e inténtalo de nuevo.'
+    return 'No pude confirmar la cuenta en Testnet. Comprueba la red o vuelve a intentarlo en un momento.\n\n' + retry
   }
 }
 
@@ -140,8 +158,16 @@ export async function monitor(state: State, send: (text: string) => Promise<unkn
   const last = fresh.at(-1)!
   const incoming = fresh.filter(p => p.to === state.address).length
   const outgoing = fresh.filter(p => p.from === state.address).length
-  await send('🔔 Pagos · Testnet\n' + short(state.address) + '\n' +
-    fresh.length + ' operaciones nuevas\n↙ Entradas ' + incoming + '   ↗ Salidas ' + outgoing +
-    '\nÚltima operación\nhttps://stellar.expert/explorer/testnet/tx/' + last.transaction_hash)
+  const asset = last.asset_type === 'native' ? 'XLM' :
+    last.asset_type?.startsWith('credit_') && /^[A-Za-z0-9]{1,12}$/.test(last.asset_code ?? '') ? last.asset_code : undefined
+  const amount = last.amount && /^\d+(?:\.\d{1,7})?$/.test(last.amount) && asset
+    ? last.amount.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + ' ' + asset : undefined
+  const summary = fresh.length === 1 && last.type === 'payment' && incoming + outgoing === 1 && amount
+    ? (incoming ? '↙ Pago recibido' : '↗ Pago enviado') + ' · ' + amount
+    : fresh.length === 1 ? '🔔 Nuevo movimiento' :
+      '🔔 ' + fresh.length + ' movimientos\n↙ Entradas ' + incoming + '   ↗ Salidas ' + outgoing
+  await send(summary + '\nStellar Testnet · ' + short(state.address) +
+    '\n\nVer ' + (fresh.length === 1 ? 'la transacción' : 'la última transacción') +
+    '\nhttps://stellar.expert/explorer/testnet/tx/' + last.transaction_hash)
   state.cursor = last.paging_token
 }
