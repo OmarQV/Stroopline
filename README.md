@@ -27,11 +27,19 @@ Stellar Registry shows **Verified Build** on both the active contract and its WA
 
 All three builds share the same contract source and keep separate case records. Case lookup also reads the original address for earlier records. Two clean builds reproduced the separate SEP-58 binary.
 
+## Developer tools and enterprise pilot
+
+[Developer guides](https://stroopline.vercel.app/docs.html) · [OpenAPI 3.1](https://nsanajedxdrhmwhhyfjp.supabase.co/functions/v1/enterprise/v1/openapi.json) · [Team console](https://stroopline.vercel.app/enterprise.html) · [Operator setup](docs/enterprise.md)
+
+The public map, lab and file checker work without signing in. The optional private workspace lets a team trace payments, check signatures, store original evidence, attach later payments and review access decisions. The console sends files to the API for verification and stores cases only on request. Everyone in a workspace can read its saved evidence.
+
+The API accepts confirmed member sessions and revocable, scoped server keys. Testnet monitoring emits events. Operators can approve an HTTPS receiver for signed webhooks. Telegram remains a separate single-operator pilot. The API has no signing authority and no billing integration.
+
 ## Try it in the browser
 
 | Start with | What to look for |
 |---|---|
-| [A transaction](https://stroopline.vercel.app/) | Choose Mainnet (read-only) or Testnet, paste a hash or explorer link and follow the transfer. Scroll down for the Aquarius map, the YieldBlox walkthrough, and the public vs. planned enterprise modes. |
+| [A transaction](https://stroopline.vercel.app/) | Choose Mainnet (read-only) or Testnet, paste a hash or explorer link and follow the transfer. Scroll down for the Aquarius map, the YieldBlox walkthrough, and the public and invitation-only enterprise modes. |
 | [An incident](https://stroopline.vercel.app/app.html#yieldblox) | Replay the transfers. Open **Report** for the executive summary, support ticket, CSV/PDF/HTML exports and live comparison, **Vote** for account history and exposure, or **Watch** for movements and released freezes. |
 | [A recovery](https://stroopline.vercel.app/lab.html) | Run without a wallet. Of 1,000 test dollars, 900 return and 100 reach the simulated exchange, with a recovery summary and ledger milestones. Open the case in the same tab to check the return. |
 | [A signed sample](https://stroopline.vercel.app/app.html#example) | Open a victim-signed testnet recovery bundle in one click without running the lab, or read the [offline snapshot](https://stroopline.vercel.app/example.html) if testnet is slow. |
@@ -73,6 +81,8 @@ npm run watch mb.case.json
 Use a transaction hash in place of an example name to read live data. Verification replays the case against public data where available. The proposal is a draft. Watching runs until you press Ctrl+C.
 
 ### Testnet and agents
+
+The optional [private Telegram monitor](docs/telegram.md) checks new payment history for one Stellar Testnet account using Supabase Cron and an Edge Function. Only the configured private chat can control it. It runs separately from the browser and cannot sign or submit transactions.
 
 `npm run demo` runs the same ten steps as the lab. Fresh accounts stage a theft, a victim signs the case, the issuer freezes 900, the registry asks the asset to confirm the freeze, the attempted transfer fails and the issuer returns 900. [Inspect transactions and costs](docs/testnet.md). To use your wallet, select the wallet option in the lab on testnet.
 

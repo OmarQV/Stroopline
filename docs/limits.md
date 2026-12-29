@@ -51,7 +51,8 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 
 - Read the [operator guide](incident.md) before sharing a report. The downloadable HTML is a summary. Verify the case JSON and the payment references separately.
 - A linked receipt shows a later payment in the original asset to a reported victim. It cannot establish intent. The tracker excludes indirect transfers, swaps and unrelated assets. It groups original amounts by asset across victims.
-- The browser remembers edits within the tab. Transfer the recovery bundle before closing it. Later references are unsigned and can be omitted or replaced. Reopening checks payments on the network, not intent or completeness. There is no shared case database, Telegram bot or webhook service.
+- The browser remembers edits within the tab. Transfer the recovery bundle before closing it. Later references are unsigned and can be omitted or replaced. Reopening checks payments on the network, not intent or completeness. The browser has no shared case database or webhook service.
+- The optional [Telegram monitor](telegram.md) polls the Testnet account payments endpoint for a single private operator. It does not read browser cases, track CAP-77 changes, or guarantee continuous delivery. Project pauses, Testnet resets and provider outages can interrupt service.
 - Version 2 files retain their original hash and replay format. Trace again to obtain the version 3 review fields and an eligible draft.
 
 ## The registry contract
@@ -66,7 +67,7 @@ It follows Stellar only. If the money leaves through a bridge or an exchange, th
 
 - Signing needs the Varial (Freighter) extension on a computer. Everything else works without a wallet. A manual Chrome test with Varial completed all ten steps on the verified testnet registry. Each run uses a distinct TESTUSD issuer. Match the issuer shown in the result before comparing balances.
 - [Support integrations](tickets.md) are optional. A Linear draft shares a partial reference. The local Zendesk command needs an authorized agent and a separate send confirmation. Neither export verifies a service's identity.
-- **Enterprise mode** shown on the home page is planned and not available yet: there are no user accounts, cloud database, role permissions, webhooks or 24/7 background alerts in this release.
+- [Enterprise](enterprise.md) is invitation-only. Verification sends the original file to the API. Saving gives every workspace member access to the evidence. Case storage, keys and activity are scoped to one organization. Pilot quotas and manual retention apply. Only Testnet payment activity is monitored. Signed webhook delivery requires an approved destination. Billing, remote MCP, automated ticket synchronization and guaranteed availability are outside the pilot.
 - The **Optional usability timer** runs locally in memory for voluntary evaluation and uploads nothing.
 - Tested in Chrome. Not tested in Safari or on a physical phone.
 - The live theft uses the public testnet, which is sometimes slow and is reset a few times a year. An offline static summary (`example.html`) and a signed testnet sample (`lab.recovery.json`) are bundled for reference.

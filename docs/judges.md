@@ -2,7 +2,7 @@
 
 ## Browser walkthrough
 
-1. On the [home page](https://stroopline.vercel.app/), switch between **Mainnet** and **Testnet** in the investigation modes section, see the **Public** vs. planned **Enterprise** modes, and try **Change one stroop** (then restore the original). The disposable key signs a sample; both hash and signature checks fail on the edited copy.
+1. On the [home page](https://stroopline.vercel.app/), switch between **Mainnet** and **Testnet** in the investigation modes section, see the **Public** and invitation-only **Enterprise** modes, and try **Change one stroop** (then restore the original). The disposable key signs a sample; both hash and signature checks fail on the edited copy.
 2. [Open YieldBlox](https://stroopline.vercel.app/app.html#yieldblox). Replay eight accounts. In **Report**, review the executive summary, **Coverage and sources**, and the 17 ChangeNow payments with operation references. Preview and export the **support ticket** (TXT/Markdown/JSON) or **Movements CSV**, download PDF or HTML, and try **Compare with today**. In **Vote**, compare account age, other balances and the XDR with SLP-0006. **Watch** polls movements, freezes and released restrictions while open.
 3. [Run the lab](https://stroopline.vercel.app/lab.html) without a wallet. Follow the Soroban confirmation, rejected spend, percentage bar and milestone timings. Choose **Open this case and check it** in the same tab. After the payment lookup, **Report** should show **900 of 1,000 returned, 100 outstanding** at the simulated exchange. The closed registry case and the payment are separate observations.
 4. Or open the [signed testnet sample](https://stroopline.vercel.app/app.html#example) in one click without running the lab (with an [offline summary](https://stroopline.vercel.app/example.html) if testnet is slow or reset). In **Check a case**, you can also look up `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`, an earlier [case signed with a wallet](testnet.md#signed-with-a-wallet) on the original registry.
@@ -13,13 +13,15 @@ If public services are slow, use the saved examples and offline tests. [Operator
 
 ## On your computer
 
+Optional integration review — open [Docs](https://stroopline.vercel.app/docs.html#api), choose an endpoint, inspect the payload and check the live OpenAPI routes without credentials. The [private pilot](enterprise.md) is independent of the public judging flow. A 401 at /usage without a Bearer token is expected.
+
 Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 
 | Command | What you should see |
 |---|---|
 | `npm ci` | It ends without errors |
-| `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the three pages |
-| `npm test` | 105 offline tests cover tracing, HTTP 504, wallet signatures, portable references, RPC disagreement, bridge identities, unfreeze detection, tickets, CSV safety and response metrics |
+| `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the five pages |
+| `npm test` | Offline tests cover tracing, HTTP 504, wallet signatures, portable references, RPC disagreement, bridge identities, unfreeze detection, tickets, CSV safety and response metrics |
 | `npm run test:web` | After building and installing the [browser](../AGENTS.md), the compiled pages, exports and evidence checks run at three sizes |
 | `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 payments for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |

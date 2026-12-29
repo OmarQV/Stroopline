@@ -1,11 +1,13 @@
 # web
 
-Three static pages. There is no server: they ask public Stellar servers for ledger data and do the rest in the browser.
+Five Vite pages. The public flow reads the ledger from the browser. The optional team console connects to Supabase Auth and the enterprise API.
 
 | Page | What it does |
 |---|---|
-| `index.html` | Starts with the transaction form, followed by the Aquarius map, the YieldBlox walkthrough, and the Mainnet/Testnet and Public/planned Enterprise overview. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
+| `index.html` | Starts with the transaction form, followed by the Aquarius map, the YieldBlox walkthrough, and the Mainnet/Testnet and Public/private Enterprise overview. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
 | `app.html` | Follows stolen money, shows, signs and watches a case (including released freezes), exports tickets/CSV/PDF/HTML, compares with today, drafts a freeze by vote, checks files or `#example`, and looks up the registry |
+| `docs.html` | Searchable English and Spanish guides, OpenAPI route explorer, MCP, Telegram, tickets and signed webhook delivery |
+| `enterprise.html` | Private [team console](../docs/enterprise.md) with session-only access, evidence, payments, keys, monitoring, usage and audit |
 | `lab.html` | Runs the staged theft of [`demo`](../demo) live on the [verified testnet contract](../docs/registry.md#stellar-expert-source-verification), with a recovery summary and ledger milestone timings |
 
 Public examples and transaction searches can be linked in `app.html` using `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, `#example` (signed testnet sample), or `#mainnet=` and the transactions of any other theft. `public/example.html` provides an offline summary without network calls. Local files and the lab route `#mine` rely on local data. Share the original case separately. Read the [operator guide](../docs/incident.md).

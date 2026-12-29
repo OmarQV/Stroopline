@@ -4,9 +4,11 @@ Use Node 22.18 or newer. From the repository root, install with `npm ci`. Run `n
 
 ## Local checks
 
+Keep enterprise operator tests separate from offline tests. The opt-in smoke test in docs/enterprise.md creates and removes disposable Supabase tenants. Do not expose personal credentials in fixtures or browser builds.
+
 - `npm run typecheck` checks the TypeScript workspace.
 - `npm test` runs the offline engine, wallet, browser logic and MCP tests.
-- `npm run web:build` builds the three pages into dist.
+- `npm run web:build` builds the five pages into dist.
 - `npm run test:web` starts a temporary preview on 127.0.0.1:4278 and tests the compiled pages. On Windows the default is installed Chrome. On Linux or macOS install Chromium with `npx playwright install chromium` first. To override the default use the BROWSER_CHANNEL environment variable.
 - Set LIVE_TESTNET to 1 only to add the live lab and second-browser receipt check. This opt-in test sends testnet transactions.
 - `node scripts/verify-sep58.ts` checks the separate reproducible deployment on testnet. Use `--demo` only for a fresh testnet run with disposable accounts. See [the build recipe](docs/registry.md#reproduce-the-sep-58-build) to rebuild with Docker.

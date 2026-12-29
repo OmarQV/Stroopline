@@ -24,3 +24,7 @@ npm run ticket:zendesk -- ./case.ticket.json --send <preview-code>
 ```
 
 Replace the entire placeholder. The code binds the preview to the destination and outgoing content. It is a confirmation, not a credential. The command makes one [ticket creation request](https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/#create-ticket) with a private initial comment and prints the agent link on success. It refuses redirects. If the response is missing, check Zendesk by case hash before retrying. The [idempotency key](https://developer.zendesk.com/api-reference/ticketing/introduction/#idempotency) can prevent duplicate retries for a limited period. There is no automatic synchronization or polling.
+
+## Enterprise pilot
+
+Authenticated analysts can call POST /tickets with a saved case ID for a minimal Linear draft. The operator reviews it before opening the link. Zendesk still requires the authorized local adapter. See the [enterprise guide](enterprise.md).
