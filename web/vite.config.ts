@@ -22,5 +22,5 @@ export default defineConfig({
   server: { fs: { allow: ['..'] } },
   // They load on the first click. Without this, that click makes the development server reload the page.
   optimizeDeps: { include: ['@stellar/stellar-sdk', '@stellar/varial-sdk'] },
-  build: { outDir: '../dist', emptyOutDir: true, rolldownOptions: { input: ['web/index.html', 'web/lab.html', 'web/app.html'] } },
+  build: { outDir: '../dist', emptyOutDir: true, rolldownOptions: { input: ['web/index.html', 'web/lab.html', 'web/app.html', 'web/docs.html', 'web/enterprise.html'] } },
 })

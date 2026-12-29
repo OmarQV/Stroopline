@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Stroopline · Enterprise</title>
+    <link rel="icon" href="./stroopline-dark.png" />
+    <link rel="stylesheet" href="./src/portal.css" />
+    <script type="module" src="./src/enterprise.ts"></script>
+  </head>
+  <body class="enterprise">
+    <header>
+      <a class="brand" href="./"><span></span>Stroopline</a> <a href="./app.html" data-es="Mapa">Map</a
+      ><a href="./lab.html" data-es="Laboratorio">Live lab</a>
+      <a href="./docs.html">Docs</a>
+      <div class="tools">
+        <button id="language">ES</button><button id="theme" aria-label="Theme / Tema">◐</button>
+        <a href="./" data-es="Público ↗">Public ↗</a>
+      </div>
+    </header>
+    <div class="strip">
+      <b>ENTERPRISE <small>v1</small></b> <span id="account"></span
+      ><button id="logout" hidden data-es="Cerrar sesión">Sign out</button>
+    </div>
+    <div class="layout">
+      <nav aria-label="Sections / Secciones"></nav>
+      <main id="content"></main>
+      <aside></aside>
+    </div>
+  </body>
+</html>
