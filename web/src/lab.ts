@@ -2,7 +2,7 @@ import './shell.ts'
 // Import the helpers directly. A lazy import of the engine barrel can pull in the map page's form handlers.
 import { readCaseFile, writeCaseFile, writeRecovery } from '../../engine/src/file.ts'
 import { whoCanAct } from '../../engine/src/actions.ts'
-import { request } from './words.ts'
+import { request, tidy } from './words.ts'
 import type { TheftEvent } from '../../demo/theft.ts'
 import { Unconfirmed, type Signer } from '../../demo/testnet.ts'
 import { action, download, el, external, find, messageOf, phrase } from './dom.ts'
@@ -99,6 +99,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
     const { runTheft } = await import('../../demo/theft.ts')
     running = true
     dots.reset('victim')
+    stage.scrollTop = 0
     result.replaceChildren()
     for (const item of Object.values(steps)) {
       item.className = ''
@@ -133,13 +134,19 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         caseId = event.caseId
       } else if (event.kind === 'closed') {
         current!.classList.replace('now', 'done')
-        now.replaceChildren(phrase('Done: 900 of the 1000 are back with the victim', 'Listo: 900 de los 1000 volvieron a la víctima'))
+        const file = readCaseFile(contents)
+        const total = file.case.balances.find(b => b.received > 0n)!.received
+        const paid = tidy(event.returned), left = tidy(total - event.returned)
+        const pct = Number(event.returned * 10000n / total) / 100
+        const opening = event.frozenAfterTheft - event.frozen
+        const metric = (seconds: number, en: string, es: string) =>
+          el('div', {}, el('b', {}, seconds + ' s'), phrase(en, es))
+        now.replaceChildren(phrase('Case closed · ' + pct + '% returned', 'Caso cerrado · ' + pct + '% devuelto'))
         // The map opens it from here. It stays in this tab.
         sessionStorage.setItem('case', JSON.stringify({ contents, caseId, returned }))
-        const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('Open this case and check it', 'Abrir este caso y comprobarlo'))
-        const file = readCaseFile(contents)
+        const open = el('a', { className: 'button', href: './app.html#mine' }, phrase('View report and ticket', 'Ver informe y ticket'))
         const deposit = whoCanAct(file.case).find(a => a.step === 'locate-orders' && a.who === 'service')
-        const claim = action(phrase('Copy request for the remaining 100', 'Copiar solicitud por los 100 pendientes'), async () => {
+        const claim = action(phrase(`Copy request for the remaining ${left}`, `Copiar solicitud por los ${left} pendientes`), async () => {
           if (!deposit) return
           await navigator.clipboard.writeText(request(deposit, file.case, file.hash))
           claim.querySelector('button')!.replaceChildren(phrase('Copied', 'Copiado'))
@@ -147,11 +154,18 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
         const proof = external('https://stellar.expert/explorer/testnet/tx/' + returned, '')
         proof.append(phrase('View the return payment', 'Ver la transacción de devolución'))
         result.replaceChildren(
-          el('h2', {}, phrase('900 of the 1000 are back with the victim', '900 de los 1000 volvieron a la víctima')),
-          el('p', {}, phrase(
-            `The registry confirmed the freeze ${event.frozenAfterTheft} seconds after the theft, and ${event.frozen} after the case was opened. The other 100 reached the simulated exchange, and the case has the payment and the memo to claim them.`,
-            `El registro confirmó el congelamiento ${event.frozenAfterTheft} segundos después del robo, y ${event.frozen} después de abrirse el caso. Los otros 100 llegaron a la casa de cambio simulada, y el caso tiene el pago y el memo para reclamarlos.`,
-          )),
+          el('h2', {}, phrase(`${paid} of the ${tidy(total)} TESTUSD returned`, `${paid} de los ${tidy(total)} TESTUSD devueltos`)),
+          el('div', { className: 'return-line' }, el('meter', { min: 0, max: 100, value: pct, ariaLabel: 'TESTUSD' }), el('b', {}, pct + '%')),
+          el('p', {}, phrase(`${left} TESTUSD outstanding at the simulated exchange. Copy the deposit request below.`,
+            `${left} TESTUSD pendientes en la casa de cambio simulada. Copia la solicitud de búsqueda del depósito.`)),
+          el('div', { className: 'milestones' },
+            metric(opening, 'Case opened', 'Caso abierto'),
+            metric(event.frozenAfterTheft, 'Freeze confirmed', 'Congelamiento confirmado'),
+            metric(event.paidAfterTheft, 'Returned', 'Devolución'),
+            metric(opening + event.closed, 'Case closed', 'Cierre')),
+          el('p', { className: 'small' }, phrase(
+            `From the first transfer. After opening, acknowledgement took ${event.acknowledged} s and freeze confirmation took ${event.frozen} s.`,
+            `Desde la primera transferencia. Tras la apertura, recepción en ${event.acknowledged} s y confirmación en ${event.frozen} s.`)),
           el('p', { className: 'small' }, phrase(
             'One program played every part, so these seconds say nothing about how fast a real issuer answers.',
             'Un solo programa hizo todos los papeles, así que estos segundos no dicen cuánto tarda un emisor real.',
@@ -162,6 +176,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
               download(name.replace('.case.', '.recovery.'), writeRecovery(file, [returned], caseId)), 'quiet'),
             action(phrase('Original case', 'Caso original'), async () => download(name, contents), 'quiet')),
         )
+        result.scrollIntoView({ block: 'nearest' })
       }
       // On desktop only the step list scrolls. On mobile leave the animation in view.
       if (current?.closest('.script')!.clientHeight) current.scrollIntoView({ block: 'nearest' })
