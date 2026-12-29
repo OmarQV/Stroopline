@@ -347,7 +347,14 @@ summary { cursor: pointer; font-weight: 500; margin: 0.5rem 0; }
 .lab main { display: grid; grid-template-columns: 23rem minmax(0, 1fr); }
 .script { overflow: auto; min-height: 0; padding: 1.1rem 1rem; border-right: 1px solid var(--line); }
 .script > .small { margin: 0.6rem 0 0; }
-.steps { list-style: none; counter-reset: step; margin: 0.9rem 0 0; padding: 0; }
+#lab-contract { display: flex; align-items: center; gap: 0.3rem 0.7rem; flex-wrap: wrap; width: fit-content; min-height: 2.5rem; color: var(--link); font-size: 0.81rem; }
+#lab-contract code { font: 0.75rem var(--mono); }
+.steps { list-style: none; counter-reset: step; margin: 0.25rem 0 0; padding: 0; }
+@media (min-width: 56.01rem) {
+  .script { display: flex; flex-direction: column; }
+  .script > :not(.steps) { flex: none; }
+  .script .steps { overflow-y: auto; min-height: 7rem; scroll-padding-block: 0.5rem; }
+}
 .steps li { counter-increment: step; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.8rem; padding: 0.4rem 0 0.4rem 2.2rem; color: var(--soft); line-height: 1.35; font-size: 0.875rem; }
 /* The line that joins the steps */
 .steps li:not(:last-child)::after { content: ''; position: absolute; left: 0.72rem; top: 1.95rem; bottom: -0.3rem; width: 1px; background: var(--line); }
@@ -362,21 +369,32 @@ summary { cursor: pointer; font-weight: 500; margin: 0.5rem 0; }
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; padding: 0.9rem 1.25rem; background: radial-gradient(120% 90% at 50% 0, rgb(from var(--sea) r g b / 0.1), transparent 60%) var(--field); }
 .stage > .small { margin: 0; }
 .stage-head { display: flex; align-items: center; gap: 0.5rem 1rem; }
+@media (min-width: 56.01rem) and (max-width: 72rem) {
+  .stage-head { flex-wrap: wrap; justify-content: space-between; }
+  .stage-head p { order: 1; flex-basis: 100%; min-height: 2.8em; }
+}
 .stage-head p { flex: 1; max-width: none; margin: 0; font: 500 1.0625rem/1.35 var(--sans); letter-spacing: -0.02em; }
 .mode { font-size: 0.78rem; font-weight: 500; padding: 0.3rem 0.7rem; border-radius: 8px; background: var(--raised); }
 .mode.live { background: var(--dot-moving); color: var(--on-role); }
 /* As large as it can be without being cut, in both directions. */
-.field { flex: 1; min-height: 15rem; container-type: size; display: grid; place-items: center; margin-block: 0.5rem; }
-.fit { position: relative; width: min(100cqw, 100cqh * 960 / 560); }
+.field { flex: 1; min-height: 22rem; container-type: size; display: grid; place-items: center; margin-block: 0.5rem; }
+.fit { position: relative; width: min(100cqw, 100cqh * 360 / 410); }
+@container (min-width: 720px) and (min-height: 420px) {
+  .fit { width: min(100cqw, 100cqh * 960 / 560); }
+}
 canvas { display: block; width: 100%; }
 .places { position: absolute; inset: 0; pointer-events: none; }
 .places > * { position: absolute; translate: 0 calc(-100% - 0.4rem); white-space: nowrap; line-height: 1.2; font-size: 0.84rem; color: var(--soft); transition: opacity 0.4s; }
 .places b { font: 500 1.1rem var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); margin-left: 0.35rem; }
-.field .empty { opacity: 0.7; }
+.field .empty b { color: var(--soft); }
 /* Keep the rightmost totals inside the drawing, even when the lab has a sidebar. */
 .field .places { container-type: inline-size; }
-@media (min-width: 640px) {
+@container (min-width: 720px) {
   .field :is([data-place="exchange"], [data-place="hideout"]) { translate: min(0px, 30cqw - 100%) calc(-100% - 0.4rem); }
+}
+@container (width < 720px) {
+  .places > * { width: 44%; white-space: normal; text-wrap: balance; }
+  .places b { display: inline-block; margin-left: 0.2rem; }
 }
 .prompt { display: grid; gap: 0.7rem; margin-top: 0.9rem; padding: 0.9rem 1rem; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--focus); }
 .prompt p { margin: 0; }
@@ -420,9 +438,14 @@ canvas { display: block; width: 100%; }
   .script { display: contents; }
   .script > * { margin-inline: 0.9rem !important; }
   .lab .actions { margin-top: 0.9rem; }
+  .lab .actions :is(button, a) { min-height: 44px; white-space: normal; text-align: center; }
+  .script > .actions button { flex: 1 0 auto; }
+  .lab #result:not(:empty) { margin-inline: -0.9rem; padding-inline: 0.9rem; }
+  .lab #result .actions > * { flex: 1 1 16rem; }
+  .lab #result .action button { width: 100%; }
   .lab .steps { order: 2; }
   .stage { order: 1; margin-top: 0.9rem; padding-inline: 0.9rem; }
-  .field { flex: none; height: 56vw; }
+  .field { flex: none; height: clamp(22rem, 106vw, 28rem); }
   .notice, .notices { max-height: none; }
   .time { flex-wrap: wrap; }
   .time input { order: 1; flex-basis: 50%; }
@@ -432,8 +455,6 @@ canvas { display: block; width: 100%; }
 @media (max-width: 40rem) {
   .balance { flex-direction: column; align-items: stretch; }
   .balance select { align-self: start; }
-  .field { container-type: normal; display: block; height: auto; }
-  .fit { width: 100%; margin-top: 0.5rem; }
   .key { padding-inline: 0.9rem; }
   .stage-head { flex-wrap: wrap; justify-content: space-between; }
   /* Room for two lines, so the dots do not jump when the sentence changes. */
@@ -448,6 +469,7 @@ canvas { display: block; width: 100%; }
   .time > .plain { padding-inline: 0; }
 }
 @media (max-width: 28rem) {
+  .script > .actions button { padding-inline: 0.55rem; }
   .top .search { flex-wrap: wrap; }
   .top .search input { flex-basis: 100%; }
   .top .search :is(select, button) { flex: 1; }

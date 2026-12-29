@@ -29,15 +29,15 @@ const WIDE: Layout = {
   room: ROOM,
 }
 const NARROW: Layout = {
-  width: 360, height: 612, radius: 1.7,
+  width: 360, height: 410, radius: 1.55,
   places: {
-    victim: { x: 20, y: 44, cols: 40, gap: 5 }, thief: { x: 140, y: 226, cols: 40, gap: 5 },
-    exchange: { x: 20, y: 404, cols: 20, gap: 5 }, hideout: { x: 84, y: 474, cols: 36, gap: 5 },
+    victim: { x: 8, y: 48, cols: 32, gap: 4.5 }, thief: { x: 198, y: 48, cols: 32, gap: 4.5 },
+    exchange: { x: 8, y: 260, cols: 16, gap: 4.5 }, hideout: { x: 198, y: 260, cols: 30, gap: 4.5 },
   },
-  necks: { 'hideout>victim': { x: 460, y: 290 } },
+  necks: { 'hideout>victim': { x: 165, y: 210 } },
   room: ROOM,
 }
-const dots = new Dots(find<HTMLCanvasElement>('#dots'), 1000, () => (innerWidth < 640 ? NARROW : WIDE), 'victim', find('#places'))
+const dots = new Dots(find<HTMLCanvasElement>('#dots'), 1000, width => width < 720 ? NARROW : WIDE, 'victim', find('#places'))
 const DEPOSITED: [number, number] = [0, 100], MOVED: [number, number] = [100, 1000]
 
 /** What the dots do when something reaches the ledger. */
@@ -163,7 +163,7 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
             action(phrase('Original case', 'Caso original'), async () => download(name, contents), 'quiet')),
         )
       }
-      // On a low screen the list scrolls by itself, so the step that is happening stays in sight.
+      // On desktop only the step list scrolls. On mobile leave the animation in view.
       if (current?.closest('.script')!.clientHeight) current.scrollIntoView({ block: 'nearest' })
     }
   } catch (error) {

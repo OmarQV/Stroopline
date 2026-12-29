@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { REGISTRY } from '../../demo/registry.ts'
+
+const verified = 'https://stellar.expert/explorer/testnet/contract/' + REGISTRY
 
 for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
   test(`compiled site and report at ${width}px`, async ({ page }, info) => {
@@ -13,18 +16,17 @@ for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
     const registry = page.locator('footer .registry-links')
     await expect(registry).toContainText('Lab contract')
     const name = 'unverified/stroopline-case-registry'
-    await expect(registry.locator('a').first()).toHaveAttribute('href', 'https://testnet.rgstry.xyz/contracts/' + name)
-    await expect(registry.getByText('WASM v0.1.0')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/wasms/' + name + '/v/0.1.0')
-    await expect(registry.getByText('Stellar Expert', { exact: true })).toHaveAttribute('href', 'https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC')
-    const verified = 'https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM'
+    await expect(page.getByText('See the contract', { exact: true })).toHaveAttribute('href', verified)
+    await expect(registry.getByText('WASM v0.1.0')).toHaveAttribute('href', 'https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0')
     const builds = registry.locator('.parallel-builds')
-    await expect(builds.getByText('Verified source · Stellar Expert')).toHaveAttribute('href', verified)
+    await expect(builds.getByText('Previous case registry')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/contracts/' + name)
+    await expect(registry.getByText('Verified source · Stellar Expert')).toHaveAttribute('href', verified)
     expect(await registry.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await registry.screenshot({ path: info.outputPath('registry-en.png') })
     await page.locator('#theme').click()
     await page.locator('[data-lang=es]').click()
     await expect(registry).toContainText('Contrato del laboratorio')
-    await expect(builds.getByText('Código verificado · Stellar Expert')).toHaveAttribute('href', verified)
+    await expect(registry.getByText('Código verificado · Stellar Expert')).toHaveAttribute('href', verified)
     await expect(registry.getByText('Versión reproducible · SEP-58')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0')
     expect(await registry.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await registry.screenshot({ path: info.outputPath('registry-es.png') })
@@ -32,6 +34,25 @@ for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
     await page.goto('/lab.html')
     await expect(page.locator('#run')).toBeEnabled()
     await expect(page.locator('#steps li')).toHaveCount(10)
+    await expect(page.locator('#lab-contract')).toHaveAttribute('href', verified)
+    await expect(page.locator('#lab-contract')).toContainText('Verified source')
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({ path: info.outputPath('lab-en.png'), fullPage: true })
+    await page.locator('[data-lang=es]').click()
+    await page.locator('#theme').click()
+    await expect(page.locator('#lab-contract')).toContainText('Código verificado')
+    await expect(page.locator('#dots')).toBeVisible()
+    expect(await page.locator('#places').evaluate(places => {
+      const bounds = places.getBoundingClientRect()
+      return Array.from(places.children).filter(label => {
+        const rect = label.getBoundingClientRect()
+        return rect.left < bounds.left - 1 || rect.right > bounds.right + 1 || rect.top < bounds.top - 1
+      }).map(label => label.textContent)
+    })).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
+    await page.screenshot({ path: info.outputPath('lab-es.png'), fullPage: true })
+    await page.locator('[data-lang=en]').click()
+    await page.locator('#theme').click()
     await page.goto('/app.html#yieldblox')
     await expect(page.locator('.graph').first()).toBeVisible()
     await page.locator('[data-lang=es]').click()
@@ -69,6 +90,18 @@ test('testnet lab and a recovery on a second device', async ({ page, browser, ba
   await page.goto('/lab.html')
   await page.locator('#run').click()
   await expect(page.locator('#result a[href*="mine"]')).toBeVisible({ timeout: 230_000 })
+  await expect(page.locator('#lab-contract')).toBeInViewport()
+  await expect(page.locator('#steps li.done')).toHaveCount(10)
+  await page.screenshot({ path: info.outputPath('completed.png'), fullPage: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('[data-lang=es]').click()
+  await expect(page.locator('#result')).toContainText('900 de los 1000')
+  await expect(page.locator('#places [data-place=victim] b')).toHaveText('900')
+  await expect(page.locator('#places [data-place=exchange] b')).toHaveText('100')
+  await page.locator('#result').scrollIntoViewIfNeeded()
+  expect(await page.locator('#stage').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  await page.screenshot({ path: info.outputPath('completed-es-mobile.png') })
+  await page.locator('[data-lang=en]').click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Recovery bundle' }).click()
   const path = info.outputPath('lab.recovery.json')
@@ -77,6 +110,7 @@ test('testnet lab and a recovery on a second device', async ({ page, browser, ba
   await other.goto('/app.html#check')
   await other.locator('#check input').setInputFiles(path)
   await expect(other.locator('.briefing')).toContainText('Responder matches issuer', { timeout: 30000 })
+  await expect(other.locator('.briefing a[href="' + verified + '"]')).toBeVisible()
   await expect(other.locator('#start [name=network]')).toHaveValue('testnet')
   await expect(other.locator('.recovery')).toContainText('900 TESTUSD returned')
   await expect(other.locator('.recovery')).toContainText('100 TESTUSD')
