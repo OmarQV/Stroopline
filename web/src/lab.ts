@@ -137,7 +137,8 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
       } else if (event.kind === 'closed') {
         current!.classList.replace('now', 'done')
         const file = readCaseFile(contents)
-        const total = file.case.balances.find(b => b.received > 0n)!.received
+        const { received: total, asset } = file.case.balances.find(b => b.received > 0n)!
+        const issuer = asset.split(':')[1]!
         const paid = tidy(event.returned), left = tidy(total - event.returned)
         const pct = Number(event.returned * 10000n / total) / 100
         const opening = event.frozenAfterTheft - event.frozen
@@ -178,6 +179,11 @@ async function play(getVictim: () => Promise<Signer | undefined>): Promise<void>
             'One program played every part, so these seconds say nothing about how fast a real issuer answers.',
             'Un solo programa hizo todos los papeles, así que estos segundos no dicen cuánto tarda un emisor real.',
           )),
+          el('p', { className: 'small lab-issuer' }, phrase(
+            'Each run creates a new TESTUSD. In your wallet, match the issuer for this run ',
+            'Cada prueba crea un TESTUSD distinto. En tu cartera, busca el emisor de esta prueba '),
+            el('a', { href: 'https://stellar.expert/explorer/testnet/account/' + issuer, target: '_blank', rel: 'noreferrer', title: issuer },
+              issuer.slice(0, 6) + '…' + issuer.slice(-6) + ' ↗')),
           proof,
           el('div', { className: 'actions' }, open, deposit ? claim : '',
             action(phrase('Recovery bundle', 'Expediente portátil'), async () =>
