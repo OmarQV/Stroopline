@@ -4,8 +4,10 @@ import { fromHex, toHex } from '../engine/src/hash.ts'
 import type { CaseFile } from '../engine/src/file.ts'
 import { NETWORK, RPC_URL, rpcReady, SECONDS_TO_SIGN, type Sent, type Signer } from './testnet.ts'
 
-export const REGISTRY = 'CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC'
-// The reproduction exercise has separate state. All ordinary case lookups use REGISTRY.
+// New lab cases use the exact WASM verified by Stellar Expert. Never retry writes on a different instance.
+export const REGISTRY = 'CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM'
+export const ORIGINAL_REGISTRY = 'CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC'
+// The SEP-58 reproduction exercise has independent storage.
 export const SEP58_REGISTRY = 'CA5JNZUM2FQO4YMUJPNYFXB26O2HJJKTHLMR4BLRJOFTP4ZS6H35CU7S'
 
 type Prepared<T> = Promise<contract.AssembledTransaction<contract.Result<T>>>
@@ -68,7 +70,7 @@ export function matchRecord(file: CaseFile, found: RegisteredCase) {
 
 export interface LinkedRecord {
   id: string
-  found: RegisteredCase
+  found: LocatedCase
   identity: NonNullable<ReturnType<typeof identifyAsset>>
 }
 interface Registry {
@@ -80,13 +82,25 @@ interface Registry {
 }
 
 /** Reads the methods from the deployed contract itself. */
-export const openRegistry = (contractId: typeof REGISTRY | typeof SEP58_REGISTRY = REGISTRY) =>
+export const openRegistry = (contractId: typeof REGISTRY | typeof ORIGINAL_REGISTRY | typeof SEP58_REGISTRY = REGISTRY) =>
   contract.Client.from<Registry>({ contractId, networkPassphrase: NETWORK, rpcUrl: RPC_URL })
 
-/** The case with this id, or null if there is none. Nobody has to sign. */
-export async function findCase(id: string): Promise<RegisteredCase | null> {
-  const found = (await (await openRegistry()).get({ case_id: fromHex(id) }, {})).result
+type LabAddress = typeof REGISTRY | typeof ORIGINAL_REGISTRY
+type LocatedCase = RegisteredCase & { registryAddress: LabAddress }
+
+async function readCaseAt(address: LabAddress, id: string): Promise<RegisteredCase | null> {
+  const found = (await (await openRegistry(address)).get({ case_id: fromHex(id) }, {})).result
   return found.isErr() ? null : found.unwrap()
+}
+
+/** Older bundles only carry a case ID. Only a missing record warrants a second lookup.
+ * A failed RPC call is not evidence that a case is absent. */
+export async function findCase(id: string, read = readCaseAt): Promise<LocatedCase | null> {
+  for (const registryAddress of [REGISTRY, ORIGINAL_REGISTRY] as const) {
+    const record = await read(registryAddress, id)
+    if (record) return { ...record, registryAddress }
+  }
+  return null
 }
 
 /** Simulates a call, which fails here if the contract refuses it, and then sends it. */

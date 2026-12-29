@@ -144,6 +144,8 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
         el('h3', {}, say('Testnet registry', 'Registro de testnet')),
         el('code', {}, evidence.registryId),
         record ? el('div', {},
+          external('https://stellar.expert/explorer/testnet/contract/' + record.found.registryAddress,
+            say('View registry', 'Ver registro') + ' · ' + short(record.found.registryAddress)),
           el('p', {}, say('File, reporter, account and SAC match.', 'Coinciden expediente, denunciante, cuenta y SAC.')),
           el('code', {}, record.identity.asset), el('code', {}, 'SAC · ', record.found.asset),
           el('code', {}, say('Reporter', 'Denunciante'), ' · ', record.found.reporter),

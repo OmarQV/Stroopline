@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Account, Asset, Keypair, Networks, Operation, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
 import { verifiedEnvelope } from '../../demo/signed.ts'
-import { identifyAsset, matchRecord, type RegisteredCase } from '../../demo/registry.ts'
+import { findCase, identifyAsset, matchRecord, ORIGINAL_REGISTRY, REGISTRY, type RegisteredCase } from '../../demo/registry.ts'
 import { buildCase, hashCase, readEvidence, writeCaseFile, writeRecovery, fromHex } from '../../engine/src/index.ts'
 import { realInput, realSource } from '../../engine/test/real.ts'
 import { FROZEN_LIST, compareFreezeSources, recovery } from '../../engine/src/index.ts'
@@ -79,6 +79,28 @@ test('portable references preserve the original and reject network changes, dupl
     { returned: '900' }, { registryId: tx }]) {
     assert.throws(() => readEvidence(JSON.stringify({ ...JSON.parse(portable), ...change })))
   }
+})
+
+test('new lab cases use the verified instance and previous case IDs remain readable', async () => {
+  assert.equal(REGISTRY, 'CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM')
+  assert.equal(ORIGINAL_REGISTRY, 'CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC')
+  const id = 'ab'.repeat(32)
+  const record: RegisteredCase = { reporter: 'reporter', responder: 'issuer', case_hash: fromHex(id),
+    status: { tag: 'Closed' }, opened_at: 1n, asset: 'asset', account: 'holder' }
+  const reads: string[] = []
+  const lookup = (target: string) => findCase(id, async (address, caseId) => {
+    assert.equal(caseId, id)
+    reads.push(address)
+    return address === target ? record : null
+  })
+  assert.equal((await lookup(REGISTRY))?.registryAddress, REGISTRY)
+  assert.deepEqual(reads.splice(0), [REGISTRY])
+  assert.equal((await lookup(ORIGINAL_REGISTRY))?.registryAddress, ORIGINAL_REGISTRY)
+  assert.deepEqual(reads.splice(0), [REGISTRY, ORIGINAL_REGISTRY])
+  assert.equal(await lookup('absent'), null)
+  assert.deepEqual(reads.splice(0), [REGISTRY, ORIGINAL_REGISTRY])
+  await assert.rejects(findCase(id, async address => { reads.push(address); throw Error('RPC offline') }), /RPC offline/)
+  assert.deepEqual(reads, [REGISTRY])
 })
 
 test('registry binding checks testnet, hash, reporter, holding, asset and issuer separately', async () => {

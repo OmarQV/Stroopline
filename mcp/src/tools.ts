@@ -159,6 +159,7 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
     const time = (seconds?: bigint) => (seconds === undefined ? null : new Date(Number(seconds) * 1000).toISOString())
     return text({
       status: found.status.tag,
+      registry_contract: found.registryAddress,
       network: 'testnet',
       reporter: found.reporter,
       designated_responder: found.responder,

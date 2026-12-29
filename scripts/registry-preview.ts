@@ -1,7 +1,7 @@
 /** Build exactly one unsigned testnet transaction for the deployer's wallet.
  * No identity file, private key, signing or submission is needed here. */
 import { contract, Networks } from '@stellar/stellar-sdk'
-import { REGISTRY } from '../demo/registry.ts'
+import { ORIGINAL_REGISTRY } from '../demo/registry.ts'
 import { RPC_URL } from '../demo/testnet.ts'
 
 const owner = 'GBYRB4PZIAY3DTEEK5HOB4PEB5C5QHLG5JSJWR2AE75UBZPFEEK7OOIJ'
@@ -28,14 +28,14 @@ const client = await contract.Client.from<Catalog>({ ...cfg, contractId: channel
 const options = { publicKey: owner, timeoutInSeconds: 600 }
 const tx = mode === 'code'
   ? await client.publish_hash({ wasm_name: name, author: owner, wasm_hash: Buffer.from(wasm, 'hex'), version }, options)
-  : await client.register_contract({ contract_name: name, owner, contract_address: REGISTRY }, options)
+  : await client.register_contract({ contract_name: name, owner, contract_address: ORIGINAL_REGISTRY }, options)
 tx.result.unwrap()
 if (!tx.built || tx.built.source !== owner || tx.built.operations.length !== 1 || tx.built.signatures.length) {
   throw new Error('Unexpected envelope')
 }
 console.log('TESTNET only · unsigned · valid for up to ten minutes')
 console.log({ owner, channel, name: 'unverified/' + name, feeStroops: tx.built.fee,
-  ...(mode === 'code' ? { method: 'publish_hash', wasm, version } : { method: 'register_contract', contract: REGISTRY }) })
+  ...(mode === 'code' ? { method: 'publish_hash', wasm, version } : { method: 'register_contract', contract: ORIGINAL_REGISTRY }) })
 const query = new URLSearchParams({ xdr: tx.built.toXDR(), networkPassphrase: Networks.TESTNET })
 console.log('Review and sign in Stellar Lab on Testnet:')
 console.log('https://lab.stellar.org/transaction/cli-sign?' + query)

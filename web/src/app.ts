@@ -110,6 +110,8 @@ async function registered(id: string): Promise<Node[]> {
   const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text}: ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
   const notice = el('section', { className: 'notice' },
     el('h2', {}, `Testnet · ${STATUS()[status.tag]}`),
+    el('p', { className: 'small hash' }, say('Registry', 'Registro'), ' · ',
+      external('https://stellar.expert/explorer/testnet/contract/' + found.registryAddress, found.registryAddress)),
     el('p', { className: 'small hash' }, say('Reporter', 'Denunciante'), ' · ', found.reporter),
     el('p', { className: 'small hash' }, say('Account', 'Cuenta'), ' · ', found.account),
     el('p', { className: 'small hash' }, identity ? 'SAC · ' : say('Contract · ', 'Contrato · '), found.asset),
