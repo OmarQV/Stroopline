@@ -9,5 +9,6 @@ test_snapshots/
 *.log
 *.case.json
 *.recovery.json
+!web/public/lab.recovery.json
 test-results/
 playwright-report/
