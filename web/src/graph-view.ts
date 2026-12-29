@@ -2,7 +2,7 @@
 import { select } from 'd3-selection'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import type { Case } from '../../engine/src/index.ts'
-import { badge, badgeOf, glyph, logoOf } from './badge.ts'
+import { accountBadge, badgeOf, glyph, logoOf } from './badge.ts'
 import { el, svg } from './dom.ts'
 import { curve, graphOf, inOrder, isNarrow, minimumHeight, place, writeOn, type Box, type GraphEdge, type GraphNode } from './graph.ts'
 import { say } from './lang.ts'
@@ -52,7 +52,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     const arrow = svg('path', { class: `arrow ${edge.to.role}`, d: 'M-5 -4.5L0 0L-5 4.5' })
     // What was taken is written on its line. The other sums appear when one of their accounts is chosen.
     const text = `${brief(edge.stroops)} ${code(edge.asset)}`, label = svg('text', { y: 4 }, text), plate = svg('rect', { y: -11, height: 22, rx: 11 })
-    const logo = logoOf(edge.asset, 14, 0, -7), sum = svg('g', { class: 'amount' }, plate, logo, label)
+    const logo = logoOf(subject.network, edge.asset, 14, 0, -7), sum = svg('g', { class: 'amount' }, plate, logo, label)
     return { edge, shade, line, reach, beads, arrow, text, label, plate, logo, sum, view: svg('g', { class: 'edge' }, shade, line, ...beads, arrow, reach) }
   })
   const cards = nodes.map((node) => {
@@ -92,11 +92,11 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
         name.textContent = few ? `+${node.accounts.length}` : fit(account, room, nameFont)
         sum.textContent = first && !crowded ? fit(below, room, FONTS[2]) : ''
         for (const [text, at] of [[name, high + 14 + lower], [sum, high + 28]] as const) for (const [key, value] of [['x', 0], ['y', at], ['text-anchor', 'middle']] as const) text.setAttribute(key, String(value))
-        view.replaceChildren(badge(node.role, 2 * high, few), ...[trade(wide - 5, -high)].filter((part) => part !== false), name, sum)
+        view.replaceChildren(accountBadge(subject.network, node, 2 * high), ...[trade(wide - 5, -high)].filter((part) => part !== false), name, sum)
         continue
       }
       const size = Math.min(wide < 64 ? 24 : 30, 2 * high - (high < 17 ? 6 : 10)), left = -wide + size + (wide < 64 ? 10 : 13), room = wide - left - 6
-      const small = FONTS[2], logo = first !== undefined && logoOf(first.asset, 11.5, left, 3)
+      const small = FONTS[2], logo = first !== undefined && logoOf(subject.network, first.asset, 11.5, left, 3)
       // The second line: the money with its logo. With little room the logo alone says which asset it is, and what the icon already says is left out.
       const choices = [...(logo ? [[below, 15], [brief(first!.stroops), 15]] as const : []), [below, 0] as const]
       const [text, shift] = choices.find(([some, taken]) => fit(some, room - taken, small) === some) ?? (first || node.role === 'victim' ? [fit(below, room, small), 0] as const : ['', 0] as const)
@@ -104,7 +104,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
       for (const [part, at] of [[name, left], [sum, left + shift]] as const) for (const [key, value] of [['x', at], ['y', part === sum ? 13 : twoLines ? -3 : 4], ['text-anchor', 'start']] as const) part.setAttribute(key, String(value))
       name.textContent = fit(account, room, nameFont)
       sum.textContent = text
-      const mark = badge(node.role, size, few), share = (2 * wide - 28) * node.share
+      const mark = accountBadge(subject.network, node, size), share = (2 * wide - 28) * node.share
       mark.setAttribute('transform', `translate(${-wide + 5 + size / 2} 0)`)
       const parts = [
         svg('rect', { class: 'plate', x: -wide, y: -high, width: 2 * wide, height: 2 * high, rx: 13 }), mark, name,

@@ -1,4 +1,6 @@
 import cases from '../../fixtures/cases.json'
+import aquaLogo from './logos/aquarius.png'
+import yieldLogo from './logos/yieldblox.png'
 import aquarius from '../../fixtures/aquarius.json?url'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
@@ -39,7 +41,11 @@ function thefts(current: string): HTMLElement[] {
     const { title, titleEs, about, aboutEs } = cases[name as keyof typeof cases], [who, day] = say(title, titleEs).split(', ') as [string, string]
     return { who, day, what: say(about, aboutEs) }
   }
-  const emblem = (name: string) => el('span', { className: 'tile' }, el('i', { className: `icon ${name}` }))
+  const emblem = (name: string) => {
+    const logo = name === 'aquarius' ? aquaLogo : name === 'yieldblox' ? yieldLogo : null
+    return el('span', { className: 'tile' }, logo ? el('img', { src: logo, alt: '', width: 26, height: 26 }) :
+      el('i', { className: `icon ${name}` }))
+  }
   const list = el('nav', { id: 'thefts', className: 'box thefts', popover: 'auto', ariaLabel: say('Real thefts of 2026', 'Robos reales de 2026') },
     el('p', { className: 'small' }, say('Real thefts on Stellar in 2026, from public data. To follow another one, choose Trace and paste its transaction.', 'Robos reales en Stellar en 2026, con datos públicos. Para seguir otro, elige Rastrear y pega su transacción.')),
     ...Object.keys(cases).map((name) => {
@@ -48,7 +54,7 @@ function thefts(current: string): HTMLElement[] {
       return link
     }))
   const open = current ? named(current) : { who: say('Real thefts', 'Robos reales'), day: say('Three examples', 'Tres ejemplos') }
-  return [el('button', { type: 'button', className: 'quiet current', popoverTargetElement: list }, emblem(current || 'aquarius'),
+  return [el('button', { type: 'button', className: 'quiet current', popoverTargetElement: list }, emblem(current || 'map'),
     el('span', {}, open.who, el('small', {}, current ? say(`Real theft, ${open.day}`, `Robo real, ${open.day}`) : open.day))), list]
 }
 const check = (state: 'yes' | 'no' | 'open', text: string) => el('li', { className: state }, text)
