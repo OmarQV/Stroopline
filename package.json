@@ -15,6 +15,7 @@
     "case:save": "node engine/src/cli.ts save",
     "case:verify": "node engine/src/cli.ts verify",
     "case:propose": "node engine/src/cli.ts propose",
+    "ticket:zendesk": "node scripts/zendesk.ts",
     "watch": "node engine/src/cli.ts watch",
     "demo": "node scripts/demo.ts",
     "registry:preview": "node scripts/registry-preview.ts",
