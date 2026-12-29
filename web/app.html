@@ -8,32 +8,44 @@
   <link rel="icon" href="/stroopline-dark.png" type="image/png">
   <script>if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/workspace.css">
   <script type="module" src="/src/app.ts"></script>
 </head>
-<body>
-  <nav class="rail" aria-label="Stroopline">
-    <a class="name" href="./">Stroopline</a>
-    <a href="./"><i class="icon home-icon"></i><span data-es="Inicio">Home</span></a>
-    <a href="#aquarius" aria-current="page"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
-    <a href="./lab.html"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
-    <a href="#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
-  </nav>
-  <header class="top">
-    <h1 data-es="Sigue el dinero robado en Stellar y mira quién puede detenerlo todavía.">Follow stolen money on Stellar, and see who can still stop it.</h1>
+<body class="workspace">
+  <div class="dock">
+    <nav class="rail" aria-label="Stroopline">
+      <a class="name" href="./">Stroopline</a>
+      <a href="./"><i class="icon home-icon"></i><span data-es="Inicio">Home</span></a>
+      <a href="#aquarius" aria-current="page"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
+      <a href="./lab.html"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
+      <a href="#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
+    </nav>
+    <header class="top">
+      <button type="button" class="trace-open" popovertarget="trace-box" aria-keyshortcuts="Control+k Meta+k">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <span data-es="Rastrear">Trace</span>
+      </button>
+      <a class="try" href="./lab.html#run"><i class="icon lab-icon"></i><span data-es="En vivo">Try live</span></a>
+      <div class="tools">
+        <div class="langs" role="group" aria-label="Language / Idioma">
+          <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
+        </div>
+        <button id="theme" class="quiet" type="button" title="Light or dark" data-es-title="Claro u oscuro" aria-label="Light or dark" data-es-aria-label="Claro u oscuro"></button>
+        <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
+      </div>
+    </header>
+  </div>
+  <div id="trace-box" class="box" popover aria-labelledby="trace-heading">
+    <h1 id="trace-heading" data-es="Rastrear una transacción">Trace a transaction</h1>
+    <p class="small" data-es="Pega uno o varios hashes del robo y selecciona la red.">Paste one or more transaction hashes and choose the network.</p>
     <form id="start" class="search">
-      <input name="transactions" required autocomplete="off" spellcheck="false" aria-label="Transaction of the theft, one or more" placeholder="Paste transaction" data-es-placeholder="Pega el hash" data-es-aria-label="Transacción del robo, una o varias">
+      <input name="transactions" autofocus required autocomplete="off" spellcheck="false" aria-label="Transaction of the theft, one or more" placeholder="Paste transaction" data-es-placeholder="Pega el hash" data-es-aria-label="Transacción del robo, una o varias">
       <select name="network" aria-label="Network" data-es-aria-label="Red"><option value="mainnet" data-es="Mainnet">Mainnet</option><option value="testnet" data-es="Testnet">Testnet</option></select>
       <button data-es="Seguir">Follow</button>
     </form>
-    <a class="button quiet try go" href="./lab.html#run" data-es="Pruébalo en vivo">Try it live</a>
-    <div class="tools">
-      <div class="langs" role="group" aria-label="Language / Idioma">
-        <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
-      </div>
-      <button id="theme" class="quiet" type="button" title="Light or dark" data-es-title="Claro u oscuro" aria-label="Light or dark" data-es-aria-label="Claro u oscuro"></button>
-      <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
-    </div>
-  </header>
+    <a href="#check" data-es="No tengo el hash">I don’t have the hash</a>
+    <button type="button" class="dismiss" popovertarget="trace-box" popovertargetaction="hide" aria-label="Close" data-es-aria-label="Cerrar">×</button>
+  </div>
 
   <main>
     <div id="output"><div class="waiting" role="status"><div class="loader" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>

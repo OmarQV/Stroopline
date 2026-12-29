@@ -156,11 +156,31 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
 
   const parts = actions.map((action) => part(action, subject, hash)), chosen = el('div', { className: 'chosen' })
   const list = el('div', { className: 'list' }, chosen, ...parts)
+  const title = say('Who can act', 'Quién puede actuar')
+  const panel = el('aside', { className: 'panel', id: 'inspector', popover: 'auto', ariaLabel: title })
+  const toggle = el('button', { type: 'button', className: 'inspect quiet', popoverTargetElement: panel },
+    el('i', { className: 'icon service-icon', ariaHidden: 'true' }), title, el('b', {}, String(actions.length)))
+  const close = el('button', { type: 'button', className: 'dismiss', ariaLabel: say('Close details', 'Cerrar detalles'),
+    onclick: () => panel.hidePopover() }, '×')
   const map = graphView(subject, (node, edges) => {
     const own = parts.filter(({ dataset }) => node?.accounts.includes(dataset.account!)) as HTMLDetailsElement[]
     for (const other of parts as HTMLDetailsElement[]) other.open = other === own[0]
     chosen.replaceChildren(...(node && !own.length ? [passing(subject, node, edges)] : []))
-    ;(own[0] ?? chosen).scrollIntoView({ block: 'nearest' })
+    if (!node) return panel.hidePopover()
+    // Leave the selected account visible even when it sits against the right edge.
+    const card = map.element.querySelector('.node.chosen')?.getBoundingClientRect()
+    panel.classList.toggle('opposite', !!card && card.right > innerWidth - 390)
+    panel.showPopover()
+    list.scrollTop = (own[0] ?? chosen).offsetTop
+    close.focus({ preventScroll: true })
+  })
+  panel.addEventListener('beforetoggle', event => {
+    if (event.newState === 'closed') {
+      panel.classList.remove('opposite')
+      map.mark(null)
+      chosen.replaceChildren()
+      for (const part of parts as HTMLDetailsElement[]) part.open = false
+    }
   })
   for (const view of parts as HTMLDetailsElement[]) {
     view.querySelector('summary')!.addEventListener('click', () => {
@@ -200,11 +220,8 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
   const choice = el('select', { ariaLabel: say('Asset', 'Activo'), onchange: () => total.replaceChildren(balance(subject, choice.value)) },
     ...assets.map((asset) => el('option', { value: asset }, code(asset))))
 
-  const article = el('article', { className: 'case' },
-    el('header', { className: 'bar-top' }, ...around, el('div', { className: 'tabs', role: 'group', ariaLabel: say('Parts of the case', 'Partes del caso') }, ...tabs)),
-    el('div', { className: 'views' }, ...sections.map(([, view]) => view)),
-    el('aside', { className: 'panel' },
-      el('h2', {}, say('Who can act', 'Quién puede actuar')),
+  panel.append(
+      el('h2', {}, title), close,
       evidence ? el('small', { className: 'snapshot' },
         say('At the original ledger. See Report for later payments.', 'Al corte original. Consulta los pagos posteriores en Informe.')) :
         el('small', { className: 'snapshot' }, say('Snapshot', 'Datos al corte'), ' · ', subject.network, ' · ', String(subject.asOfLedger)),
@@ -213,7 +230,11 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
         el('p', { className: 'small' }, ...about, say(`Read on ${subject.network} up to ledger ${subject.asOfLedger}.`, `Leído en ${subject.network} hasta el ledger ${subject.asOfLedger}.`)),
         el('div', { className: 'actions' },
           button(say('Download the case', 'Descargar el caso'), async () => save(file)),
-          !file.signature && button(say('Sign it', 'Firmarlo'), async () => save({ case: subject, hash, signature: await signCase(hash) }), 'quiet')))),
+          !file.signature && button(say('Sign it', 'Firmarlo'), async () => save({ case: subject, hash, signature: await signCase(hash) }), 'quiet'))))
+  const article = el('article', { className: 'case' },
+    el('header', { className: 'bar-top' }, ...around, el('div', { className: 'tabs', role: 'group', ariaLabel: say('Parts of the case', 'Partes del caso') }, ...tabs), toggle),
+    el('div', { className: 'views' }, ...sections.map(([, view]) => view)),
+    panel,
     el('footer', { className: 'balance' }, choice, total),
   )
   article.dataset.network = subject.network

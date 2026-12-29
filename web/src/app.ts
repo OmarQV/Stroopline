@@ -41,7 +41,7 @@ function thefts(current: string): HTMLElement[] {
   }
   const emblem = (name: string) => el('span', { className: 'tile' }, el('i', { className: `icon ${name}` }))
   const list = el('nav', { id: 'thefts', className: 'box thefts', popover: 'auto', ariaLabel: say('Real thefts of 2026', 'Robos reales de 2026') },
-    el('p', { className: 'small' }, say('Real thefts on Stellar in 2026, from public data. To follow another one, paste its transaction above.', 'Robos reales en Stellar en 2026, con datos públicos. Para seguir otro, pega su transacción arriba.')),
+    el('p', { className: 'small' }, say('Real thefts on Stellar in 2026, from public data. To follow another one, choose Trace and paste its transaction.', 'Robos reales en Stellar en 2026, con datos públicos. Para seguir otro, elige Rastrear y pega su transacción.')),
     ...Object.keys(cases).map((name) => {
       const { who, day, what } = named(name), link = el('a', { href: `#${name}`, onclick: () => list.hidePopover() }, emblem(name), el('span', {}, el('b', {}, who), day, el('span', {}, what)))
       if (name === current) link.ariaCurrent = 'page'
@@ -157,7 +157,19 @@ function follow(network: Network, question: (source: HorizonSource) => Promise<T
   })
 }
 
-onSearch(go)
+const traceBox = find('#trace-box')
+onSearch(address => {
+  traceBox.hidePopover()
+  go(address)
+})
+find('#trace-box a').onclick = () => traceBox.hidePopover()
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    traceBox.showPopover()
+    find('#start input').focus()
+  }
+})
 sea(find<HTMLCanvasElement>('#checking canvas'))
 
 // Someone was watching a case and its money moved.
@@ -168,8 +180,11 @@ addEventListener('follow', (event) => {
 })
 
 find<HTMLInputElement>('#check input').onchange = (event) => {
-  const file = (event.currentTarget as HTMLInputElement).files?.[0]
+  const input = event.currentTarget as HTMLInputElement
+  const file = input.files?.[0]
   if (!file) return
+  // A second check of the same file must still fire change after a network failure.
+  input.value = ''
   history.pushState(null, '', '#file')
   void show(() => say('Reading the file', 'Leyendo el archivo'), async () => openFile(await file.text()))
 }
@@ -192,6 +207,7 @@ function go(address: string): void {
  * follows a theft, so a search can be shared. #mine opens the case the live theft has just written. #check has the forms.
  */
 function open(): void {
+  traceBox.hidePopover()
   const address = location.hash.slice(1), [network, transactions] = address.split('=')
   for (const link of document.querySelectorAll('.rail a[href^="#"]')) link.ariaCurrent = (link.getAttribute('href') === '#check') === (address === 'check') ? 'page' : null
   if (address === 'check') {
