@@ -125,7 +125,7 @@ export function createServer(open: (...args: Parameters<typeof HorizonSource.ope
     const look = watched.get(sha256) ?? watchCase(subject, () => open(subject.network))
     watched.set(sha256, look)
     const news = await look()
-    return text(news.length ? { news: news.map(newsLine), next: 'If money left, run trace_theft again to follow it.' } : 'Nothing moved and nothing new was frozen.')
+    return text(news.length ? { news: news.map(newsLine), next: 'If money left, run trace_theft again to follow it.' } : 'No new movements or changes in freeze status observed.')
   })
 
   server.registerTool('check_case', {

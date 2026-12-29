@@ -50,7 +50,7 @@ test('starts from a transaction, drafts the vote and sees nothing new in saved d
   const found = JSON.parse((await call('trace_theft', { transactions: [theft] })).text)
   assert.deepEqual([found.taken_from, found.first_received_by], [victims, receiver])
   assert.ok((await call('propose_freeze', { sha256: found.sha256 })).text.includes(cases['mercado-bitcoin'].voted.entry))
-  assert.match((await call('check_news', { sha256: found.sha256 })).text, /^Nothing moved/)
+  assert.match((await call('check_news', { sha256: found.sha256 })).text, /^No new movements/)
 })
 
 test('saves a case that can be checked, and never replaces a file', async () => {
