@@ -1,6 +1,6 @@
 # Stellar Registry on testnet
 
-Stroopline stores cases in a Soroban contract. Stellar Registry associates names with instances and versioned code. On 28 December 2026 the deployer registered the existing lab instance and deployed a separate reproducible build. Both use the open `unverified` namespace. Registration does not certify source code or establish security.
+Stroopline stores cases in a Soroban contract. The original lab, the reproducible SEP-58 build and the [build verified by Stellar Expert](#stellar-expert-source-verification) have separate records. All three names use Stellar Registry's open `unverified` namespace. That label describes the namespace. Stellar Expert checks the source of a specific binary independently.
 
 ## Original lab instance
 
@@ -44,15 +44,33 @@ Two clean builds matched the deployed hash. To write a fresh test case using onl
 
 ## Stellar Expert source verification
 
-The explorer indexed the instance and its registry name. On 28 December Registry displayed the SEP-58 recipe and **Stellar Expert · No verified build**. The recipe, an independently rebuilt binary and a GitHub attestation are distinct evidence. None alone establishes a Stellar Expert match.
+On 29 December 2026 UTC, [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM) reported **verified** for the third deployment. To check the [public API record](https://api.stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM), compare `wasm` to the SHA-256 below, then inspect `validation.status`, `validation.repository`, `validation.commit` and `validation.path`. This confirms the source match for this binary only. It provides no security audit or assurance about the facts reported in a case.
+
+| Evidence | Value |
+|---|---|
+| Testnet instance | `CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM` |
+| [Source](https://github.com/OmarQV/Stroopline/tree/510dcbbbdedbc08a578b3eac704974d0efdbb6be/contracts/case-registry) | `OmarQV/Stroopline` · `510dcbbbdedbc08a578b3eac704974d0efdbb6be` · `contracts/case-registry` |
+| [Release](https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0) | `case-registry_v0.1.0.wasm` · 8,523 bytes |
+| SHA-256 of the release and deployed code | `e23ee5bdee2748ecadda39bef888511cb13f8456f14a0899a2097f5d6429064e` |
+| [GitHub Actions](https://github.com/OmarQV/Stroopline/actions/runs/52412428370) · [attestation](https://github.com/OmarQV/Stroopline/attestations/88110976) | Rust 1.101.0, Stellar CLI 30.1.0, Soroban SDK 30.1.0 |
+| [Publish](https://stellar.expert/explorer/testnet/tx/ee4ef3cf5e0df6cecc915063cb252a7ad387a1675e4364363d464a87d1e19aa6) | Ledger 6495765 · 1.0532661 test XLM |
+| [Deploy](https://stellar.expert/explorer/testnet/tx/f656ad234c300d3b96f3f543a0bebece1ff000dac7b4ab019fd3893d607a3bd4) | Ledger 6495800 · 0.1711016 test XLM |
+
+**Recovery on this address.** Case `ddb176764db0924ebb91478285753ab09dfbedf2f81ddde997df56b858bb368a` went from [theft](https://stellar.expert/explorer/testnet/tx/0ff35a3182107eb5ba77c2c9323c609de5de484d6c45e2d144fa406585381112) through [opening](https://stellar.expert/explorer/testnet/tx/1c5af15bf8525d10c142e134cfa36a7187e9bad75f7f4e3ca157c235abb45472) to [freeze confirmation](https://stellar.expert/explorer/testnet/tx/70fce9a2b14c03ae668c947cb40d3a45b52171e01cbfee7307fd8a55514f4327) in 35 seconds. The network [rejected the attempted spend](https://stellar.expert/explorer/testnet/tx/52b696491c2e167952bebf3f4a9d50e97182f6d177fcfe37a493473a1cdd948c). The issuer [returned 900 TESTUSD](https://stellar.expert/explorer/testnet/tx/88a1e1dea1e92bf13091547f44508fd2b5e7c3516d0365ac22255d51d0742d56) and the victim [closed the case](https://stellar.expert/explorer/testnet/tx/e2744e3b7144f854c08dd2e037642a31cc60996de671eefba26ea47b1568ad3a). The simulated exchange retained the remaining 100 TESTUSD.
+
+After downloading the release asset, verify its GitHub provenance locally with the following command.
+
+```bash
+gh attestation verify case-registry_v0.1.0.wasm --repo OmarQV/Stroopline --signer-repo stellar-expert/soroban-build-workflow
+```
 
 The [manual workflow](../.github/workflows/stellar-expert.yml) calls the [upstream build workflow](https://github.com/stellar-expert/soroban-build-workflow/blob/17be6f665b011ed3fdf4008b8619f708be7f41f8/.github/workflows/release.yml) at a pinned revision. It never runs on push. After review on `main`, open **Actions → Stellar Expert release candidate → Run workflow**, select `main` and enable **Publish** only if you want a public GitHub release. The workflow needs release and attestation permissions. It sends public build details to Stellar Expert's `/explorer/public/contract-validation/match` service. It does not sign or submit a Stellar transaction. Testnet recognition must be checked independently.
 
-Compare the SHA-256 of the release attachment against both entries above. The upstream job builds with `source_repo` metadata and its own toolchain, so a different hash is expected. Such a release cannot verify the deployed binaries. Treat it as a separate candidate. Do not replace the lab address or claim verification until the explorer links the exact deployed code to the expected commit.
+The upstream job added `source_repo` metadata and used a different toolchain. The three builds have the same contract specification but different SHA-256 values. Keep the lab address for previous cases. For future releases check the deployed bytes, GitHub provenance and explorer record again.
 
 ## Original name registration after a testnet reset
 
-Both entries already exist. Do not repeat the signatures while the mappings are live. The preview commands below concern only the original instance. After a reset, recheck all addresses and the deployed code before preparing any transaction.
+All three entries already exist. Do not repeat the signatures while the mappings are live. The preview commands below concern only the original instance. After a reset, recheck all addresses and the deployed code before preparing any transaction.
 
 1. Verify the deployed Wasm using the [judge guide](judges.md). Check the name in the [testnet catalog](https://testnet.rgstry.xyz/). Stop if a different owner or code already occupies it.
 2. Select Testnet in Varial with the public account above. Never enter a secret key in the terminal. Run `npm run registry:preview -- code` after installing dependencies.

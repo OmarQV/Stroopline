@@ -19,8 +19,9 @@ Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hack
 |---|---|---|
 | Lab, case lookup and recovery files | [unverified/stroopline-case-registry](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry) | [WASM v0.1.0](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry/v/0.1.0) · [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) |
 | Reproduce the build from published source | [unverified/stroopline-case-registry-sep58](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry-sep58) | [SEP-58 recipe](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0) · [Rebuild and compare](docs/registry.md#reproduce-the-sep-58-build) |
+| Check the source verified by Stellar Expert | `unverified/stroopline-case-registry-expert` | [Verified contract](https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM) · [GitHub release](https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0) |
 
-Both instances use the same contract source and keep separate case records. Two clean builds reproduced the second instance's deployed bytes. The [testnet receipts](docs/registry.md) show the freeze, rejected transfer and return. Stellar Expert source verification is a separate check and remains unconfirmed.
+All three builds share the same contract source and keep separate case records. Two clean builds reproduced the SEP-58 binary. Stellar Expert [verified the third build](docs/registry.md#stellar-expert-source-verification) against [commit 510dcbb](https://github.com/OmarQV/Stroopline/commit/510dcbbbdedbc08a578b3eac704974d0efdbb6be). The lab still reads the original address.
 
 ## Try it in the browser
 

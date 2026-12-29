@@ -38,7 +38,8 @@ To use it from an AI agent, see [`mcp`](../mcp).
 
 ## Check it without trusting us
 
-- **Check the two deployments.** The [original registry](registry.md) holds the lab cases. For the separate [SEP-58 build](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0), run `node scripts/verify-sep58.ts` after `npm ci`. This reads the catalog, checks ownership and hashes the code fetched from testnet. Run `bash scripts/reproduce-sep58.sh` on Linux or WSL with Docker to reproduce that hash from the published archive. The two builds intentionally have different hashes. The SEP-58 recipe is publisher-supplied and Stellar Expert has not confirmed source verification.
+- **Check the source in one click.** Open the [Stellar Expert record](https://api.stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM). Check that `validation.status` is `verified`, the repository is `OmarQV/Stroopline` and the commit begins with `510dcbb`. The [verified instance and its recovery receipts](registry.md#stellar-expert-source-verification) are separate from the [lab's case records](registry.md#original-lab-instance).
+- **Reproduce the SEP-58 build.** After `npm ci`, run `node scripts/verify-sep58.ts` to check the [separate build](registry.md#reproduce-the-sep-58-build), its owner and the deployed code hash. Run `bash scripts/reproduce-sep58.sh` on Linux or WSL with Docker to compare a clean build against that hash.
 
 - **Compare the original lab build.** With Rust 1.98.1 and Stellar CLI 30.1.0 in `contracts/case-registry`, both files should hash to `46bfd1f077694f831a81cd39a3277cb2cf5a8cc72717aafb8e432774f7d8e02b`.
 

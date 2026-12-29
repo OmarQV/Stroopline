@@ -1,6 +1,6 @@
 # On Stellar testnet
 
-The lab uses the original [named instance](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry). The [SEP-58 reproduction](registry.md#reproduce-the-sep-58-build) has its own address, code hash and cases. The table below identifies the lab.
+The lab uses the original [named instance](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry). The [SEP-58 reproduction](registry.md#reproduce-the-sep-58-build) and the [Stellar Expert verified build](registry.md#stellar-expert-source-verification) each have their own address, code hash and cases. The table below identifies the lab.
 
 | | |
 |---|---|
