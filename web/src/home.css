@@ -135,7 +135,10 @@ footer nav a:hover, footer .plain:hover { color: var(--ink); }
 .registry-links strong { display: block; color: var(--ink); font-size: 0.95rem; font-weight: 500; }
 .registry-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); }
 .registry-links code { font: 0.8rem var(--mono); overflow-wrap: anywhere; }
+.registry-links .parallel-builds { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin-top: 0.75rem; }
+.parallel-builds strong { margin-right: auto; }
 @media (max-width: 67rem) {
+  .parallel-builds strong { flex-basis: 100%; }
   .registry-links > div, .registry-links a:first-of-type { flex-basis: 100%; }
 }
 .home #name { flex: 1 0 100%; width: calc(100% + 5rem); height: clamp(5.5rem, 17vw, 15rem); margin: 0 -2.5rem; }
