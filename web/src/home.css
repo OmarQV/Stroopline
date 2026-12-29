@@ -240,3 +240,26 @@ footer nav a:hover, footer .plain:hover { color: var(--ink); }
   .switch-net button { padding-inline: 1rem; }
   .network-label { font-size: 0.71rem; padding: 0.4rem 0.65rem; }
 }
+.home .rail a[href="./docs.html"] svg { width:1.22rem }
+@media(min-width:56.01rem){ .home .rail a[href="./docs.html"] svg {display:none} }
+@media(min-width:56.01rem) and (max-width:66rem){.home .rail a {padding-inline:.4rem} .home .rail{padding-inline:.8rem}}
+.access { gap:1.25rem; scroll-margin:6rem; margin-bottom:1.25rem }
+.access article { --tone:var(--link); border:1px solid var(--edge); border-radius:22px; padding:clamp(1.25rem,3vw,2.15rem); background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--tone) 10%,transparent),transparent 72%),var(--card); display:flex; flex-wrap:wrap; align-items:center; align-content:start; gap:.6rem }
+.access article + article { --tone:#78caff; border:1px solid color-mix(in srgb,var(--tone) 35%,var(--edge)); margin:0 }
+[data-theme=light] .access article + article {--tone:#0757b6}
+.access h3 { margin:0; flex:1 0 max-content; font-size:clamp(1.1rem,2vw,1.4rem) }
+.access article svg,.access article small,.access article + article small {color:var(--tone);stroke:var(--tone)}
+.access article p { flex-basis:100%; color:var(--soft); line-height:1.55; margin:.65rem 0 }
+.access ul { list-style:none; padding:1.1rem 0 0; margin:0 0 1.35rem; border-top:1px solid var(--edge); width:100%; display:grid; gap:.7rem; font-size:.9rem }
+.access li {display:flex; gap:.6rem}
+.access li::before { content:"✓";color:var(--tone);font-weight:700 }
+.access article a { display:block;width:100%;padding:.85rem; border:1px solid color-mix(in srgb,var(--tone) 27%,transparent); background:color-mix(in srgb,var(--tone) 9%,transparent); border-radius:12px; color:var(--tone); text-decoration:none;text-align:center;font-size:.93rem;font-weight:550;align-self:end }
+.access article a:hover { background:color-mix(in srgb,var(--tone) 17%,transparent) }
+.guide-link {text-align:center;margin:0 auto 4rem;font-size:.9rem}
+@media (min-width:56.01rem) {
+  .access { grid-template-rows:auto auto auto auto; row-gap:.7rem }
+  .access article { display:grid; grid-row:span 4; grid-template-rows:subgrid; grid-template-columns:1fr auto; align-items:center }
+  .access article :is(p,ul,a) {grid-column:1/-1}
+  .access article :is(p,ul) {align-self:start}
+  .access article h3 {font-size:clamp(1rem,1.7vw,1.4rem)}
+}

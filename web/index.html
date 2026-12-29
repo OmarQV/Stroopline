@@ -11,7 +11,7 @@
   <meta property="og:image:alt" content="Stroopline">
   <link rel="icon" href="/stroopline-dark.png" type="image/png">
   <!-- The map was the first page for a while. Links to a case that were already shared keep working. -->
-  <script>if (location.hash) location.replace('./app.html' + location.hash)</script>
+  <script>if (location.hash && location.hash !== '#plans') location.replace('./app.html' + location.hash)</script>
   <script>if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
   <link rel="stylesheet" href="/src/style.css">
   <link rel="stylesheet" href="/src/home.css">
@@ -24,7 +24,8 @@
     <a href="./app.html"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
     <a href="./lab.html"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
     <a href="./app.html#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
-  </nav>
+  <a href="./docs.html" aria-label="Documentation" data-es-aria-label="Documentación"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span data-es="Guías">Docs</span></a>
+    </nav>
   <header class="top">
     <a class="name" href="./">Stroopline</a>
     <div class="tools">
@@ -201,20 +202,25 @@ save_case    check_case      find_case</i></pre>
           <div class="network-label"><i></i><span data-es="Solo lectura">Read only</span><span data-es="Fondos de prueba">Test funds</span></div>
         </div>
       </div>
-      <div class="access">
+      <div id="plans" class="access">
         <article>
           <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg><span data-es="Modo público">Public mode</span></h3>
           <small data-es="Activo">Available</small>
           <p data-es="Verifica firmas y prepara tickets desde tu navegador, sin crear una cuenta. Tú decides qué compartir.">Check signatures and prepare tickets in your browser without an account. You choose what to share.</p>
+          <ul><li data-es="Rastreo de Mainnet en solo lectura">Mainnet tracing in read-only mode</li><li data-es="Laboratorio Testnet y ejemplo firmado">Live Testnet lab and signed example</li><li data-es="Informes PDF, CSV y borradores de tickets">PDF reports, CSV and ticket drafts</li></ul>
           <a href="./app.html#example" data-es="Ver ejemplo firmado en Testnet →">See a signed Testnet example →</a>
         </article>
         <article>
           <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="2"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/></svg><span data-es="Modo empresarial">Enterprise mode</span></h3>
-          <small data-es="En diseño">Planned</small>
-          <p data-es="Para equipos de soporte y cumplimiento. Estamos diseñando la asignación de casos, permisos por rol y alertas continuas.">For support and compliance teams. We’re designing shared case assignments, role-based access and continuous alerts.</p>
+          <small data-es="Piloto privado">Private pilot</small>
+          <p data-es="Comparte expedientes con tu equipo y conecta tu sistema de soporte a través de la API. Acceso por invitación.">Share cases with your team and connect your support system through the API. Access by invitation.</p>
+          <ul><li data-es="Expedientes privados y recibos de pagos">Private case records and payment receipts</li><li data-es="Roles, claves revocables y auditoría">Access roles, revocable keys and audit log</li><li data-es="Vigilancia en Testnet y webhooks firmados">Testnet watches and signed webhooks</li></ul>
+          <a href="./enterprise.html" data-es="Abrir panel empresarial →">Open enterprise console →</a>
         </article>
       </div>
     </section>
+
+    <div class="guide-link"><a href="./docs.html" data-es="Ver las guías de la API, MCP, Telegram y tickets →">Explore the API, MCP, Telegram and ticket guides →</a></div>
 
     <section class="cards">
       <article class="card two">
@@ -223,7 +229,7 @@ save_case    check_case      find_case</i></pre>
       </article>
       <article class="card">
         <h2 data-es="Tus datos">Your data</h2>
-        <p data-es="Todo funciona en tu navegador. Pide datos del ledger a servidores públicos de Stellar, y nada de lo que abres o escribes se envía a otro lugar.">Everything runs in your browser. It asks public Stellar servers for ledger data, and nothing you open or type is uploaded anywhere else.</p>
+        <p data-es="En modo público analizas los casos en tu navegador con datos de proveedores de Stellar. En el panel privado, verificar envía el expediente a la API y guardar lo comparte con tu equipo.">Public investigations run in your browser using Stellar data providers. In the private console, verification sends evidence to the API and saving shares it with your team.</p>
       </article>
     </section>
 
