@@ -1,13 +1,13 @@
 # On Stellar testnet
 
-The lab uses the original [named instance](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry). The [SEP-58 reproduction](registry.md#reproduce-the-sep-58-build) and the [Stellar Expert verified build](registry.md#stellar-expert-source-verification) each have their own address, code hash and cases. The table below identifies the lab.
+The lab and `npm run demo` open new cases on the [build verified by Stellar Expert](registry.md#stellar-expert-source-verification). The app and MCP first check this address and read the [original registry](registry.md#original-lab-instance) when the ID is absent. Existing files need no migration. The [SEP-58 reproduction](registry.md#reproduce-the-sep-58-build) remains separate.
 
 | | |
 |---|---|
-| Case registry | [`CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC`](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) |
-| Code upload | [`f8ae4147…`](https://stellar.expert/explorer/testnet/tx/f8ae4147981f8aa4843a52cf903471d4e2099c329ee425524fcc6f216b8bf0cf) |
-| Deployment | [`68967438…`](https://stellar.expert/explorer/testnet/tx/689674384fb8ce22116ca81898a9bdca59808305f1cc57008369f5d82074fd4e) |
-| SHA-256 of the code | `46bfd1f077694f831a81cd39a3277cb2cf5a8cc72717aafb8e432774f7d8e02b` |
+| Case registry | [`CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM`](https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM) |
+| Publish | [`ee4ef3cf…`](https://stellar.expert/explorer/testnet/tx/ee4ef3cf5e0df6cecc915063cb252a7ad387a1675e4364363d464a87d1e19aa6) |
+| Deployment | [`f656ad23…`](https://stellar.expert/explorer/testnet/tx/f656ad234c300d3b96f3f543a0bebece1ff000dac7b4ab019fd3893d607a3bd4) |
+| SHA-256 of the code | `e23ee5bdee2748ecadda39bef888511cb13f8456f14a0899a2097f5d6429064e` |
 
 ## Reading the outcome
 
@@ -18,6 +18,8 @@ Opening a case can extend the lifetime of contract storage. The simulated victim
 The transactions below are historical runs. In a fresh run, select **Open this case and check it** in the same tab. The signed snapshot predates the return. The report looks up the later issuer payment independently. A successful lookup shows **900 returned, 100 outstanding**. Closing the registry entry records the end of the workflow. Testnet resets can remove earlier transactions.
 
 ## One whole case
+
+See the [verified contract recovery](registry.md#stellar-expert-source-verification) for the current lab address. The two examples below were recorded on the original instance.
 
 Written by `npm run demo` on 26 December 2026. Run it again and you get your own.
 

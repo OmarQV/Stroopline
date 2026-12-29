@@ -38,7 +38,7 @@ To use it from an AI agent, see [`mcp`](../mcp).
 
 ## Check it without trusting us
 
-- **Check the source in one click.** Open the [Stellar Expert record](https://api.stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM). Check that `validation.status` is `verified`, the repository is `OmarQV/Stroopline` and the commit begins with `510dcbb`. The [verified instance and its recovery receipts](registry.md#stellar-expert-source-verification) are separate from the [lab's case records](registry.md#original-lab-instance).
+- **Check the source in one click.** Open the [Stellar Expert record](https://api.stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM). Check that `validation.status` is `verified`, the repository is `OmarQV/Stroopline` and the commit begins with `510dcbb`. The lab now writes to the [verified instance](registry.md#stellar-expert-source-verification). The wallet example above remains on the [original registry](registry.md#original-lab-instance).
 - **Reproduce the SEP-58 build.** After `npm ci`, run `node scripts/verify-sep58.ts` to check the [separate build](registry.md#reproduce-the-sep-58-build), its owner and the deployed code hash. Run `bash scripts/reproduce-sep58.sh` on Linux or WSL with Docker to compare a clean build against that hash.
 
 - **Compare the original lab build.** With Rust 1.98.1 and Stellar CLI 30.1.0 in `contracts/case-registry`, both files should hash to `46bfd1f077694f831a81cd39a3277cb2cf5a8cc72717aafb8e432774f7d8e02b`.
@@ -49,7 +49,7 @@ To use it from an AI agent, see [`mcp`](../mcp).
   stellar contract fetch --network testnet --id CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC --out-file deployed.wasm && sha256sum deployed.wasm
   ```
 
-- **GitHub built it too.** Every push to `main` builds the contract on GitHub, compares it with the deployed one and signs a certificate of where it came from. With [GitHub CLI](https://cli.github.com), on the file you just fetched:
+- **GitHub built it too.** Every push to `main` builds the contract on GitHub, compares it with the original deployment and signs a certificate of where it came from. With [GitHub CLI](https://cli.github.com), on the file you just fetched:
 
   ```bash
   gh attestation verify deployed.wasm --repo OmarQV/Stroopline

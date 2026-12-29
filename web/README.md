@@ -4,9 +4,9 @@ Three static pages. There is no server: they ask public Stellar servers for ledg
 
 | Page | What it does |
 |---|---|
-| `index.html` | Starts with the transaction form, followed by the Aquarius map and the YieldBlox walkthrough. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the build verified by Stellar Expert. |
+| `index.html` | Starts with the transaction form, followed by the Aquarius map and the YieldBlox walkthrough. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
 | `app.html` | Follows stolen money, shows, signs and watches a case, drafts a freeze by vote, checks a file from someone else, and looks up the registry |
-| `lab.html` | Runs the staged theft of [`demo`](../demo) live |
+| `lab.html` | Runs the staged theft of [`demo`](../demo) live on the [verified testnet contract](../docs/registry.md#stellar-expert-source-verification) |
 
 Public examples and transaction searches can be linked in `app.html` using `#yieldblox`, `#mercado-bitcoin`, `#aquarius`, or `#mainnet=` and the transactions of any other theft. Local files and the lab route `#mine` rely on local data. Share the original case separately. Read the [operator guide](../docs/incident.md).
 

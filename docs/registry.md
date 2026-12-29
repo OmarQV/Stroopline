@@ -4,7 +4,7 @@ Stroopline stores cases in a Soroban contract. The original lab, the reproducibl
 
 ## Original lab instance
 
-The [lab contract](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry) and its [WASM](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry/v/0.1.0) were named through [publish_hash](https://stellar.expert/explorer/testnet/tx/6243b924dda8cde14625049117f4caeea13ee68efa086ab61f87e5a05949ff29) and [register_contract](https://stellar.expert/explorer/testnet/tx/7029919d32c329ac07e44072c6f2dde31434279d120081c5cb01b42d6a0613a6). The browser, CLI, recovery bundles and MCP continue to use this address. The original build is checked by [GitHub Actions](../.github/workflows/test.yml) with Rust 1.98.1 and Stellar CLI 30.1.0. [Check the attestation](judges.md#check-it-without-trusting-us).
+The [original lab contract](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry) and its [WASM](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry/v/0.1.0) were named through [publish_hash](https://stellar.expert/explorer/testnet/tx/6243b924dda8cde14625049117f4caeea13ee68efa086ab61f87e5a05949ff29) and [register_contract](https://stellar.expert/explorer/testnet/tx/7029919d32c329ac07e44072c6f2dde31434279d120081c5cb01b42d6a0613a6). New lab and CLI cases go to the [verified contract](#stellar-expert-source-verification). When a case ID is absent there, browser and MCP lookups read this original instance. A transport error never redirects a write. The original build is checked by [GitHub Actions](../.github/workflows/test.yml) with Rust 1.98.1 and Stellar CLI 30.1.0. [Check the attestation](judges.md#check-it-without-trusting-us).
 
 | Check | Expected |
 |---|---|
@@ -18,7 +18,7 @@ The [lab contract](https://testnet.rgstry.xyz/contracts/unverified/stroopline-ca
 
 ## Reproduce the SEP-58 build
 
-The [SEP-58 draft](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0058.md) permits external records. Registry reads the build recipe embedded in the WASM. Embedding it changes the bytes. The contract has no upgrade method, so the reproducibility trial uses a different address and independent storage. Both instances export the same five functions.
+The [SEP-58 draft](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0058.md) permits external records. Registry reads the build recipe embedded in the WASM. Embedding it changes the bytes. The contract has no upgrade method, so the reproducibility trial uses a different address and independent storage. All three instances export the same five functions.
 
 | Check | Parallel testnet deployment |
 |---|---|
@@ -48,7 +48,7 @@ On 29 December 2026 UTC, [Stellar Expert](https://stellar.expert/explorer/testne
 
 | Evidence | Value |
 |---|---|
-| Testnet instance | `CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM` |
+| Current lab instance | `CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM` |
 | [Source](https://github.com/OmarQV/Stroopline/tree/510dcbbbdedbc08a578b3eac704974d0efdbb6be/contracts/case-registry) | `OmarQV/Stroopline` · `510dcbbbdedbc08a578b3eac704974d0efdbb6be` · `contracts/case-registry` |
 | [Release](https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0) | `case-registry_v0.1.0.wasm` · 8,523 bytes |
 | SHA-256 of the release and deployed code | `e23ee5bdee2748ecadda39bef888511cb13f8456f14a0899a2097f5d6429064e` |
@@ -66,7 +66,7 @@ gh attestation verify case-registry_v0.1.0.wasm --repo OmarQV/Stroopline --signe
 
 The [manual workflow](../.github/workflows/stellar-expert.yml) calls the [upstream build workflow](https://github.com/stellar-expert/soroban-build-workflow/blob/17be6f665b011ed3fdf4008b8619f708be7f41f8/.github/workflows/release.yml) at a pinned revision. It never runs on push. After review on `main`, open **Actions → Stellar Expert release candidate → Run workflow**, select `main` and enable **Publish** only if you want a public GitHub release. The workflow needs release and attestation permissions. It sends public build details to Stellar Expert's `/explorer/public/contract-validation/match` service. It does not sign or submit a Stellar transaction. Testnet recognition must be checked independently.
 
-The upstream job added `source_repo` metadata and used a different toolchain. The three builds have the same contract specification but different SHA-256 values. Keep the lab address for previous cases. For future releases check the deployed bytes, GitHub provenance and explorer record again.
+The upstream job added `source_repo` metadata and used a different toolchain. The three builds have the same contract specification but different SHA-256 values. Keep the original address for previous cases. For future releases check the deployed bytes, GitHub provenance and explorer record again.
 
 ## Original name registration after a testnet reset
 
