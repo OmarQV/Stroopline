@@ -116,7 +116,25 @@ for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
     await expect(page.locator('.summary-first')).toBeVisible()
     await expect(page.locator('.chronology')).toContainText('Cronología')
     await expect(page.locator('.briefing').last()).toContainText('Cobertura y fuentes')
+    await expect(page.locator('.summary-first svg image')).toHaveCount(2)
+    await expect(page.locator('.summary-first .hash').first()).toHaveCSS('display', 'flex')
+    await expect(page.locator('.graph .branded image').first()).toBeAttached()
+    if (width === 390) {
+      const dockTop = await page.locator('.rail').evaluate(el => el.getBoundingClientRect().top)
+      expect(await page.locator('main').evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(dockTop)
+    }
+    for (const mode of ['light', 'dark']) {
+      if (await page.locator('html').getAttribute('data-theme') !== mode) await page.locator('#theme').click()
+      await page.screenshot({ path: info.outputPath('summary-' + mode + '.png') })
+      await page.locator('.chronology').evaluate(el => el.scrollIntoView({ block: 'start' }))
+      await page.screenshot({ path: info.outputPath('timeline-' + mode + '.png') })
+      await page.locator('.incident, main').evaluateAll(els => els.forEach(el => el.scrollTop = 0))
+    }
     await page.locator('.ticket summary').click()
+    const draft = page.locator('.ticket-draft a')
+    await expect(draft).toHaveAttribute('href', /^https:\/\/linear\.new\/\?title=/)
+    await expect(draft).toHaveAttribute('rel', 'noreferrer')
+    expect(await page.locator('.incident').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     const downloadTicket = page.waitForEvent('download')
     await page.locator('.ticket').getByRole('button', { name: 'JSON', exact: true }).click()
     const savedTicket = await downloadTicket
@@ -173,6 +191,7 @@ test('testnet lab and a recovery on a second device', async ({ page, browser, ba
   await expect(page.locator('#lab-contract')).toBeInViewport()
   await expect(page.locator('#steps li.done')).toHaveCount(10)
   await expect(page.locator('.lab-proof a')).toHaveCount(4)
+  await expect(page.locator('.lab-issuer a')).toHaveAttribute('href', /testnet\/account\/G[A-Z2-7]{55}$/)
   await page.screenshot({ path: info.outputPath('completed.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator('[data-lang=es]').click()
