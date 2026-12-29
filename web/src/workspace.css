@@ -100,6 +100,12 @@
   .workspace .inspect { margin-left: auto; font-size: 0.73rem; gap: 0.35rem; padding-inline: 0.45rem; }
   .workspace .inspect i { display: none; }
   .workspace .panel { inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)); width: calc(100% - 1rem); height: min(65dvh, 34rem); }
+  /* Keep the report in one scroll area above the bottom navigation. */
+  .workspace:has(.incident:not([hidden])) {
+    display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); height: 100dvh;
+  }
+  .workspace main:has(.incident:not([hidden])) { overflow: auto; }
+  .workspace .incident { max-height: none; height: auto; }
   .workspace .papers { padding: 0.7rem; }
   .workspace .thefts { inset: 7.5rem auto auto 0.6rem; }
   .script h1 { margin-block: 1.15rem 0; }
@@ -113,4 +119,69 @@
 @media (prefers-reduced-motion: no-preference) {
   .workspace .panel:popover-open, #trace-box:popover-open { animation: reveal-dock 180ms ease-out; }
   @keyframes reveal-dock { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* A readable measure for long hashes and a shared rule for each report chapter. */
+.tile img { display: block; border-radius: 7px; background: white; }
+.badge.branded .shape { fill: white; stroke: var(--role); stroke-width: 2; }
+.lab-issuer { border-top: 1px solid var(--edge); padding-top: 0.7rem; }
+.lab-issuer a { font-family: var(--mono); white-space: nowrap; }
+.workspace .incident {
+  --rule: color-mix(in srgb, var(--edge) 86%, var(--ink));
+  padding: clamp(1rem, 2.3vw, 2rem) max(1rem, (100% - 61rem) / 2) 4rem;
+  line-height: 1.6; background: var(--field); scrollbar-gutter: stable;
+}
+[data-theme=light] .incident { --soft: #524d65; --field: #fcfbff; --rule: #c6c1d6; }
+.incident p { margin-block: 0.45rem; }
+.incident p:empty { display: none; }
+.incident .summary-first h2 { font-size: clamp(1.4rem, 2vw, 1.95rem); letter-spacing: -0.04em; line-height: 1.25; margin: 0; }
+.incident .summary-first > p:first-of-type { color: var(--soft); margin-bottom: 1.1rem; font-variant-numeric: tabular-nums; }
+.incident .recovery {
+  padding: 1rem clamp(0.85rem, 2vw, 1.4rem); border-color: var(--edge); border-radius: 12px;
+  box-shadow: inset 3px 0 var(--link); row-gap: 0.35rem; margin-block: 0.65rem;
+}
+.incident .recovery h3 { font-size: clamp(1.06rem, 1.65vw, 1.35rem); letter-spacing: -0.03em; margin: 0; font-variant-numeric: tabular-nums; }
+.incident .recovery small:not(.hash) { color: var(--ink); font-size: 0.82rem; font-weight: 550; }
+.incident .recovery p { margin: 0; }
+:is(.recovery,.return-line) meter { appearance: none; height: 0.5rem; border: 0; background: var(--edge); border-radius: 10px; overflow: hidden; }
+:is(.recovery,.return-line) meter::-webkit-meter-bar { height: 100%; border: none; background: var(--edge); }
+:is(.recovery,.return-line) meter::-webkit-meter-optimum-value { background: var(--dot-returned); }
+:is(.recovery,.return-line) meter::-moz-meter-bar { background: var(--dot-returned); }
+.incident .exports { gap: 0.6rem; margin: 1.15rem 0 0.7rem; }
+.incident .quiet { border-color: var(--edge); }
+.incident details { border-top-color: var(--rule); }
+.incident .ticket { margin-top: 1.25rem; }
+.incident summary { font-weight: 600; padding-block: 1rem; }
+.incident summary::marker { color: var(--link); }
+.incident summary:hover { color: var(--link); }
+.ticket-draft { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; margin: 0.9rem 0 1.25rem; }
+.ticket-draft a { font-weight: 600; }
+.ticket-draft small { flex: 1 1 18rem; color: var(--soft); }
+.ticket-preview { border: 1px solid var(--edge); overflow-wrap: anywhere; }
+.incident > h3, .incident .briefing > h3, .incident .chronology h3 {
+  margin: 1.65rem 0 0.8rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+  font-size: 1.25rem; letter-spacing: -0.025em; line-height: 1.35;
+}
+.incident .practice + h3 { margin-top: 0; }
+.incident .briefing > section:not(.recovery) { border-color: var(--edge); padding: 1rem 0.2rem; }
+.incident .briefing > section > b { font-size: 1.05rem; }
+.incident .briefing > section:not(.recovery) :is(.hash,code) { display: block; color: var(--soft); line-height: 1.75; }
+.incident .briefing section p.hash { background: var(--raised); padding: 0.55rem 0.75rem; border-radius: 6px; }
+.incident .timeline-track p:not([hidden]) {
+  display: grid; grid-template-columns: minmax(5rem,auto) 1fr auto; align-items: baseline; gap: 0.35rem 1rem;
+  margin: 0; padding: 0.7rem 0.4rem 0.7rem 1.1rem; border-bottom: 1px solid var(--line);
+}
+.incident .timeline-track p { max-width: none; }
+.incident .recovery .hash { display: flex; align-items: center; gap: 0.45rem; }
+.incident .recovery .hash svg { flex: none; }
+.incident .timeline-track p::before { top: 1.2rem; }
+.timeline-track time { font: 0.78rem/1.45 var(--mono); color: var(--soft); }
+.workspace .scroll :is(th,td) { padding: 0.75rem; border-color: var(--edge); }
+.workspace .scroll tr:nth-child(even) { background: var(--card); }
+.workspace .scroll th { background: var(--raised); color: var(--ink); }
+@media (max-width: 750px) {
+  .workspace .incident { padding-inline: 0.8rem; scrollbar-gutter: auto; }
+  .incident .timeline-track p:not([hidden]) { grid-template-columns: 1fr; gap: 0.12rem; }
+  .incident .recovery .hash { font-size: 0.72rem; }
+  .incident .recovery h3 { line-height: 1.4; }
 }
