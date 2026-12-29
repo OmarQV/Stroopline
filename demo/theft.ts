@@ -33,7 +33,7 @@ export type TheftEvent =
   | { kind: 'signed'; file: CaseFile }
   | { kind: 'opened'; caseId: string }
   /** Seconds after the case was opened, and from the theft to the confirmed freeze. */
-  | { kind: 'closed'; acknowledged: number; frozen: number; closed: number; frozenAfterTheft: number; returned: bigint }
+  | { kind: 'closed'; acknowledged: number; frozen: number; closed: number; frozenAfterTheft: number; paidAfterTheft: number; returned: bigint }
 
 function must(condition: unknown, otherwise: string): asserts condition {
   if (!condition) throw new Error(otherwise)
@@ -132,10 +132,11 @@ export async function* runTheft(own?: Signer, registryId: typeof REGISTRY | type
 
   yield { kind: 'step', step: 'return' }
   const recovered = formatStroops(target.stroops)
-  yield did('returned', await issuer.send(await build(issuer.address, [
+  const repayment = await issuer.send(await build(issuer.address, [
     Operation.clawback({ asset: dollar, from: target.account, amount: recovered }),
     Operation.payment({ destination: victim.address, asset: dollar, amount: recovered }),
-  ])))
+  ]))
+  yield did('returned', repayment)
 
   yield { kind: 'step', step: 'close' }
   yield did('closed', await send(victim, (options) => registry.close(caseId, options)))
@@ -146,6 +147,7 @@ export async function* runTheft(own?: Signer, registryId: typeof REGISTRY | type
   const after = (time?: bigint) => Number(time! - closed.opened_at)
   yield {
     kind: 'closed', acknowledged: after(closed.acknowledged_at), frozen: after(closed.freeze_confirmed_at), closed: after(closed.closed_at),
+    paidAfterTheft: (Date.parse(repayment.at) - Date.parse(stolen.at)) / 1000,
     frozenAfterTheft: Number(closed.freeze_confirmed_at) - Date.parse(stolen.at) / 1000, returned: target.stroops,
   }
 }
