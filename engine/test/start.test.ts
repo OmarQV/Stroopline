@@ -51,3 +51,17 @@ test('says why it cannot start', async () => {
   await assert.rejects(theftIn(source, ['contract']), /went to a contract/)
   assert.deepEqual(hashesIn('a'.repeat(65)), [], 'part of something longer is not a hash')
 })
+
+test('a funded claim and its sponsorship removal do not hide the payment in the same lab transaction', async () => {
+  const source = network({ tx: { author: VICTIM, steps: [pay(VICTIM, THIEF, '1000')] } })
+  const result = await theftIn({ async transaction(hash) {
+    const h = (await source.transaction(hash))!
+    h.operations.unshift({ id: '10', type: 'claim_claimable_balance', transaction_hash: hash })
+    return { ...h, effects: [
+      { id: '10-1', type: 'account_credited', amount: '1000', asset_type: 'native' },
+      { id: '10-2', type: 'claimable_balance_sponsorship_removed' },
+    ] }
+  } }, ['tx'])
+  assert.equal(result.receiver, THIEF)
+  assert.deepEqual(result.victims, [VICTIM])
+})

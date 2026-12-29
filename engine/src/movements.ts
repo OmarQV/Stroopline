@@ -92,7 +92,8 @@ export function readMovements(account: string, history: AccountHistory, victims:
     const id = BigInt(operationId).toString()
     const op = operations.get(id)
     if (effect.type !== 'trade') {
-      credited.set(id, effect)
+      // Transaction histories also include sponsorship removals after the credit.
+      if (effect.type === 'account_credited') credited.set(id, effect)
     } else if (!op?.type.startsWith('path_payment')) {
       // Path payments also emit trades, but their operation already states both sides.
       const sold = { asset: assetOf(effect, 'sold_'), stroops: toStroops(effect.sold_amount) }

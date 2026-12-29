@@ -1,4 +1,4 @@
-import { readMovements } from './movements.ts'
+import { CLAIMABLE, readMovements } from './movements.ts'
 import type { AccountHistory } from './source.ts'
 import { TraceError, type TraceInput } from './trace.ts'
 
@@ -22,7 +22,7 @@ export async function theftIn(source: { transaction(hash: string): Promise<Accou
     // Every contract counts as a possible victim here, so that nothing it paid is read as a trade.
     const contracts = found.operations.flatMap((op) => (op.asset_balance_changes ?? []).flatMap(({ from, to }: { from?: string; to?: string }) => [from ?? '', to ?? '']))
     const transfers = readMovements(author, found, contracts.filter((address) => address.startsWith('C'))).movements
-      .filter(({ from, to }) => to !== null && to !== from)
+      .filter(({ from, to }) => from !== CLAIMABLE && to !== null && to !== from)
     // Whoever exploits a contract pays themself. With a stolen key, the victim is the author and someone else is paid.
     const toAuthor = transfers.filter(({ to }) => to === author)
     for (const { to } of toAuthor.length ? toAuthor : transfers) receivers.add(to!)
