@@ -17,11 +17,13 @@ Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hack
 
 | Purpose | Stellar Registry | Code |
 |---|---|---|
+| **Live lab and new CLI cases** | [stroopline-case-registry-expert](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry-expert) · [Verified Build · WASM v0.1.0](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-expert/v/0.1.0) | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM) · [GitHub release](https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0) |
 | Look up earlier lab cases | [unverified/stroopline-case-registry](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry) | [WASM v0.1.0](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry/v/0.1.0) · [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC) |
 | Reproduce the build from published source | [unverified/stroopline-case-registry-sep58](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry-sep58) | [SEP-58 recipe](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0) · [Rebuild and compare](docs/registry.md#reproduce-the-sep-58-build) |
-| Live lab and new CLI cases | `unverified/stroopline-case-registry-expert` | [Verified contract](https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM) · [GitHub release](https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0) |
 
-All three builds share the same contract source and keep separate case records. Two clean builds reproduced the SEP-58 binary. Stellar Expert [verified the third build](docs/registry.md#stellar-expert-source-verification) against [commit 510dcbb](https://github.com/OmarQV/Stroopline/commit/510dcbbbdedbc08a578b3eac704974d0efdbb6be). The lab and CLI now write to that verified instance. Case lookup also reads the original address for earlier records.
+Stellar Registry shows **Verified Build** on both the active contract and its WASM. Stellar Expert [matched the deployed code](docs/registry.md#stellar-expert-source-verification) to [commit 510dcbb](https://github.com/OmarQV/Stroopline/commit/510dcbbbdedbc08a578b3eac704974d0efdbb6be). The `unverified/` prefix in the links identifies the registry namespace.
+
+All three builds share the same contract source and keep separate case records. Case lookup also reads the original address for earlier records. Two clean builds reproduced the separate SEP-58 binary.
 
 ## Try it in the browser
 

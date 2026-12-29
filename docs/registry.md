@@ -48,7 +48,8 @@ On 29 December 2026 UTC, [Stellar Expert](https://stellar.expert/explorer/testne
 
 | Evidence | Value |
 |---|---|
-| Current lab instance | `CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM` |
+| [Current lab instance](https://testnet.rgstry.xyz/contracts/unverified/stroopline-case-registry-expert) | `CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM` |
+| [Stellar Registry · WASM v0.1.0](https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-expert/v/0.1.0) | Both entries show **Verified Build**. Compare the WASM hash with the SHA-256 below. |
 | [Source](https://github.com/OmarQV/Stroopline/tree/510dcbbbdedbc08a578b3eac704974d0efdbb6be/contracts/case-registry) | `OmarQV/Stroopline` · `510dcbbbdedbc08a578b3eac704974d0efdbb6be` · `contracts/case-registry` |
 | [Release](https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0) | `case-registry_v0.1.0.wasm` · 8,523 bytes |
 | SHA-256 of the release and deployed code | `e23ee5bdee2748ecadda39bef888511cb13f8456f14a0899a2097f5d6429064e` |
