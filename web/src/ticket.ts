@@ -47,6 +47,16 @@ export function supportTicket(subject: Case, hash: string, receipts: Receipt[], 
   return { data, text, markdown: '## Stroopline\n\n' + text.split('\n').map(s => '    ' + s).join('\n') + '\n' }
 }
 
+// A draft URL can end up in browser history. Do not include the ticket body.
+export function linearDraft(network: Case['network'], hash: string) {
+  if (!/^[0-9a-f]{64}$/.test(hash) || !['mainnet', 'testnet'].includes(network)) throw new Error('Invalid ticket reference')
+  const url = new URL('https://linear.new')
+  url.searchParams.set('title', 'Stroopline · ' + network + ' · ' + hash.slice(0, 12))
+  url.searchParams.set('description', say('Check the original case, reconcile returns and review outstanding deposits.',
+    'Comprueba el expediente original, concilia las devoluciones y revisa los depósitos pendientes.'))
+  return url.href
+}
+
 // CSV quoting alone does not stop spreadsheet formulas. Protect leading controls, spaces and operators.
 export function csvField(value: string): string {
   const safe = /^[\t\r\n]|^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(value) ? "'" + value : value

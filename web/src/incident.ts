@@ -3,11 +3,12 @@ import {
   compareFreezeSources, MAX_RECEIPTS, writeRecovery, type Case, type CaseFile, type Receipt,
 } from '../../engine/src/index.ts'
 import { short } from '../../engine/src/report.ts'
-import { action, download, el, external, messageOf, Said } from './dom.ts'
+import { logoOf } from './badge.ts'
+import { action, download, el, external, messageOf, Said, svg } from './dom.ts'
 import { say, spoken } from './lang.ts'
 import { advice, code, elapsed, tidy, when } from './words.ts'
 import { addresses, bridge, similarAddresses } from '../../engine/src/safety.ts'
-import { supportTicket, movementCsv } from './ticket.ts'
+import { supportTicket, movementCsv, linearDraft } from './ticket.ts'
 import { practice } from './practice.ts'
 import { compareToday } from './current.ts'
 import { responseTimes } from './metrics.ts'
@@ -47,7 +48,8 @@ function chronology(subject: Case, receipts: Receipt[], record?: LinkedRecord) {
   ] as const
   const ordered = events.sort((a, b) => a.time - b.time)
   const track = el('div', { className: 'timeline-track' }, ...ordered.map(({ time, label }) =>
-    el('p', {}, el('b', {}, time < start ? '!' : '+' + elapsed(time - start)), ' · ', label, ' · ', when(new Date(time).toISOString()), ' UTC')))
+    el('p', {}, el('b', {}, time < start ? '!' : '+' + elapsed(time - start)), el('span', {}, ' ', label, ' '),
+      el('time', { dateTime: new Date(time).toISOString() }, when(new Date(time).toISOString()), ' UTC'))))
   const slider = el('input', { type: 'range', min: '1', max: String(ordered.length), value: String(ordered.length),
     ariaLabel: say('Show events through', 'Mostrar eventos hasta') })
   const count = el('output', {}, ordered.length + ' / ' + ordered.length)
@@ -123,6 +125,10 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
   const links = new Map<string, Receipt[]>()
   const txLink = (id: string) => external(`https://stellar.expert/explorer/${subject.network === 'mainnet' ? 'public' : 'testnet'}/tx/${id}`, id)
   const receipts = () => [...links.values()].flat()
+  const assetHeading = (asset: string) => {
+    const logo = logoOf(subject.network, asset, 20, 0, 0)
+    return el('small', { className: 'hash' }, logo && svg('svg', { width: 20, height: 20, 'aria-hidden': 'true' }, logo), asset)
+  }
   const summary = () => recovery(subject, receipts())
   const pending = new Set<string>()
   const persist = () => {
@@ -164,7 +170,7 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
       add.disabled && pending.size ? el('p', { role: 'status' }, say('Checking payments…', 'Comprobando pagos…')) :
       pending.size ? el('p', { className: 'problem' }, say('Unverified payments excluded: ', 'Pagos sin verificar excluidos: '), [...pending].join(', ')) : '',
       ...((add.disabled && pending.size) ? [] : summary()).map(row => el('section', { className: 'recovery' },
-        el('small', { className: 'hash' }, row.asset),
+        assetHeading(row.asset),
         el('h3', {}, money(row.returned, row.asset), say(' returned of ', ' devueltos de '), tidy(row.received)),
         el('meter', { min: 0, max: 100, value: Number(row.returned * 10000n / row.received) / 100, ariaLabel: say('Returned', 'Devuelto') }),
         el('small', {}, String(Number(row.returned * 10000n / row.received) / 100), say('% returned', '% devuelto')),
@@ -283,7 +289,9 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
     const copy = body.cloneNode(true) as HTMLElement
     copy.querySelector('.timeline-control')?.remove()
     copy.querySelectorAll('[hidden]').forEach(node => node.removeAttribute('hidden'))
-    return el('main', {}, overview.cloneNode(true), copy, note)
+    const header = overview.cloneNode(true) as HTMLElement
+    header.querySelectorAll('svg').forEach(logo => logo.remove())
+    return el('main', {}, header, copy, note)
   }
   const save = action('HTML', async () => {
     const html = `<!doctype html><html lang="${spoken()}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><meta name="viewport" content="width=device-width"><title>Stroopline · ${hash.slice(0, 8)}</title><style>${printStyle}</style><body>${(await report()).outerHTML}</body></html>`
@@ -299,20 +307,24 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
   const preview = el('pre', { className: 'ticket-preview' })
   const formats = el('details', { className: 'ticket' },
     el('summary', {}, say('Preview ticket and export data', 'Ver ticket y exportar datos')),
-    el('p', { className: 'small' }, say('Internal use. Includes all identified deposits and memos. No information is sent.',
-      'Uso interno. Incluye todos los depósitos identificados y sus memos. No se envía información.')),
+    el('p', { className: 'small' }, say('Internal use. Includes all identified deposits and memos. Downloads stay on this device.',
+      'Uso interno. Incluye todos los depósitos identificados y sus memos. Las descargas quedan en este dispositivo.')),
     el('div', { className: 'actions' },
       action('TXT', async () => download(prefix + '.txt', ticket().text, 'text/plain;charset=utf-8'), 'quiet'),
       action('Markdown', async () => download(prefix + '.md', ticket().markdown, 'text/markdown;charset=utf-8'), 'quiet'),
       action('JSON', async () => download(prefix + '.ticket.json', JSON.stringify(ticket().data, null, 2)), 'quiet'),
       action(say('Movements CSV', 'Movimientos CSV'), async () =>
-        download(prefix + '.csv', movementCsv(subject), 'text/csv;charset=utf-8'), 'quiet')), preview)
+        download(prefix + '.csv', movementCsv(subject), 'text/csv;charset=utf-8'), 'quiet')), preview,
+    el('div', { className: 'ticket-draft' },
+      external(linearDraft(subject.network, hash), say('Draft in Linear ↗', 'Preparar en Linear ↗')),
+      el('small', {}, say('Opening Linear shares only the network and the first 12 characters of the case hash. Review before creating.',
+        'Al abrir Linear compartes solo la red y los primeros 12 caracteres de la huella. Revisa el borrador antes de crearlo.'))))
   formats.ontoggle = () => { if (formats.open) preview.textContent = ticket().text }
   const exports = el('div', { className: 'exports' },
     action(say('Download PDF', 'Descargar PDF'), async () => {
       const snapshot = await report()
       const { savePdf } = await import('./pdf.ts')
-      savePdf(snapshot, hash, subject.network)
+      await savePdf(snapshot, hash, subject.network)
     }), copyTicket, save,
     action(say('Recovery bundle', 'Expediente portátil'), async () =>
       download(`stroopline-${hash.slice(0, 8)}.recovery.json`,
