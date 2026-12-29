@@ -123,7 +123,6 @@
 
 /* A readable measure for long hashes and a shared rule for each report chapter. */
 .tile img { display: block; border-radius: 7px; background: white; }
-.badge.branded .shape { fill: white; stroke: var(--role); stroke-width: 2; }
 .lab-issuer { border-top: 1px solid var(--edge); padding-top: 0.7rem; }
 .lab-issuer a { font-family: var(--mono); white-space: nowrap; }
 .workspace .incident {

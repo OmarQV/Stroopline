@@ -253,6 +253,9 @@ main { min-width: 0; min-height: 0; }
 /* Full where someone can act or has acted, and only an outline where the money just went through or stopped. */
 .badge { color: var(--on-role); }
 .badge .shape { fill: var(--role); }
+.badge.branded .shape { fill: white; stroke: var(--role); stroke-width: 2; }
+.badge.branded image { clip-path: inset(0 round 22%) fill-box; }
+.victim .badge.branded .shape { stroke: var(--edge); }
 .through .badge, .unknown .badge { color: var(--role); }
 .through .shape, .unknown .shape { fill: rgb(from var(--role) r g b / 0.13); }
 .graph .small-place .shape { fill: color-mix(in srgb, var(--role) var(--full, 100%), var(--card)); }

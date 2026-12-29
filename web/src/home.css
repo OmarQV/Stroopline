@@ -104,6 +104,16 @@
 .picture .places > * { font-size: 0.84rem; color: var(--ink); opacity: 0; translate: 0 calc(-100% - 0.25rem); background: none; }
 .picture[data-chapter=followed] .part, .picture[data-chapter=actors] .part { opacity: 1; transition-delay: 0.9s; }
 .picture .part { padding: 0; }
+.picture [data-place=binance] { --exchange-mark: url('./logos/binance.jpg'); }
+.picture [data-place=changenow] { --exchange-mark: url('./logos/changenow.png'); }
+.picture :is([data-place=binance],[data-place=changenow])::before {
+  content: ''; position: absolute; inset: 0.04em calc(100% + 0.35em) auto auto;
+  width: 1.12em; height: 1.12em; background: white var(--exchange-mark) center/cover; border-radius: 26%;
+}
+.cards a[href$="#mercado-bitcoin"]::before {
+  content: ''; display: inline-block; vertical-align: -0.32em; margin-right: 0.28em;
+  width: 1.35em; height: 1.35em; background: white url('./logos/mercado-bitcoin.jpg') center/cover; border-radius: 28%;
+}
 .chapters article { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; }
 .chapters h2 { font-size: clamp(1.6rem, 2.7vw, 2.25rem); line-height: 1.1; letter-spacing: -0.038em; margin-bottom: 0.9rem; }
 .chapters p { font-size: 1.0625rem; line-height: 1.55; color: var(--soft); }
