@@ -13,6 +13,8 @@ When a customer reports a theft, a wallet's support team has a transaction hash.
 
 Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) in December 2026. Mainnet access is read-only. The [Soroban registry](docs/testnet.md) runs on testnet.
 
+On the [map](https://stroopline.vercel.app/app.html), choose **Trace** to paste a hash. Select any account for its details or open **Who can act** to review the destinations, download the case or sign it. The [testnet lab](https://stroopline.vercel.app/lab.html) links directly to the opening, freeze confirmation, rejected payment and return.
+
 ### Inspect the testnet contracts
 
 | Purpose | Stellar Registry | Code |
