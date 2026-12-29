@@ -520,3 +520,51 @@ canvas { display: block; width: 100%; }
   .incident .search input { flex-basis: 100%; }
   .incident .search button { width: 100%; }
 }
+
+/* The report keeps live checks and human observations separate from the export. */
+.incident .summary-first { margin-top: 0; }
+.summary-first h2, #result h2 { display: flex; align-items: center; gap: 0.5rem; }
+.summary-first h2::before, #result h2::before, .ticket summary::before, .practice summary::before {
+  content: ''; display: inline-block; width: 1.2rem; height: 1.2rem; flex: none; vertical-align: middle;
+  background: var(--dot-returned); mask: url('./icons/refund.svg') center/contain no-repeat;
+}
+.ticket summary::before, .practice summary::before { margin-right: 0.5rem; background: var(--link); mask-image: url('./icons/ticket.svg'); }
+.practice summary::before { mask-image: url('./icons/chronology.svg'); }
+.incident .exports { margin: 1rem 0 0.6rem; align-items: start; }
+.incident .action button, .practice button, .checking .button, #result .button, #result button { white-space: normal; min-height: 2.55rem; }
+.incident details { border-top: 1px solid var(--edge); }
+.incident summary { font-weight: 500; cursor: pointer; padding: 0.8rem 0; }
+.incident details .actions { align-items: center; margin-block: 0.8rem; }
+.incident details select { max-width: 100%; }
+.incident output { font: 500 0.9rem var(--mono); color: var(--link); }
+.ticket-preview { background: var(--card); padding: 1rem; border-radius: 12px; font: 0.79rem/1.65 var(--mono); white-space: pre-wrap; max-height: 22rem; overflow: auto; }
+.summary-first .recovery { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.65rem; align-items: center; }
+.summary-first .recovery :is(p, h3, .hash) { grid-column: 1 / -1; }
+.summary-first .recovery .hash { font: 0.75rem var(--mono); color: var(--soft); }
+.summary-first .recovery h3 { margin-top: 0.45rem; font-size: 1.05rem; }
+.summary-first .recovery strong { color: var(--ink); }
+.summary-first .recovery p { font-size: 0.84rem; color: var(--soft); }
+.incident .problem { overflow-wrap: anywhere; }
+.timeline-control, .return-line { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; }
+.timeline-control input, .return-line meter { flex: 1; min-width: 2rem; background: transparent; border: 0; padding: 0; accent-color: var(--link); }
+.return-line meter { accent-color: var(--dot-returned); height: 1rem; }
+.return-line b { font: 500 1.15rem var(--mono); color: var(--dot-returned); }
+.timeline-track { margin: 0.75rem 0.35rem; }
+.timeline-track p { position: relative; padding-block: 0.35rem; }
+.timeline-track p::before { content: ''; position: absolute; width: 0.55rem; height: 0.55rem; border-radius: 50%; top: 0.75rem; left: -0.34rem; background: var(--link); box-shadow: 0 0 0 3px var(--card); }
+.milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 0.75rem; margin-block: 1rem; color: var(--soft); font-size: 0.8rem; }
+.milestones:empty { display: none; }
+.milestones > * { padding-left: 0.75rem; border-left: 2px solid var(--edge); }
+.milestones b { display: block; font: 500 1.25rem var(--sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+#result { overflow-wrap: anywhere; }
+#result:not(:empty) { flex: none; }
+#result h2 { font-size: clamp(1.18rem, 2vw, 1.6rem); letter-spacing: -0.035em; }
+#result .actions { margin-block: 0.75rem; }
+.comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.5rem; border-top: 1px solid var(--line); padding-block: 0.75rem; font-size: 0.83rem; }
+.comparison code { color: var(--link); }
+@media (max-width: 40rem) {
+  .incident .exports > * { flex: 1 1 8.5rem; }
+  .incident .exports button { width: 100%; padding-inline: 0.5rem; }
+  .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .timeline-control { flex-wrap: wrap; }
+}
