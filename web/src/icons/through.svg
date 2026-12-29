@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
-  <path opacity="0.45" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M6.6 10.8A9.5 9.5 0 0 1 22.5 10.8M6.6 21.2A9.5 9.5 0 0 0 22.5 21.2"/>
-  <path d="M4.4 14.6H24.18L21.87 12.29A1.4 1.4 0 0 1 23.85 10.31L28.59 15.01A1.4 1.4 0 0 1 28.59 16.99L23.85 21.69A1.4 1.4 0 0 1 21.87 19.71L24.18 17.4H4.4A1.4 1.4 0 0 1 4.4 14.6Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.45">
+    <path d="M3 23h6c8 0 6-14 14-14h5m-5-5 5 5-5 5"/>
+    <circle cx="7" cy="10" r="3" opacity=".65"/>
+    <circle cx="24" cy="22" r="3" opacity=".65"/>
+  </g>
 </svg>

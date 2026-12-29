@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
-  <circle cx="16" cy="9" r="5.8"/>
-  <g opacity="0.45">
-    <rect x="4.7" y="16.4" width="22.6" height="5.2" rx="1.8"/>
-    <rect x="4.7" y="23.5" width="22.6" height="5.2" rx="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.45">
+    <path d="m16 3 12 7-12 7-12-7zM4 16l12 7 12-7M4 22l12 7 12-7"/>
   </g>
 </svg>
