@@ -7,7 +7,11 @@ import { action, download, el, external, messageOf, Said } from './dom.ts'
 import { say, spoken } from './lang.ts'
 import { advice, code, elapsed, tidy, when } from './words.ts'
 import { addresses, bridge, similarAddresses } from '../../engine/src/safety.ts'
-import type { LinkedRecord } from '../../demo/registry.ts'
+import { supportTicket, movementCsv } from './ticket.ts'
+import { practice } from './practice.ts'
+import { compareToday } from './current.ts'
+import { responseTimes } from './metrics.ts'
+import { REGISTRY, type LinkedRecord } from '../../demo/registry.ts'
 
 export interface EvidenceLinks { payments: string[]; registryId: string | null; record?: LinkedRecord }
 
@@ -32,10 +36,33 @@ function chronology(subject: Case, receipts: Receipt[], record?: LinkedRecord) {
     add(Number(found.closed_at) * 1000, say('Case closed', 'Caso cerrado'))
   }
   for (const r of receipts) if (r.at) add(Date.parse(r.at), say('Linked payment', 'Pago asociado') + ' · ' + money(r.amount, r.asset))
+  const times = responseTimes(subject.movements[0]?.at ?? subject.input.since, record?.found, receipts)
+  const durations = [
+    [say('Transfer → opening', 'Transferencia → apertura'), times.opening],
+    [say('Opening → acknowledgement', 'Apertura → recepción'), times.acknowledgement],
+    [say('Opening → confirmation', 'Apertura → confirmación'), times.afterOpening],
+    [say('Transfer → confirmation', 'Transferencia → confirmación'), times.confirmation],
+    [say('Transfer → first linked payment', 'Transferencia → primer pago asociado'), times.firstPayment],
+    [say('Transfer → closure', 'Transferencia → cierre'), times.closing],
+  ] as const
+  const ordered = events.sort((a, b) => a.time - b.time)
+  const track = el('div', { className: 'timeline-track' }, ...ordered.map(({ time, label }) =>
+    el('p', {}, el('b', {}, time < start ? '!' : '+' + elapsed(time - start)), ' · ', label, ' · ', when(new Date(time).toISOString()), ' UTC')))
+  const slider = el('input', { type: 'range', min: '1', max: String(ordered.length), value: String(ordered.length),
+    ariaLabel: say('Show events through', 'Mostrar eventos hasta') })
+  const count = el('output', {}, ordered.length + ' / ' + ordered.length)
+  slider.oninput = () => {
+    const n = slider.valueAsNumber
+    Array.from(track.children).forEach((p, i) => (p as HTMLElement).hidden = i >= n)
+    count.textContent = n + ' / ' + ordered.length
+    slider.ariaValueText = count.textContent + ' · ' + ordered[n - 1]!.label
+  }
   return el('div', { className: 'chronology' },
     el('h3', {}, say('Incident timeline · UTC', 'Cronología del incidente · UTC')),
-    ...events.sort((a, b) => a.time - b.time).map(({ time, label }) =>
-      el('p', {}, el('b', {}, time < start ? '!' : '+' + elapsed(time - start)), ' · ', label, ' · ', when(new Date(time).toISOString()))),
+    el('div', { className: 'milestones' }, ...durations.flatMap(([title, value]) =>
+      value === null ? [] : [el('p', {}, el('b', {}, elapsed(value)), ' ', title)])),
+    ordered.length > 1 && el('label', { className: 'timeline-control' }, say('Replay events', 'Recorrer eventos'), slider, count),
+    track,
     !!record && el('small', {}, say('Testnet confirmation time, not the freeze time or a service guarantee.',
       'Hora de confirmación en testnet. El congelamiento ocurrió antes. No representa un tiempo de respuesta garantizado.')))
 }
@@ -86,6 +113,7 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
   const key = (evidence ? 'bundle:' : 'receipts:') + hash + (evidence ? JSON.stringify(evidence.payments) : '')
   const actions = whoCanAct(subject)
   const view = el('div', { className: 'page incident' })
+  const overview = el('div', { className: 'briefing summary-first' })
   const body = el('div', { className: 'briefing' })
   const status = el('p', { role: 'status', className: 'small' })
   const input = el('input', { required: true, autocomplete: 'off', placeholder: say('Return transaction or link', 'Transacción de devolución o enlace') })
@@ -118,6 +146,8 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
       ...result.observed.map(r => el('code', {}, r.host, ' · ', r.ledger ? 'ledger ' + r.ledger : say('unavailable', 'sin respuesta'))))
   }, 'quiet')
   const refresh = () => {
+    if (formats.open) preview.textContent = ticket().text
+    ticketStatus.textContent = ''
     tracked.replaceChildren(...[...links.keys(), ...pending].map(tx => el('div', { className: 'actions' }, tx.slice(0, 8) + '…' + tx.slice(-6),
       pending.has(tx) && el('button', { type: 'button', className: 'plain', onclick: () => void load([tx]) }, say('Retry', 'Reintentar')),
       el('button', { type: 'button', className: 'plain', onclick: () => {
@@ -127,11 +157,13 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
         status.textContent = say('Removed from this tab.', 'Quitado de esta pestaña.')
         persist()
       } }, say('Remove', 'Quitar')))))
-    body.replaceChildren(
+    overview.replaceChildren(
       el('h2', {}, say('Executive summary', 'Informe ejecutivo')),
-      el('p', { className: 'small' }, `Stroopline · ${subject.network} · ledger ${subject.asOfLedger} · ${when(subject.input.since)} UTC`),
+      el('p', { className: 'small' }, subject.network, ' · ', say('Snapshot at ledger ', 'Corte en ledger '), String(subject.asOfLedger),
+        ' · ', say('Start ', 'Inicio '), when(subject.input.since), ' UTC'),
+      add.disabled && pending.size ? el('p', { role: 'status' }, say('Checking payments…', 'Comprobando pagos…')) :
       pending.size ? el('p', { className: 'problem' }, say('Unverified payments excluded: ', 'Pagos sin verificar excluidos: '), [...pending].join(', ')) : '',
-      ...summary().map(row => el('section', { className: 'recovery' },
+      ...((add.disabled && pending.size) ? [] : summary()).map(row => el('section', { className: 'recovery' },
         el('small', { className: 'hash' }, row.asset),
         el('h3', {}, money(row.returned, row.asset), say(' returned of ', ' devueltos de '), tidy(row.received)),
         el('meter', { min: 0, max: 100, value: Number(row.returned * 10000n / row.received) / 100, ariaLabel: say('Returned', 'Devuelto') }),
@@ -139,13 +171,27 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
         el('p', {}, el('strong', {}, money(row.outstanding, row.asset)), say(' without a matching return', ' sin devolución asociada')))),
       el('p', { className: 'small' }, say('Original assets only. A conversion, freeze or closed case does not count as a return.',
         'Solo activos originales. Convertir, congelar o cerrar el caso no equivale a devolver.')),
+    )
+    body.replaceChildren(
       chronology(subject, receipts(), record),
+      el('h3', {}, say('Coverage and sources', 'Cobertura y fuentes')),
+      el('p', {}, say('Ledger · ', 'Ledger · '), String(subject.movements.length), say(' movements across ', ' movimientos en '),
+        String(subject.balances.length), say(' assets. Reconciliation covers traced amounts only.', ' activos. El cuadre solo cubre los importes rastreados.')),
+      el('p', {}, say('Model · FIFO attributes mixed payments. Directory names and memo patterns are leads to check.',
+        'Modelo · FIFO atribuye pagos mezclados. Verifica los nombres del directorio y las inferencias por memo.')),
+      el('p', {}, say('Outside scope · Contract-only tokens, unsupported operations and transfers beyond Stellar.',
+        'Fuera del alcance · Tokens exclusivos de contratos, operaciones incompatibles y transferencias fuera de Stellar.')),
+      ...subject.stops.filter(s => ['too-busy', 'below-minimum', 'max-hops', 'account-limit', 'contract', 'claimable-balance'].includes(s.reason))
+        .map(s => el('p', { className: 'small hash' }, short(s.account), ' · ', money(s.stroops, s.asset), ' · ', s.reason)),
       evidence?.registryId ? el('section', {},
         el('h3', {}, say('Testnet registry', 'Registro de testnet')),
         el('code', {}, evidence.registryId),
         record ? el('div', {},
           external('https://stellar.expert/explorer/testnet/contract/' + record.found.registryAddress,
             say('View registry', 'Ver registro') + ' · ' + short(record.found.registryAddress)),
+          el('p', {}, record.found.registryAddress === REGISTRY ? say('Active lab contract · Verified Build', 'Contrato activo · Verified Build') :
+            say('Original registry · historical case', 'Registro original · expediente histórico')),
+          el('code', {}, record.found.registryAddress),
           el('p', {}, say('File, reporter, account and SAC match.', 'Coinciden expediente, denunciante, cuenta y SAC.')),
           el('code', {}, record.identity.asset), el('code', {}, 'SAC · ', record.found.asset),
           el('code', {}, say('Reporter', 'Denunciante'), ' · ', record.found.reporter),
@@ -210,13 +256,14 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
   }
   const load = async (ids: string[]) => {
     if (add.disabled) return
-    add.disabled = exports.inert = tracked.inert = true
+    add.disabled = exports.inert = formats.inert = tracked.inert = true
+    refresh()
     status.textContent = say('Checking payments…', 'Comprobando pagos…')
     const errors: string[] = []
     for (const tx of ids) {
       try { await include(tx) } catch (error) { errors.push(messageOf(error)) }
     }
-    add.disabled = exports.inert = tracked.inert = false
+    add.disabled = exports.inert = formats.inert = tracked.inert = false
     refresh()
     status.textContent = errors.join(' ') || say('Payment linked in this tab.', 'Pago vinculado en esta pestaña.')
     if (!errors.length) input.value = ''
@@ -233,31 +280,53 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
     const note = el('p', {}, say('Integrity / signature', 'Integridad / firma'), ' · ',
       check.hashMatches ? 'OK' : say('CHANGED', 'ALTERADO'), ' · ', check.signature === 'missing' ? say('unsigned', 'sin firma') :
         check.signedByVictim ? say('victim key', 'clave de la víctima') : say('another key', 'otra clave'))
-    return el('main', {}, body.cloneNode(true), note)
+    const copy = body.cloneNode(true) as HTMLElement
+    copy.querySelector('.timeline-control')?.remove()
+    copy.querySelectorAll('[hidden]').forEach(node => node.removeAttribute('hidden'))
+    return el('main', {}, overview.cloneNode(true), copy, note)
   }
   const save = action('HTML', async () => {
     const html = `<!doctype html><html lang="${spoken()}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><meta name="viewport" content="width=device-width"><title>Stroopline · ${hash.slice(0, 8)}</title><style>${printStyle}</style><body>${(await report()).outerHTML}</body></html>`
     download(`stroopline-${hash.slice(0, 8)}.html`, html, 'text/html;charset=utf-8')
   }, 'quiet')
+  const ticket = () => supportTicket(subject, hash, receipts(), pending.size, record?.id)
+  const prefix = 'stroopline-' + hash.slice(0, 8)
+  const ticketStatus = el('p', { className: 'small', role: 'status' })
+  const copyTicket = action(say('Copy ticket', 'Copiar ticket'), async () => {
+    await navigator.clipboard.writeText(ticket().text)
+    ticketStatus.textContent = say('Internal ticket copied. Review before sharing.', 'Ticket interno copiado. Revísalo antes de compartir.')
+  }, 'quiet')
+  const preview = el('pre', { className: 'ticket-preview' })
+  const formats = el('details', { className: 'ticket' },
+    el('summary', {}, say('Preview ticket and export data', 'Ver ticket y exportar datos')),
+    el('p', { className: 'small' }, say('Internal use. Includes all identified deposits and memos. No information is sent.',
+      'Uso interno. Incluye todos los depósitos identificados y sus memos. No se envía información.')),
+    el('div', { className: 'actions' },
+      action('TXT', async () => download(prefix + '.txt', ticket().text, 'text/plain;charset=utf-8'), 'quiet'),
+      action('Markdown', async () => download(prefix + '.md', ticket().markdown, 'text/markdown;charset=utf-8'), 'quiet'),
+      action('JSON', async () => download(prefix + '.ticket.json', JSON.stringify(ticket().data, null, 2)), 'quiet'),
+      action(say('Movements CSV', 'Movimientos CSV'), async () =>
+        download(prefix + '.csv', movementCsv(subject), 'text/csv;charset=utf-8'), 'quiet')), preview)
+  formats.ontoggle = () => { if (formats.open) preview.textContent = ticket().text }
   const exports = el('div', { className: 'exports' },
     action(say('Download PDF', 'Descargar PDF'), async () => {
       const snapshot = await report()
       const { savePdf } = await import('./pdf.ts')
       savePdf(snapshot, hash, subject.network)
-    }), save,
+    }), copyTicket, save,
     action(say('Recovery bundle', 'Expediente portátil'), async () =>
       download(`stroopline-${hash.slice(0, 8)}.recovery.json`,
         writeRecovery(file, [...links.keys(), ...pending], evidence?.registryId ?? null)), 'quiet'))
   refresh()
-  view.append(exports, el('p', { className: 'small' }, say('Open the bundle in Check a case to recheck linked payments on another device.',
-    'Abre el expediente portátil en Comprobar para verificar los pagos en otro dispositivo.')),
+  view.append(overview, exports, ticketStatus, el('p', { className: 'small' }, say('Open the bundle in Check a case to recheck linked payments on another device.',
+    'Abre el expediente portátil en Comprobar para verificar los pagos en otro dispositivo.')), formats, practice(),
     el('h3', {}, say('Track a return', 'Seguir una devolución')),
     el('p', { className: 'small' }, say('Add only related payments. Saved in this tab, separately from the signed file.', 'Añade solo pagos relacionados. Se guardan en esta pestaña, separados del archivo firmado.')),
-    form, status, tracked, body, compare)
+    form, status, tracked, compareToday(subject), body, compare)
   let saved: unknown
   try { saved = JSON.parse(sessionStorage.getItem(key) ?? 'null') } catch { /* Optional tab storage. */ }
   const ids = Array.isArray(saved) ? saved.slice(0, MAX_RECEIPTS) : evidence?.payments ?? []
   for (const tx of ids) if (typeof tx === 'string' && /^[a-f0-9]{64}$/.test(tx)) pending.add(tx)
-  if (pending.size) void load([...pending])
+  if (pending.size) { refresh(); void load([...pending]) }
   return view
 }

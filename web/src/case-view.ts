@@ -206,7 +206,8 @@ export async function caseView(file: CaseFile, about: (Node | string)[] = [], ar
     el('aside', { className: 'panel' },
       el('h2', {}, say('Who can act', 'Quién puede actuar')),
       evidence ? el('small', { className: 'snapshot' },
-        say('At the original ledger. See Report for later payments.', 'Al corte original. Consulta los pagos posteriores en Informe.')) : '',
+        say('At the original ledger. See Report for later payments.', 'Al corte original. Consulta los pagos posteriores en Informe.')) :
+        el('small', { className: 'snapshot' }, say('Snapshot', 'Datos al corte'), ' · ', subject.network, ' · ', String(subject.asOfLedger)),
       list,
       el('div', { className: 'papers' },
         el('p', { className: 'small' }, ...about, say(`Read on ${subject.network} up to ledger ${subject.asOfLedger}.`, `Leído en ${subject.network} hasta el ledger ${subject.asOfLedger}.`)),

@@ -21,7 +21,7 @@
   <header class="top">
     <h1 data-es="Sigue el dinero robado en Stellar y mira quién puede detenerlo todavía.">Follow stolen money on Stellar, and see who can still stop it.</h1>
     <form id="start" class="search">
-      <input name="transactions" required autocomplete="off" spellcheck="false" aria-label="Transaction of the theft, one or more" placeholder="Paste the theft transaction" data-es-placeholder="Pega la transacción del robo" data-es-aria-label="Transacción del robo, una o varias">
+      <input name="transactions" required autocomplete="off" spellcheck="false" aria-label="Transaction of the theft, one or more" placeholder="Paste transaction" data-es-placeholder="Pega el hash" data-es-aria-label="Transacción del robo, una o varias">
       <select name="network" aria-label="Network" data-es-aria-label="Red"><option value="mainnet" data-es="Mainnet">Mainnet</option><option value="testnet" data-es="Testnet">Testnet</option></select>
       <button data-es="Seguir">Follow</button>
     </form>
@@ -46,6 +46,9 @@
           <input name="file" type="file" accept=".json,application/json" required>
         </label>
         <div id="demo-proof"></div>
+        <a class="button quiet" href="#example" data-es="Abrir expediente de ejemplo">Open sample case</a>
+        <a href="./lab.recovery.json" download data-es="Descargar ejemplo · testnet">Download sample · testnet</a>
+        <a href="./example.html" data-es="Ver el resultado guardado sin consultar la red">Read saved results without a network check</a>
       </form>
       <form id="lookup">
         <h2 data-es="Buscar un caso en el registro">Look up a case in the registry</h2>

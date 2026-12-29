@@ -2,7 +2,7 @@ import cases from '../../fixtures/cases.json'
 import aquarius from '../../fixtures/aquarius.json?url'
 import mercadoBitcoin from '../../fixtures/mercado-bitcoin.json?url'
 import yieldblox from '../../fixtures/yieldblox.json?url'
-import { findCase, lookupIdentity, matchRecord, type LinkedRecord } from '../../demo/registry.ts'
+import { REGISTRY, findCase, lookupIdentity, matchRecord, type LinkedRecord } from '../../demo/registry.ts'
 import {
   buildCase, checkFile, FixtureSource, hashCase, HorizonSource, hashesIn, readEvidence, recheck, theftIn, toHex, type Case, type Network, type TraceInput,
 } from '../../engine/src/index.ts'
@@ -110,7 +110,8 @@ async function registered(id: string): Promise<Node[]> {
   const at = (text: string, time?: bigint) => time !== undefined && check('yes', `${text}: ${when(new Date(Number(time) * 1000).toISOString())} UTC`)
   const notice = el('section', { className: 'notice' },
     el('h2', {}, `Testnet · ${STATUS()[status.tag]}`),
-    el('p', { className: 'small hash' }, say('Registry', 'Registro'), ' · ',
+    el('p', { className: 'small hash' }, found.registryAddress === REGISTRY ?
+      say('Active registry', 'Registro activo') + ' · Verified Build · ' : say('Original registry · ', 'Registro original · '),
       external('https://stellar.expert/explorer/testnet/contract/' + found.registryAddress, found.registryAddress)),
     el('p', { className: 'small hash' }, say('Reporter', 'Denunciante'), ' · ', found.reporter),
     el('p', { className: 'small hash' }, say('Account', 'Cuenta'), ' · ', found.account),
@@ -147,8 +148,12 @@ function follow(network: Network, question: (source: HorizonSource) => Promise<T
   void show(() => say(
     'Following the money. This can take a minute if many accounts are involved.', 'Siguiendo el dinero. Puede tardar un minuto si hay muchas cuentas.',
   ), async () => {
+    const active = asked
     const source = await HorizonSource.open(network)
-    return [await withoutSignature(await buildCase(source, await question(source)))]
+    const input = await question(source)
+    const progress = output.querySelector('.waiting')
+    if (active === asked && progress) progress.lastChild!.textContent = say('Reading transfers and balances…', 'Leyendo transferencias y saldos…')
+    return [await withoutSignature(await buildCase(source, input), [say('Checked ', 'Consultado el '), when(new Date().toISOString()), ' UTC. '])]
   })
 }
 
@@ -204,6 +209,12 @@ function open(): void {
       const hashes = hashesIn(transactions ?? '')
       if (!hashes.length) throw new Said(say('There is no transaction there. It is 64 characters, digits and the letters a to f.', 'Ahí no hay ninguna transacción. Son 64 caracteres: números y letras de la a a la f.'))
       return theftIn(source, hashes)
+    })
+  } else if (address === 'example') {
+    void show(() => say('Checking the signed testnet example', 'Comprobando el ejemplo firmado de testnet'), async () => {
+      const response = await fetch('./lab.recovery.json')
+      if (!response.ok) throw new Said(say('Example unavailable.', 'Ejemplo no disponible.'))
+      return openFile(await response.text())
     })
   } else if (address === 'mine') {
     const saved = sessionStorage.getItem('case')
