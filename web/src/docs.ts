@@ -316,10 +316,10 @@ function render() {
       phone.append(keys)
       main.append(phone)
       section(t('Commands', 'Comandos'))
-      code(main, '/prueba\n/vigilar <G…>\n/estado\n/pausar\n/reanudar\n/quitar')
+      code(main, '/prueba\n/vigilar\n/cancelar\n/estado\n/pausar\n/reanudar\n/quitar')
       para(
-        'Use a public Testnet account with payment history. Never send a secret key. Pausing keeps your last position.',
-        'Usa una cuenta pública de Testnet con historial de pagos. Nunca envíes una clave secreta. Pausar conserva la última posición.',
+        'Tap 🔎 Vigilar and paste only the public Testnet address (56 characters starting with G). Wait for confirmation before sending a payment. Never send a secret key. Pausing keeps your last position.',
+        'Pulsa 🔎 Vigilar y pega solo la dirección pública de Testnet (56 caracteres, empieza por G). Espera la confirmación antes de enviar un pago. Nunca envíes tu clave secreta. Pausar conserva la última posición.',
       )
       break
     }

@@ -6,13 +6,14 @@ This private operator chat is separate from [enterprise event monitoring](enterp
 
 ## Private chat
 
-Open the bot in a private conversation and send `/start` for its keyboard.
+Send `/start` privately. Tap **🔎 Vigilar** and paste only the public Testnet address (56 characters starting with G) into the reply field. You can also paste it directly into the chat. Allow one polling cycle per reply. Never send a secret key.
 
 | Command | Effect |
 |---|---|
 | `/prueba` | Check the connection with a private reply. |
 | `/estado` | See the active public account in abbreviated form or check whether monitoring is paused. |
-| `/vigilar G…` | Start after the most recent payment for a funded Testnet account. Supply the full public address. |
+| `/vigilar` | Open the reply field. The shortcut `/vigilar G…` still works with a full address. |
+| `/cancelar` | Return to the keyboard without changing an existing watch. |
 | `/pausar` | Pause payment checks while keeping the last cursor. |
 | `/reanudar` | Catch up from the saved cursor. |
 | `/quitar` | Remove the account and cursor from the monitor. |
@@ -41,5 +42,10 @@ To check the last healthy poll, use `select last_ok from public.stroopline_monit
 ## Tests
 
 Run `npm run typecheck` and `npm test`. The automated suite uses simulated services. For the hosted smoke test, use the private chat, send `/prueba`, then check `/estado` and confirm only the intended account receives replies. Test payment monitoring only with a disposable Testnet address.
+
+1. Run `node scripts/telegram-payment.ts prepare` to fund a disposable address with Friendbot. The script discards its private key.
+2. Paste the printed public address in the bot and wait for **Vigilancia activa**. The funding operation sets the starting point.
+3. Run `node scripts/telegram-payment.ts send ADDRESS` with that public address. Each invocation sends a new payment of 0.01 test XLM from another disposable Testnet account.
+4. Compare the **Pago recibido · 0.01 XLM** explorer link against the script output. Use **🗑 Quitar** when done.
 
 [Supabase Cron](https://supabase.com/docs/guides/cron) · [Edge Function secrets](https://supabase.com/docs/guides/functions/secrets) · [Telegram Bot API](https://core.telegram.org/bots/api)
