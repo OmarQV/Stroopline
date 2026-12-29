@@ -1,5 +1,5 @@
 import pdf from 'pdfmake/build/pdfmake'
-import fonts from 'pdfmake/build/vfs_fonts'
+import fonts from 'virtual:report-fonts'
 import type { Content, ContentText, TDocumentDefinitions } from 'pdfmake/interfaces'
 import { say } from './lang.ts'
 
@@ -16,6 +16,15 @@ function lines(node: Element, rows: Content[], inTimeline = false) {
       rows.push({ table: { widths: ['*'], body: [[{ stack, fillColor: '#f2eeff', margin: [9, 5, 9, 6] }]], dontBreakRows: true },
         layout: 'noBorders', margin: [0, 5, 0, 5] })
     } else for (const child of node.children) lines(child, rows, node.classList.contains('chronology'))
+    return
+  }
+  if (tag === 'P' && node.parentElement?.classList.contains('timeline-track')) {
+    const [offset, event, date] = Array.from(node.children, item => item.textContent?.trim() ?? '')
+    rows.push({ columns: [
+      { text: offset!, width: 74, bold: true, color: violet },
+      { text: event!, width: '*' },
+      { text: date!, width: 128, alignment: 'right', fontSize: 8.5, color: muted },
+    ], columnGap: 7, margin: [0, 3, 0, 3], unbreakable: true })
     return
   }
   const piece = (item: Node): ContentText => ({
@@ -43,10 +52,11 @@ export function savePdf(snapshot: HTMLElement, hash: string, network: string) {
     info: { title: 'Stroopline · ' + hash.slice(0, 12) },
     pageSize: 'A4', pageMargins: [42, 61, 42, 55],
     defaultStyle: { font: 'Roboto', lineHeight: 1.2, fontSize: 10, color: ink },
-    header: { columns: [
+    header: { stack: [{ columns: [
       { text: 'Stroopline', bold: true, color: violet, fontSize: 15 },
       { text: network.toUpperCase() + '   /   ' + hash.slice(0, 12), alignment: 'right', color: muted, margin: [0, 5, 0, 0] },
-    ], margin: [42, 23, 42, 0] },
+    ] }, { canvas: [{ type: 'line', x1: 0, y1: 6, x2: 511, y2: 6, lineWidth: 0.7, lineColor: '#cdc4df' }] }],
+      margin: [42, 20, 42, 0] },
     footer: (page, total) => ({
       columns: [
         { text: say('Verify the original JSON and linked payments.', 'Verifica el JSON original y los pagos asociados.') },
@@ -56,6 +66,8 @@ export function savePdf(snapshot: HTMLElement, hash: string, network: string) {
     pageBreakBefore: (current, following) => current.headlineLevel === 1 && following.length === 0,
     content,
   }
-  pdf.createPdf(definition, undefined, undefined, fonts as unknown as Record<string, string>)
-    .download('stroopline-' + hash.slice(0, 8) + '.pdf')
+  return new Promise<void>(resolve => {
+    pdf.createPdf(definition, undefined, undefined, fonts)
+      .download('stroopline-' + hash.slice(0, 8) + '.pdf', resolve)
+  })
 }
