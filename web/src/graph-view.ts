@@ -205,7 +205,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
   const whole = zoomer('⤢', say('The whole map', 'Todo el mapa'), () => sight.transform(seen, zoomIdentity))
 
   /** Follows the pointer until it is released, and says if it moved or only pressed. */
-  function drag(view: SVGElement, down: PointerEvent, move: (right: number, below: number) => void, press: () => void): void {
+  function drag(view: SVGElement, down: PointerEvent, move: (right: number, below: number) => void, finish: (dragged: boolean) => void): void {
     let dragged = false
     view.setPointerCapture(down.pointerId)
     view.onpointermove = (event) => {
@@ -215,7 +215,7 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
     }
     view.onpointerup = view.onpointercancel = (event) => {
       view.onpointermove = view.onpointerup = view.onpointercancel = null
-      if (!dragged && event.type === 'pointerup') press()
+      finish(dragged || event.type === 'pointercancel')
     }
   }
   picture.addEventListener('click', ({ target }) => {
@@ -244,14 +244,20 @@ export function graphView(subject: Case, choose: (node: GraphNode | null, edges:
       event.preventDefault()
       pick()
     })
+    // Wait for click. Opening a popover on pointerup lets the same click dismiss it.
+    let dragged = false
+    view.addEventListener('click', event => {
+      if (!dragged || event.detail === 0) pick()
+    })
     view.addEventListener('pointerdown', (down) => {
+      dragged = false
       const { x, y } = node
       drag(view, down, (right, below) => {
         // It never leaves the picture.
         node.x = Math.max(node.wide, Math.min(width - node.wide, x + right / scale))
         node.y = Math.max(node.high, Math.min(height - node.high, y + below / scale))
         draw()
-      }, pick)
+      }, moved => { dragged = moved })
     })
   }
 
