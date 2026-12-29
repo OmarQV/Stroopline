@@ -139,7 +139,10 @@ footer nav a:hover, footer .plain:hover { color: var(--ink); }
 .parallel-builds strong { margin-right: auto; }
 @media (max-width: 67rem) {
   .parallel-builds strong { flex-basis: 100%; }
-  .registry-links > div, .registry-links a:first-of-type { flex-basis: 100%; }
+  .registry-links > div { flex-basis: 100%; }
+}
+@media (max-width: 38rem) {
+  .registry-links a { flex-basis: 100%; }
 }
 .home #name { flex: 1 0 100%; width: calc(100% + 5rem); height: clamp(5.5rem, 17vw, 15rem); margin: 0 -2.5rem; }
 

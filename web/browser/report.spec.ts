@@ -1,8 +1,19 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { REGISTRY } from '../../demo/registry.ts'
 
 const verified = 'https://stellar.expert/explorer/testnet/contract/' + REGISTRY
+const name = 'unverified/stroopline-case-registry'
+
+async function checkRegistryLinks(section: Locator) {
+  const contract = section.getByRole('link', { name: /Stellar Registry/ })
+  const wasm = section.getByRole('link', { name: /Verified Build · WASM v0\.1\.0/ })
+  await expect(contract).toBeVisible()
+  await expect(contract).toHaveAttribute('href', 'https://testnet.rgstry.xyz/contracts/' + name + '-expert')
+  await expect(wasm).toBeVisible()
+  await expect(wasm).toHaveAttribute('href', 'https://testnet.rgstry.xyz/wasms/' + name + '-expert/v/0.1.0')
+  expect(await section.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+}
 
 for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
   test(`compiled site and report at ${width}px`, async ({ page }, info) => {
@@ -15,20 +26,19 @@ for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
     await expect(page.locator('input[name=transactions]').first()).toBeVisible()
     const registry = page.locator('footer .registry-links')
     await expect(registry).toContainText('Lab contract')
-    const name = 'unverified/stroopline-case-registry'
     await expect(page.getByText('See the contract', { exact: true })).toHaveAttribute('href', verified)
-    await expect(registry.getByText('WASM v0.1.0')).toHaveAttribute('href', 'https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0')
+    await expect(registry.getByText('GitHub release')).toHaveAttribute('href', 'https://github.com/OmarQV/Stroopline/releases/tag/stroopline-testnet-52412428370-1_contracts_case_registry_case-registry_pkg0.1.0_cli30.1.0')
     const builds = registry.locator('.parallel-builds')
     await expect(builds.getByText('Previous case registry')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/contracts/' + name)
     await expect(registry.getByText('Verified source · Stellar Expert')).toHaveAttribute('href', verified)
-    expect(await registry.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await checkRegistryLinks(registry)
     await registry.screenshot({ path: info.outputPath('registry-en.png') })
     await page.locator('#theme').click()
     await page.locator('[data-lang=es]').click()
     await expect(registry).toContainText('Contrato del laboratorio')
     await expect(registry.getByText('Código verificado · Stellar Expert')).toHaveAttribute('href', verified)
     await expect(registry.getByText('Versión reproducible · SEP-58')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0')
-    expect(await registry.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await checkRegistryLinks(registry)
     await registry.screenshot({ path: info.outputPath('registry-es.png') })
     await page.locator('[data-lang=en]').click()
     await page.goto('/lab.html')
@@ -37,10 +47,12 @@ for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
     await expect(page.locator('#lab-contract')).toHaveAttribute('href', verified)
     await expect(page.locator('#lab-contract')).toContainText('Verified source')
     await page.evaluate(() => document.fonts.ready)
+    await checkRegistryLinks(page.locator('.lab-registry'))
     await page.screenshot({ path: info.outputPath('lab-en.png'), fullPage: true })
     await page.locator('[data-lang=es]').click()
     await page.locator('#theme').click()
     await expect(page.locator('#lab-contract')).toContainText('Código verificado')
+    await checkRegistryLinks(page.locator('.lab-registry'))
     await expect(page.locator('#dots')).toBeVisible()
     expect(await page.locator('#places').evaluate(places => {
       const bounds = places.getBoundingClientRect()

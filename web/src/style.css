@@ -349,6 +349,8 @@ summary { cursor: pointer; font-weight: 500; margin: 0.5rem 0; }
 .script > .small { margin: 0.6rem 0 0; }
 #lab-contract { display: flex; align-items: center; gap: 0.3rem 0.7rem; flex-wrap: wrap; width: fit-content; min-height: 2.5rem; color: var(--link); font-size: 0.81rem; }
 #lab-contract code { font: 0.75rem var(--mono); }
+.lab-registry { display: flex; flex-wrap: wrap; column-gap: 0.8rem; font-size: 0.81rem; }
+.lab-registry a { display: inline-flex; align-items: center; min-height: 2.5rem; color: var(--link); }
 .steps { list-style: none; counter-reset: step; margin: 0.25rem 0 0; padding: 0; }
 @media (min-width: 56.01rem) {
   .script { display: flex; flex-direction: column; }
