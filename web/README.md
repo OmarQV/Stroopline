@@ -12,6 +12,7 @@ Public examples and transaction searches can be linked in `app.html` using `#yie
 
 | File | Job |
 |---|---|
+| `src/workspace.css` | Floating navigation, transaction search, account inspector and testnet layout |
 | `src/shell.ts` | What the pages share: the search, the language, light or dark, and the wallet |
 | `src/landing.ts` | Puts a real theft on the first page: its map, who can act, and what happens to its hash if one number changes |
 | `src/evidence.ts` | Signs a disposable sample, changes one stroop and verifies both copies |
@@ -42,7 +43,7 @@ Public examples and transaction searches can be linked in `app.html` using `#yie
 
 Each text has its Spanish next to it: `data-es` in the HTML, `say(en, es)` in the code. A test fails if one is missing.
 
-The colour of an account or a dot says what can be done about that money, and it is never the only sign: every kind of account has its own icon, and frozen dots are square and stay still. The pages open in dark, and the button at the top changes them to light. Nothing moves for people who ask their system for less motion, and there are buttons to stop the map and the backgrounds.
+The colour of an account or a dot says what can be done about that money, and it is never the only sign: every kind of account has its own icon, and frozen dots are square and stay still. The pages start in dark mode. On desktop the workspace dock groups language, theme and wallet controls. On small screens the navigation moves to the bottom and the tools stay at the top. Nothing moves for people who ask their system for less motion, and there are buttons to stop the map and the backgrounds.
 
 The letters are [Geist](https://vercel.com/font), under the Open Font License, and the sun and the moon are from [Lucide](https://lucide.dev).
 

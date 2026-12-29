@@ -2,15 +2,15 @@
 
 ## 1. Establish the scope
 
-Paste a transaction hash or explorer URL on the [home page](https://stroopline.vercel.app/). Check the network, origin, first receiver and asset issuer. Use separate cases for different first receivers. A saved example describes its recorded ledger. Run a new trace to assess current conditions.
+Paste a transaction hash or explorer URL on the [home page](https://stroopline.vercel.app/). From the map, select **Trace** or press **Ctrl+K** (**⌘K** on macOS) to open the transaction search. Check the network, origin, first receiver and asset issuer. Use separate cases for different first receivers. A saved example describes its recorded ledger. Run a new trace to assess current conditions.
 
 ## 2. Triage the payments
 
 Open **Report**. The **Executive summary** appears first, comparing reported, returned and outstanding amounts per original asset. Below it, **Coverage and sources** separates traced ledger amounts, FIFO attribution and out-of-scope items (contract-only tokens, unsupported operations and cross-chain transfers). **Balance** breaks down conversions, deliveries, fees and the unexplained amount. Zero unexplained means the arithmetic closes for the assets read.
 
-Use **Copy ticket** or expand **Preview ticket and export data** to export an internal support ticket as **TXT**, **Markdown** or **JSON**, or download a formula-safe **Movements CSV** for spreadsheets. Every target payment lists both the full deposit amount (to locate the deposit) and the FIFO-attributed portion, along with its transaction, operation reference and memo. Nothing is sent automatically; verify the recipient through a trusted support channel.
+Use **Copy ticket** or expand **Preview ticket and export data** to export an internal support ticket as **TXT**, **Markdown** or **JSON**, or download a formula-safe **Movements CSV** for spreadsheets. Every target payment lists both the full deposit amount (to locate the deposit) and the FIFO-attributed portion, along with its transaction, operation reference and memo. JSON uses decimal strings without thousands separators. Review the recipient through a trusted channel before sharing any export.
 
-You can also choose a destination in **Who can act**. Check the public label independently. Copy a request and review it before using a trusted support channel. The amount paid may include funds outside the claim. For example, if only 2 of a 5 XLM deposit were reported, the service should look for 5. In a reference like `12345:2`, the first part is the Horizon operation ID and the second identifies the movement within it. Keep the network, transaction and memo together.
+Select a node or press Enter when it has focus to inspect a specific account. **Who can act** opens all destinations, case download and signing. Press Escape to return to the map. Check the public label independently. Copy a request and review it before using a trusted support channel. The amount paid may include funds outside the claim. For example, if only 2 of a 5 XLM deposit were reported, the service should look for 5. In a reference like `12345:2`, the first part is the Horizon operation ID and the second identifies the movement within it. Keep the network, transaction and memo together.
 
 ## 3. Review a freeze
 
