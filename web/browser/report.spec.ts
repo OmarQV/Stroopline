@@ -15,11 +15,16 @@ for (const [width, height] of [[390, 844], [980, 760], [1440, 900]] as const) {
     const name = 'unverified/stroopline-case-registry'
     await expect(registry.locator('a').first()).toHaveAttribute('href', 'https://testnet.rgstry.xyz/contracts/' + name)
     await expect(registry.getByText('WASM v0.1.0')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/wasms/' + name + '/v/0.1.0')
-    await expect(registry.getByText('Stellar Expert')).toHaveAttribute('href', 'https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC')
+    await expect(registry.getByText('Stellar Expert', { exact: true })).toHaveAttribute('href', 'https://stellar.expert/explorer/testnet/contract/CCSDWH3W3MTCSAKMIP6XRI4RIQTKQCAQM7UGKT5P5YBI2JAI7DZCPTWC')
+    const verified = 'https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM'
+    const builds = registry.locator('.parallel-builds')
+    await expect(builds.getByText('Verified source · Stellar Expert')).toHaveAttribute('href', verified)
+    expect(await registry.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await registry.screenshot({ path: info.outputPath('registry-en.png') })
     await page.locator('#theme').click()
     await page.locator('[data-lang=es]').click()
     await expect(registry).toContainText('Contrato del laboratorio')
+    await expect(builds.getByText('Código verificado · Stellar Expert')).toHaveAttribute('href', verified)
     await expect(registry.getByText('Versión reproducible · SEP-58')).toHaveAttribute('href', 'https://testnet.rgstry.xyz/wasms/unverified/stroopline-case-registry-sep58/v/0.1.0')
     expect(await registry.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await registry.screenshot({ path: info.outputPath('registry-es.png') })
