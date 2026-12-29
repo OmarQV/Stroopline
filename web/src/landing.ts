@@ -42,12 +42,42 @@ try {
   map.replaceChildren(el('p', { className: 'problem' }, messageOf(error)))
 }
 
-/** The last ledger, while someone is looking. Without a connection the line is not there. */
+// Both controls select the search network. The lab always uses disposable testnet funds.
+const network = find<HTMLSelectElement>('#start [name=network]')
+const choices = document.querySelectorAll<HTMLButtonElement>('[data-net]')
+let version = 0
 async function readLedger(): Promise<void> {
   if (document.hidden) return
-  const answer = await fetch('https://horizon.stellar.org/').then((response) => response.json(), () => null) as { history_latest_ledger?: number } | null
-  find('#live').hidden = !answer?.history_latest_ledger
-  if (answer?.history_latest_ledger) find('#ledger').textContent = new Intl.NumberFormat(spoken()).format(answer.history_latest_ledger)
+  const turn = ++version
+  const test = network.value === 'testnet'
+  const label = test ? 'Testnet' : 'Mainnet'
+  const status = find('#live')
+  try {
+    const response = await fetch(test ? 'https://horizon-testnet.stellar.org/' : 'https://horizon.stellar.org/', { signal: AbortSignal.timeout(5500) })
+    const ledger = response.ok && (await response.json()).history_latest_ledger
+    if (!Number.isSafeInteger(ledger)) throw new Error()
+    if (version !== turn) return
+    status.classList.remove('offline')
+    status.textContent = label + ' · ledger ' + new Intl.NumberFormat(spoken()).format(ledger) + ' · ' + new Date().toISOString().slice(11, 19) + ' UTC'
+  } catch {
+    if (version !== turn) return
+    status.classList.add('offline')
+    status.textContent = label + say(' · Horizon unavailable. Retrying…', ' · Horizon sin respuesta. Reintentando…')
+  }
 }
-void readLedger()
-setInterval(readLedger, 6000)
+function choose() {
+  const test = network.value === 'testnet'
+  for (const button of choices) button.ariaPressed = String(button.dataset.net === network.value)
+  find('#testnet-guide').hidden = !test
+  find('#mainnet-guide').hidden = test
+  find('#net-hint').replaceChildren(test ? phrase('Testnet · test assets only', 'Testnet · solo activos de prueba') :
+    phrase('Mainnet · read-only tracing', 'Mainnet · rastreo de solo lectura'))
+  find('#live').textContent = ''
+  void readLedger()
+}
+for (const button of choices) button.onclick = () => { network.value = button.dataset.net!; choose() }
+network.onchange = choose
+addEventListener('language', choose)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) choose() })
+choose()
+setInterval(readLedger, 15000)

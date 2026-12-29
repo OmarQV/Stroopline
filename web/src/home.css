@@ -180,3 +180,26 @@ footer nav a:hover, footer .plain:hover { color: var(--ink); }
   .home > footer { padding: 1.5rem 1.5rem 0; }
   .home #name { width: calc(100% + 3rem); margin-inline: -1.5rem; }
 }
+
+.hero canvas { mask-image: radial-gradient(ellipse 37% 31% at 50% 46%, transparent 25%, #000 108%); }
+#net-hint { margin-top: 0.55rem; }
+.live { font-variant-numeric: tabular-nums; align-items: center; }
+.live:empty::before { visibility: hidden; }
+.live.offline::before { background: var(--error); }
+.modes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 7vw, 7rem); margin-block: 5rem; padding-block: 3rem; border-block: 1px solid var(--edge); }
+.modes h2 { font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.07; letter-spacing: -0.045em; max-width: 15ch; }
+.modes p { font-size: 1rem; color: var(--soft); line-height: 1.55; max-width: 48ch; margin: 0.75rem 0; }
+.switch-net { display: inline-flex; margin: 1rem 0 0.25rem; background: var(--raised); border-radius: 14px; padding: 4px; }
+.switch-net button { min-height: 42px; padding-inline: 1.4rem; }
+.switch-net [aria-pressed=false] { background: none; color: var(--soft); }
+.switch-net [aria-pressed=true] { background: var(--deep); color: var(--ink); box-shadow: 0 1px 5px var(--shade); }
+.access h3 { display: flex; align-items: center; gap: 0.7rem; font-size: 1.25rem; margin: 0 0 0.3rem; }
+.access svg { width: 1.5rem; fill: none; stroke: var(--link); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.access small { color: var(--dot-returned); font-size: 0.82rem; font-weight: 500; }
+.access article + article { border-top: 1px solid var(--edge); margin-top: 1.6rem; padding-top: 1.6rem; }
+.access article + article small, .access a { color: var(--link); }
+.modes-intro .button { min-height: 44px; margin-top: 0.6rem; }
+.modes + .cards { margin-top: 0; }
+@media (max-width: 48rem) {
+  .modes { grid-template-columns: minmax(0, 1fr); margin-block: 2rem; padding-block: 2rem; }
+}

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-es="Stroopline: sigue el dinero robado en Stellar">Stroopline: follow stolen money on Stellar</title>
   <meta name="description" content="See where stolen money is now on Stellar, who can still stop it, and hand them a case they can check themselves.">
+  <meta property="og:title" content="Stroopline · Trace a Stellar incident">
+  <meta property="og:description" content="Follow the payments, check the evidence and prepare a support ticket.">
+  <meta property="og:image" content="https://stroopline.vercel.app/stroopline-dark.png">
+  <meta property="og:image:alt" content="Stroopline">
   <link rel="icon" href="/stroopline-dark.png" type="image/png">
   <!-- The map was the first page for a while. Links to a case that were already shared keep working. -->
   <script>if (location.hash) location.replace('./app.html' + location.hash)</script>
@@ -45,11 +49,12 @@
         <select name="network" aria-label="Network" data-es-aria-label="Red"><option value="mainnet" data-es="Mainnet">Mainnet</option><option value="testnet" data-es="Testnet">Testnet</option></select>
         <button class="go" data-es="Seguir">Follow</button>
       </form>
+      <span id="net-hint" class="small"></span>
       <div class="actions">
         <a class="button big go" href="./lab.html#run" data-es="Pruébalo en vivo">Try it live</a>
         <a class="button big quiet" href="./app.html" data-es="Abrir el mapa">Open the map</a>
       </div>
-      <p id="live" class="live" hidden><span data-es="Leyendo Stellar ahora, ledger">Reading Stellar now, ledger</span> <b id="ledger"></b></p>
+      <p id="live" class="live"></p>
     </section>
 
     <section class="show">
@@ -150,6 +155,39 @@ save_case    check_case      find_case</i></pre>
             </tfoot>
           </table>
           <p><a class="button go" href="./app.html#yieldblox" data-es="Abrir el caso YieldBlox">Open the YieldBlox case</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="modes" aria-labelledby="modes-title">
+      <div class="modes-intro">
+        <h2 id="modes-title" data-es="Elige dónde investigar">Choose where to investigate</h2>
+        <div class="switch-net" role="group" aria-label="Network" data-es-aria-label="Red">
+          <button type="button" data-net="mainnet" aria-pressed="true">Mainnet</button>
+          <button type="button" data-net="testnet" aria-pressed="false">Testnet</button>
+        </div>
+        <div aria-live="polite">
+          <div id="mainnet-guide">
+            <p data-es="Consulta pagos reales, reconstruye la ruta y prepara solicitudes. Solo lectura. Stroopline no mueve ni congela fondos en Mainnet.">Trace real transfers and prepare requests. Read only. Stroopline cannot move or freeze funds on Mainnet.</p>
+            <a class="button go" href="./app.html#aquarius" data-es="Explorar un caso real">Explore a real case</a>
+          </div>
+          <div id="testnet-guide" hidden>
+            <p data-es="Ensaya el robo y la devolución con fondos de prueba. El laboratorio usa un contrato verificado de Soroban y cuentas temporales. La cartera es opcional.">Rehearse a theft and return with test funds. The lab uses a verified Soroban contract and temporary accounts. A wallet is optional.</p>
+            <a class="button go" href="./lab.html" data-es="Ir al laboratorio">Open the lab</a>
+          </div>
+        </div>
+      </div>
+      <div class="access">
+        <article>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg><span data-es="Modo público">Public mode</span></h3>
+          <small data-es="Disponible · sin registro">Available · no sign-up</small>
+          <p data-es="Abre un expediente en tu navegador, comprueba su firma y prepara un ticket. Tú eliges qué archivos compartir.">Open a case in your browser, check its signature and prepare a ticket. You choose which files to share.</p>
+          <a href="./app.html#example" data-es="Ver ejemplo firmado en Testnet →">See a signed Testnet example →</a>
+        </article>
+        <article>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="2"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/></svg><span data-es="Modo empresarial">Enterprise mode</span></h3>
+          <small data-es="En diseño · aún no disponible">Planned · not available yet</small>
+          <p data-es="Queremos que soporte y cumplimiento puedan asignar casos, separar permisos y recibir alertas incluso con el navegador cerrado.">We plan to let support and compliance teams assign cases, manage access and receive alerts even when the browser is closed.</p>
         </article>
       </div>
     </section>
