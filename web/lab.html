@@ -7,29 +7,33 @@
   <link rel="icon" href="/stroopline-dark.png" type="image/png">
   <script>if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/workspace.css">
   <script type="module" src="/src/lab.ts"></script>
 </head>
-<body class="lab">
-  <nav class="rail" aria-label="Stroopline">
-    <a class="name" href="./">Stroopline</a>
-    <a href="./"><i class="icon home-icon"></i><span data-es="Inicio">Home</span></a>
-    <a href="./app.html"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
-    <a href="./lab.html" aria-current="page"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
-    <a href="./app.html#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
-  </nav>
-  <header class="top">
-    <h1 data-es="Simula un robo y recupera fondos en la red de pruebas de Stellar">Simulate a theft and recover funds on Stellar testnet</h1>
-    <div class="tools">
-      <div class="langs" role="group" aria-label="Language / Idioma">
-        <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
+<body class="workspace lab">
+  <div class="dock">
+    <nav class="rail" aria-label="Stroopline">
+      <a class="name" href="./">Stroopline</a>
+      <a href="./"><i class="icon home-icon"></i><span data-es="Inicio">Home</span></a>
+      <a href="./app.html"><i class="icon map-icon"></i><span data-es="Mapa">Map</span></a>
+      <a href="./lab.html" aria-current="page"><i class="icon lab-icon"></i><span data-es="Laboratorio">Live lab</span></a>
+      <a href="./app.html#check"><i class="icon check-icon"></i><span data-es="Comprobar">Check a case</span></a>
+    </nav>
+    <header class="top">
+      <a class="mobile-brand name" href="./">Stroopline</a>
+      <div class="tools">
+        <div class="langs" role="group" aria-label="Language / Idioma">
+          <button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>
+        </div>
+        <button id="theme" class="quiet" type="button" title="Light or dark" data-es-title="Claro u oscuro" aria-label="Light or dark" data-es-aria-label="Claro u oscuro"></button>
+        <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
       </div>
-      <button id="theme" class="quiet" type="button" title="Light or dark" data-es-title="Claro u oscuro" aria-label="Light or dark" data-es-aria-label="Claro u oscuro"></button>
-      <button id="wallet" class="quiet" type="button"><span class="wide" data-es="Conectar">Connect</span> <span data-es="cartera">wallet</span></button>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <main>
     <section class="script">
+      <h1 data-es="Recupera fondos en Testnet">Recover funds on Testnet</h1>
       <div class="actions">
         <button id="run" class="go" type="button" data-es="Pruébalo en vivo">Try it live</button>
         <button id="own" class="quiet" type="button" data-es="Usar mi cartera">Use my own wallet</button>
