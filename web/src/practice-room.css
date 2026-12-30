@@ -1,0 +1,39 @@
+.desk-tools { display:flex; gap:.7rem 1.2rem; align-items:center; flex-wrap:wrap; margin-block:1.15rem; font-size:.92rem; }
+.desk-tools a { font-weight:540; }
+.practice-room .sim-note { padding-left:.95rem; border-left:2px solid var(--accent); font-size:.93rem; max-width:68ch; }
+.desk { margin:1.6rem 0 2rem; padding:clamp(1rem,3vw,2.15rem); border:1px solid var(--line); border-radius:18px; background:var(--card); }
+.desk h3, .proof h3 { margin:.35rem 0 0; font-weight:560; font-size:clamp(1.35rem,2.1vw,2rem); line-height:1.15; letter-spacing:-.036em; }
+.desk .overview { border:0; margin:1.25rem 0 .75rem; padding:.4rem 0; background:transparent; }
+.desk .overview div:first-child { padding-left:0; }
+.desk .overview div:last-child { padding-right:0; }
+.desk .overview strong { font:520 clamp(1.32rem,3vw,2.4rem)/1.2 var(--mono); letter-spacing:-.065em; }
+.desk .desk-tools { margin-bottom:0; gap:.6rem; }
+.desk .desk-tools button:not(.cta) { background:var(--bg); }
+.desk .desk-tools button:is(:hover,[aria-pressed=true]):not(.cta) { border-color:var(--accent); color:var(--accent); }
+.allocation { height:10px; margin:1rem 0; background:var(--accent); border-radius:3px; overflow:hidden; }
+.allocation:before { content:''; display:block; width:var(--portion); height:100%; background:var(--ok); }
+.logbook { padding:0; margin:.65rem 0 1.6rem; }
+.logbook li { border-bottom:1px solid var(--line); padding:.85rem 0; display:flex; align-items:baseline; gap:1.25rem; }
+.logbook time { font:.78rem var(--mono); color:var(--muted); }
+.accepted { color:var(--ok); }
+.rejected { color:#ffab94; }
+[data-theme=light] .rejected { color:#a33318; }
+.proof { display:grid; grid-template-columns:auto 1fr; gap:clamp(.8rem,2vw,1.6rem); border-top:1px solid var(--line); padding:1.55rem 0; }
+.proof b { padding-top:.5rem; }
+.proof h3 { font-size:1.45rem; }
+.proof p { max-width:65ch; margin-bottom:.85rem; }
+.proof .desk-tools { margin:0; font-size:.88rem; }
+@media(prefers-reduced-motion:no-preference) { .allocation:before { transition:width .38s ease; } }
+@media(max-width:600px) {
+  .docs .crumb { white-space: normal; }
+  .practice-room .sample pre { padding: 3rem .8rem .85rem; font-size:.77rem; }
+  .practice-room .desk-tools { gap:.55rem; }
+  .practice-room .desk-tools button { flex:auto; }
+  .practice-room .desk-tools:has(select) select { flex:1 1 100%; }
+  .desk-tools select { width:100%; }
+  .desk .overview div { padding-inline:.45rem; }
+  .desk .overview span { font-size:.73rem; }
+  .desk .desk-tools button { flex:auto; }
+  .desk .cta { width:100%; }
+  .proof .desk-tools a { padding-block:.4rem; }
+}
