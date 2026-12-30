@@ -1,3 +1,5 @@
+import { phone } from './telegram-preview.ts'
+import { spoken } from './lang.ts'
 import { el, find, phrase, svg } from './dom.ts'
 import './channels.css'
 
@@ -23,35 +25,45 @@ function flow() {
       svg('text', { x, y:y+6, fill: color, 'text-anchor':'middle' }, value))
   }
   return windowFrame('Stroopline / TESTUSD', art,
+    el('div',{className:'flow-key'},phrase('Victim','Víctima'),phrase('90% recovered','90% recuperado')),
     line(phrase('Returned','Devuelto'),'900 TESTUSD'), line(phrase('At the exchange','En el exchange'),'100 TESTUSD'))
 }
 function consoleView(api: boolean) {
-  return api ? windowFrame('HTTP API', chip('POST  /v1/verify'),
-    el('code', { className:'cue' }, '{ "file": … }'), line(phrase('Response','Respuesta'), '200 OK'),
-    el('code', { className:'cue' }, '{\n  "hashMatches": true,\n  "signature": "valid",\n  "signedByVictim": true\n}')) :
-    windowFrame('MCP / stdio', chip('~/stroopline'),
-      el('code', { className:'cue' }, '$ node mcp/src/server.ts'),
-      line(phrase('Local agent','Agente local'), 'check_case'),
-      el('p', {className:'cue'}, phrase('Does the signature match the original case?', '¿La firma coincide con el expediente original?')),
-      line(phrase('Victim signature','Firma de la víctima'),phrase('✓ Valid','✓ Válida')))
+  const prompt = (command:string) => el('code',{className:'cue shell-command'},el('b',{},'$ '),command)
+  const result = (key:string,value:string) => el('code',{className:'cue result-row'},
+    el('span',{},'  "' + key + '": '), el('b',{},value))
+  const view = windowFrame(api ? 'API · HTTP' : 'Terminal · zsh',
+    el('div',{className:'workspace-path'},el('span',{},'~/stroopline'),el('span',{},'⑂ main')),
+    ...api ? [
+      prompt('curl -X POST "$API/verify" \\\n  -H "Authorization: Bearer $STROOPLINE_KEY" \\\n  -H "Content-Type: application/json" \\\n  --data-binary @request.json'),
+      el('div',{className:'cue cli-status'},el('b',{},'HTTP 200 OK'), 'application/json'),
+      el('div',{className:'payload'},el('code',{},'{'),result('hashMatches','true,'),
+        result('signature','"valid",'),result('signedByVictim','true'),el('code',{},'}'))
+    ] : [
+      prompt('claude mcp add stroopline -- node mcp/src/server.ts'),
+      el('div',{className:'cue ready'},'● stroopline  ·  stdio  ·  ',phrase('6 tools','6 herramientas')),
+      el('div',{className:'cue agent-query'},el('b',{},'❯ '),phrase('Check the signature on this case.','Comprueba la firma de este caso.')),
+      el('code',{className:'cue'},el('b',{},'↳ '),'stroopline / check_case'),
+      el('div',{className:'cue cli-verdict'},el('b',{},'✓ '),phrase('The victim signed the original file.','La víctima firmó el archivo original.'))
+    ],
+    el('code',{className:'cue'},el('b',{},api ? '$ ' : '❯ '),el('i',{className:'caret'})))
+  view.classList.add('scene-console')
+  return view
 }
-function phone() {
-  return el('div', {className:'scene-phone'},
-    el('div', {className:'phone-contact'}, el('i'), el('strong', {}, 'Stroopline'), 'bot'),
-    el('div', {className:'bubble mine cue'},'🔎 Vigilar'),
-    el('div', {className:'bubble cue'},phrase('Paste your public Testnet address.', 'Pega tu dirección pública de Testnet.')),
-    el('div', {className:'bubble mine cue'}, 'GDY7PW…7QUWL'),
-    el('div', {className:'bubble cue'}, phrase('✓ Monitoring active', '✓ Vigilancia activa')),
-    el('div', {className:'bubble cue paid'},phrase('↙ Payment received · 0.01 XLM', '↙ Pago recibido · 0.01 XLM'),el('small', {}, 'Stellar Testnet · 17:38')),
-    el('div', {className:'phone-input'}, phrase('Message','Mensaje'), el('b',{},'↑')))
+
+function telegramView() {
+  const wrapper = el('div',{className:'device-slot'},phone(spoken()))
+  addEventListener('language',() => wrapper.replaceChildren(phone(spoken())))
+  return wrapper
 }
 function ticket() {
-  return windowFrame('Stroopline / Linear', chip('TESTUSD'),
+  return windowFrame('Stroopline / Linear', el('div',{className:'ticket-meta'},chip('TESTUSD'),phrase('Private draft','Borrador privado')),
     el('h4',{className:'cue'},phrase('Locate the outstanding deposit', 'Localizar el depósito pendiente')),
     line(phrase('Reported','Reportado'), '1,000 TESTUSD'),
     line(phrase('Returned','Devuelto'), '900 TESTUSD'),
     line(phrase('To review','Por revisar'), '100 TESTUSD'),
-    line(phrase('Status','Estado'),phrase('Draft only','Borrador')))
+    el('div',{className:'ticket-progress'},el('i')),
+    line(phrase('Team','Equipo'),phrase('Support','Soporte')))
 }
 
 export function mountChannels() {
@@ -69,9 +81,9 @@ export function mountChannels() {
       link:'./docs.html#mcp', action:phrase('Connect MCP','Conectar MCP'), demo:consoleView(false) },
     { key:'telegram', label:'Telegram', tag:phrase('Private bot','Bot privado'),
       title:phrase('Catch the next payment','Detecta el próximo pago'),
-      copy:phrase('The private operator can watch up to five Testnet accounts. New payments appear in the chat even with the browser closed.',
-        'El operador puede vigilar hasta cinco cuentas de Testnet. Los avisos llegan al chat aunque el navegador esté cerrado.'),
-      link:'./docs.html#telegram', action:phrase('How alerts work','Cómo llegan los avisos'), demo:phone() },
+      copy:phrase('Try the bot buttons. The private chat supports five Testnet accounts.',
+        'Prueba los botones. El chat privado admite cinco cuentas de Testnet.'),
+      link:'./docs.html#telegram', action:phrase('How alerts work','Cómo llegan los avisos'), demo:telegramView() },
     { key:'api', label:'API', tag:phrase('Enterprise pilot','Piloto empresarial'),
       title:phrase('Check the evidence','Comprueba la evidencia'),
       copy:phrase('Check the signature through the API before saving a case. Only members of your workspace can access the saved file.',
