@@ -9,13 +9,92 @@
 
 [Open Stroopline](https://stroopline.vercel.app/) · [Run the testnet lab](https://stroopline.vercel.app/lab.html) · [Judge guide](docs/judges.md) · [Operator guide](docs/incident.md) · [Limits](docs/limits.md)
 
-**Start with the [evidence center](https://stroopline.vercel.app/docs.html#proofs).** Check the signed snapshot, the separate return transaction and the source of the active contract. In [Report](https://stroopline.vercel.app/app.html#yieldblox), compare the amounts accounted for with actual repayments. Simulate an account restriction and review the other balances it could affect. Export a separate identifier-free summary as PDF or text.
+Wallet support teams start with a transaction hash. An exchange needs the exact deposit, operation and memo. An issuer needs to see how much of a balance falls outside the claim. Stroopline puts these details in a case each party can check independently.
 
-When a customer reports a theft, a wallet's support team has a transaction hash. An exchange needs the specific deposit, operation and memo. An issuer needs to know which balance is affected and how much of it is outside the report. Stroopline connects those steps in a case both teams can check independently.
+## Start here for judges
 
-Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) in December 2026. Mainnet access is read-only. The [Soroban registry](docs/testnet.md) runs on testnet.
+**[Evaluate Stroopline](https://stroopline.vercel.app/docs.html#proofs)** · Allow about three minutes. No account, wallet or installation required. Mark each result yourself in the checklist.
 
-On the [map](https://stroopline.vercel.app/app.html), choose **Trace** to paste a hash. Select any account for its details or open **Who can act** to review the destinations, download the case or sign it. The [testnet lab](https://stroopline.vercel.app/lab.html) links directly to the opening, freeze confirmation, rejected payment and return.
+| Check | Action | Expected evidence |
+|---|---|---|
+| 1. Recovery | Open the [signed case](https://stroopline.vercel.app/app.html#example) and compare **Report** with the [Testnet payment](https://stellar.expert/explorer/testnet/tx/4c4de75bf5f5e4e9cba853bf038c0360034cdef1b3173d456326549beeac80e0). | The original covers 1,000 TESTUSD. A later payment returns 900. The simulated exchange received the remaining 100. |
+| 2. Integrity | In the [local API exercise](https://stroopline.vercel.app/docs.html#playground), choose **Change one stroop**, then **Restore original**. | The altered copy fails both the hash and signature checks. The original passes both. |
+| 3. Source | Open the [Stellar Expert record](https://api.stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM). | Look for `validation.status` = `verified`, repository `OmarQV/Stroopline` and commit [510dcbb](https://github.com/OmarQV/Stroopline/commit/510dcbbbdedbc08a578b3eac704974d0efdbb6be). |
+
+If Testnet resets or a lookup fails, the [saved result](https://stroopline.vercel.app/example.html) describes the earlier run. Leave the live check unmarked. To investigate a real incident, open [YieldBlox](https://stroopline.vercel.app/app.html#yieldblox) and compare amounts **accounted for** with repayments in **Report**. See the [independent checks](docs/judges.md#independent-checklist).
+
+Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) in December 2026.
+
+## How to run
+
+Use Node.js **22.18 or newer** and npm. If you already have the repository, start at `npm ci` in its root. The demo sends **Testnet transactions** using disposable accounts. It requires internet access and no credentials.
+
+```bash
+git clone https://github.com/OmarQV/Stroopline.git
+cd Stroopline
+npm ci
+npm run demo
+```
+
+Expect ten steps, including a rejected spend after the freeze, a 900 TESTUSD return and a closed case. The CLI saves a signed `.case.json` and a `.recovery.json` with the receipt in the current directory. Keep these files private. If the network is unavailable, after installation use `npm run trace yieldblox` for a saved Mainnet trace. Check for eight accounts and zero unexplained stroops within coverage.
+
+- **Web** — `npm run web` starts Vite. Open the local URL it prints, normally [localhost:5173](http://localhost:5173/).
+- **Local checks** — run `npm run typecheck`, `npm test`, `npm run web:build`, then `npm run test:web`. See [browser prerequisites, live opt-in and Rust checks](AGENTS.md).
+- **CLI** — [save, check and watch a case](#reproduce-a-case).
+
+### Environment variables
+
+| Where | Names | Required for |
+|---|---|---|
+| Public website, CLI demo, local MCP, saved examples | None | No `.env` or personal wallet needed. |
+| Playwright, optional | `BROWSER_CHANNEL`, `LIVE_TESTNET` | Override the browser channel or set `LIVE_TESTNET=1` to include a fresh Testnet run. |
+| [Enterprise API client](docs/enterprise.md) | `STROOPLINE_KEY` | Server-side example requests for an authorized workspace. |
+| Supabase Edge Functions | `SUPABASE_URL`, `SUPABASE_SECRET_KEYS` or fallback `SUPABASE_SERVICE_ROLE_KEY` | Hosted functions use the project URL and one privileged key source. |
+| [Signed delivery](docs/enterprise.md) | `HOOK_URL_<ORG>`, `HOOK_SECRET_<ORG>` | Optional approved receiver per organization. Replace hyphens in its uppercase UUID with underscores. |
+| [Telegram pilot](docs/telegram.md) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Private operator bot on Supabase. |
+| [Zendesk CLI](docs/tickets.md) | `ZENDESK_SUBDOMAIN`, `ZENDESK_EMAIL`, `ZENDESK_API_TOKEN` | Preview needs the subdomain only. A real send also requires authorized credentials and explicit confirmation. |
+
+Keep private credentials in the operator's secret manager or function secrets. Never put them in Vite, browser storage, fixtures or Git.
+
+## Live, simulated & planned
+
+| Status | Available today | Boundary |
+|---|---|---|
+| Live · public | Mainnet reads, Testnet lab, local file verification and [six MCP tools](mcp/README.md) | Mainnet is read-only. The lab uses real Testnet transactions with scripted roles and a simulated exchange. |
+| Saved | [Three incidents](#three-real-cases) and a [signed recovery file](web/public/lab.recovery.json) | Historical observations. Check current balances and later payments separately. |
+| Private pilot | Team API, case storage, scoped access, signed webhooks and a separate Telegram monitor | Requires authorization. Telegram covers up to five Testnet accounts in one operator chat. |
+| Local simulations | Workspace, API playground, webhook simulator, restriction impact and illustrated channel previews | No delivery, account restriction or external ticket creation. |
+| Pending | External issuer validation, security audit and an authorized live ticket trial | Linear opens a draft. Zendesk delivery has been tested with a substitute receiver only. The registry is Testnet-only. |
+
+## Architecture
+
+[Explore the interactive diagram](https://stroopline.vercel.app/docs.html#architecture). The public engine follows payments in arrival order (FIFO) and prepares a report. On Testnet the registry records a claim and checks the issuer's freeze. A later receipt is checked against the ledger independently.
+
+```mermaid
+flowchart TD
+    A["Mainnet reads or saved snapshot"] --> B["FIFO tracing and reconciliation"]
+    B --> C["Case file and support report"]
+    D["Testnet lab"] --> E["Signed case"]
+    E --> F["Soroban registry"]
+    F -->|checks freeze| G["Stellar Asset Contract"]
+    E --> H["Recovery bundle"]
+    I["Later Testnet payment"] -->|reference| H
+    H --> J["Verify signature and look up payment"]
+    C -. optional handoff .-> K["Authorized team API"]
+    K --> L["Supabase and approved webhooks"]
+```
+
+## Stellar integration
+
+| Component | Stroopline uses it to | Inspect |
+|---|---|---|
+| Horizon | Read transfers, operation IDs, memos and balances | [Source adapter](engine/src/source.ts) · [payment example](https://stellar.expert/explorer/testnet/tx/4c4de75bf5f5e4e9cba853bf038c0360034cdef1b3173d456326549beeac80e0) |
+| Stellar RPC and CAP-77 | Read restrictions and draft validator settings for review | [SLP-0006 and SLP-0008 comparison tests](engine/test/proposal.test.ts) |
+| SEP-53 | Check a reporter's signed message over the case hash | [Verification](engine/src/verify.ts) · [wallet example](docs/testnet.md#signed-with-a-wallet) |
+| Soroban and the Stellar Asset Contract | Ask the asset about authorization and balance in `confirm_freeze` | [Contract source](contracts/case-registry/src/lib.rs) · [Testnet transactions](docs/testnet.md) |
+| Stellar Expert, Stellar Registry and SEP-58 | Compare deployed code with source and reproduce a separate build | [Verification records and scope](docs/registry.md) |
+
+**Active Testnet registry** · `CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM`. Build verification establishes provenance. A security audit is still pending.
 
 ### Inspect the testnet contracts
 
@@ -55,23 +134,7 @@ The API accepts confirmed member sessions and revocable, scoped server keys. Tes
 
 **Hand off a case.** Copy an internal **support ticket** or download TXT, Markdown, JSON, formula-safe **Movements CSV**, PDF or offline HTML for human review. Keep the original `.case.json` for verification and signing. To transfer the investigation to another device, download the **Recovery bundle** and open its `.recovery.json` in [Check a case](https://stroopline.vercel.app/app.html#check). The second browser checks the payment references against the network. A human must still establish their purpose.
 
-## How to run
-
-Use Node.js 22.18 or newer. No environment variables, private keys or account setup are required. Once dependencies are installed, **`npm run demo`** starts the full testnet demonstration. The saved examples and tests work offline after installation.
-
-```bash
-npm ci
-npm run demo
-```
-
-For local development and offline checks after installation, run
-
-```bash
-npm run typecheck
-npm test
-npm run web:build
-npm run web
-```
+## Command-line workflows
 
 ### Reproduce a case
 
