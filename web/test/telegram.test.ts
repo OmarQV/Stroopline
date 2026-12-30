@@ -20,11 +20,11 @@ test('Vigilar asks for a public address with native ForceReply, then accepts a p
   assert.equal(replyMarkup((await command(state, message('/cancelar'), id))!), keyboard)
   const answer = await command(state, message('  ' + address + '\n'), id, read)
   assert.equal(replyMarkup(answer!), keyboard)
-  assert.deepEqual(state, { address, cursor: '81', paused: false })
-  for (const input of ['🔎 Vigilar', address, 'G' + 'B'.repeat(55)]) {
+  assert.deepEqual(state, { watches: [{ address, cursor: '81', paused: false }] })
+  for (const input of ['🔎 Vigilar', address]) {
     await command(state, message(input), id, async () => assert.fail())
-    assert.equal(state.cursor, '81')
-    assert.equal(state.address, address)
+    assert.equal(state.watches?.[0]?.cursor, '81')
+    assert.equal(state.watches?.[0]?.address, address)
   }
 })
 
@@ -41,7 +41,7 @@ test('pasting a secret, unknown account or empty history leaves no watch', async
 
 test('payment alert shows direction, exact amount and Testnet explorer link', async () => {
   for (const incoming of [true, false]) {
-    const state = { address, cursor: '81' }
+    const state: State = { address, cursor: '81' }
     const row = { ...payment(82), amount: incoming ? '0.0100000' : '900.0000000',
       asset_type: incoming ? 'native' : 'credit_alphanum12', asset_code: 'TESTUSD',
       from: incoming ? 'other' : address, to: incoming ? address : 'other' }
@@ -49,7 +49,7 @@ test('payment alert shows direction, exact amount and Testnet explorer link', as
     await monitor(state, async msg => { text = msg }, async () => [row])
     assert.ok(text.includes(incoming ? 'Pago recibido · 0.01 XLM' : 'Pago enviado · 900 TESTUSD'))
     assert.ok(text.endsWith('https://stellar.expert/explorer/testnet/tx/' + row.transaction_hash))
-    assert.equal(state.cursor, '82')
+    assert.equal(state.watches?.[0]?.cursor, '82')
   }
 })
 
@@ -69,9 +69,9 @@ test('Telegram does not echo secrets, inspect private keys or overwrite an activ
   assert.ok(!result!.includes(secret))
   assert.deepEqual(state, {})
   await command(state, message('/vigilar ' + address), id, read)
-  assert.equal(state.cursor, '81')
+  assert.equal(state.watches?.[0]?.cursor, '81')
   await command(state, message('/vigilar G' + 'B'.repeat(55)), id, read)
-  assert.equal(state.address, address)
+  assert.equal(state.watches?.[0]?.address, address)
 })
 
 test('Telegram pauses and resumes, ignores old payments, and checkpoints only after delivery', async () => {
@@ -81,13 +81,13 @@ test('Telegram pauses and resumes, ignores old payments, and checkpoints only af
   await command(state, message('/reanudar'), id)
   const rows = async () => [payment(81), payment(82)]
   await assert.rejects(monitor(state, async () => { throw new Error('offline') }, rows))
-  assert.equal(state.cursor, '81')
+  assert.equal(state.watches?.[0]?.cursor, '81')
   const sent: string[] = []
   await monitor(state, async text => sent.push(text), rows)
   await monitor(state, async text => sent.push(text), rows)
   assert.equal(sent.length, 1)
   assert.ok(!sent[0]!.includes(address))
-  assert.equal(state.cursor, '82')
+  assert.equal(state.watches?.[0]?.cursor, '82')
   await command(state, message('/quitar'), id)
   assert.deepEqual(state, {})
 })
@@ -128,4 +128,46 @@ test('only a unique recent private pairing request can receive its own ID', asyn
   updates[3]!.message.text = '123456'
   assert.equal(await pair(api, '123456', id), 'no_unique_match')
   assert.deepEqual(recipients, ['16'])
+})
+
+test('Telegram upgrades an old watch, keeps cursors independent and targets one account per control', async () => {
+  const state: State = { address, cursor: '79', paused: true, offset: 700 }
+  const second = 'G' + 'B'.repeat(55)
+  const run = (input: string) => command(state, message(input), id, read)
+  await run(second)
+  assert.equal(state.offset, 700)
+  assert.deepEqual(state.watches?.[0], { address, cursor: '79', paused: true })
+  assert.match((await run('/estado'))!, /2\/5/)
+  const pick = async (verb: string, index: number) => {
+    const buttons = replyMarkup((await run(verb))!, state)
+    assert.ok('keyboard' in buttons && buttons.keyboard)
+    return buttons.keyboard[index]![0]!
+  }
+  await run(await pick('▶️ Reanudar', 0))
+  const saves: string[] = []
+  await assert.rejects(monitor(state, async () => {}, async a => {
+    if (a === address) throw Error('offline')
+    return [payment(99)]
+  }, async () => { saves.push(state.watches![1]!.cursor) }))
+  assert.deepEqual(saves, ['99'])
+  assert.equal(state.watches?.[0]?.cursor, '79')
+  await run(await pick('/pausar', 1))
+  assert.equal(state.watches?.[1]?.paused, true)
+  const remove = await pick('/quitar', 1)
+  await run(remove)
+  await run(remove)
+  assert.deepEqual(state.watches, [{ address, cursor: '79', paused: false }])
+})
+
+test('Telegram rejects duplicates and overflow, and disambiguates matching short labels', async () => {
+  const state: State = {}
+  const run = (input: string) => command(state, message(input), id, read)
+  for (const ch of 'ABCDE') await run(address.slice(0, 18) + ch + address.slice(19))
+  assert.match((await run(address))!, /registrada/)
+  assert.match((await run('G' + 'Z'.repeat(55)))!, /5 cuentas/)
+  assert.equal(state.watches?.length, 5)
+  const menu = replyMarkup((await run('/quitar'))!, state)
+  assert.ok(menu.keyboard?.[0]?.[0]?.includes(address))
+  await run('🗑 Quitar · GAAAAA…AAAAA')
+  assert.equal(state.watches?.length, 5)
 })

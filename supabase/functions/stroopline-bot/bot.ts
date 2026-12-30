@@ -1,6 +1,10 @@
-// One private Telegram conversation, one public Stellar Testnet account.
+// One private Telegram conversation, up to five public Stellar Testnet accounts.
 // No seeds, transaction submission, memos or wallet access.
+export type Watch = { address: string; cursor: string; paused: boolean }
+const capacity = 5
 export interface State {
+  watches?: Watch[]
+  // Upgrade the old single-account row on its next successful poll.
   offset?: number
   address?: string
   cursor?: string
@@ -23,9 +27,36 @@ export const keyboard = {
   keyboard: [['🔎 Vigilar', '📊 Estado'], ['⏸ Pausar', '▶️ Reanudar'], ['🧪 Prueba', '🗑 Quitar']],
   resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Pega una dirección G… o elige una opción',
 }
-export const replyMarkup = (text: string) => text === prompt || text.endsWith(retry)
-  ? { force_reply: true, input_field_placeholder: 'Pega aquí tu dirección pública G…' }
-  : keyboard
+function accounts(state: State): Watch[] {
+  if (!state.watches && state.address && state.cursor) {
+    state.watches = [{ address: state.address, cursor: state.cursor, paused: !!state.paused }]
+    delete state.address
+    delete state.cursor
+    delete state.paused
+  }
+  return state.watches ?? []
+}
+
+const controls = [
+  ['/pausar', '⏸ Pausar'], ['/reanudar', '▶️ Reanudar'], ['/quitar', '🗑 Quitar'],
+] as const
+const pick = 'Elige la cuenta para '
+const label = (watch: Watch, all: Watch[]) => all.some(other =>
+  other.address !== watch.address && short(other.address) === short(watch.address))
+  ? watch.address : short(watch.address)
+
+export function replyMarkup(text: string, state: State = {}) {
+  if (text === prompt || text.endsWith(retry)) {
+    return { force_reply: true, input_field_placeholder: 'Pega aquí tu dirección pública G…' }
+  }
+  const action = controls.find(([, name]) => text === pick + name)
+  if (action) {
+    const all = accounts(state)
+    return { keyboard: [...all.map(w => [action[1] + ' · ' + label(w, all)]), ['↩ Menú']],
+      resize_keyboard: true, one_time_keyboard: true, input_field_placeholder: 'Elige una cuenta' }
+  }
+  return keyboard
+}
 
 export function config(token: string | undefined, id: string | undefined) {
   if (!token || !/^\d{5,15}:[\w-]{25,100}$/.test(token) || !id || !/^[1-9]\d{0,15}$/.test(id) || !Number.isSafeInteger(Number(id))) {
@@ -110,50 +141,73 @@ export async function command(state: State, update: Update, id: string, read: Re
   const input = m.text.trim()
   if (/^\/(?:vincular|start)\s/i.test(input) || /^\d+$/.test(input)) return
   const [verb, arg, extra] = input.split(/\s+/)
-  if (input === '/cancelar') return 'Volviste al menú. La vigilancia sigue sin cambios.'
-  if (input === '🔎 Vigilar' || /^\/vigilar(?:@strooplinebot)?$/i.test(input)) {
-    if (!state.address) return prompt
-    return '📍 ' + short(state.address) + ' · Testnet' +
-      (state.paused ? ' · En pausa. Pulsa ▶️ Reanudar.' : ' · Vigilancia activa.') +
-      '\nPara cambiar de cuenta, pulsa 🗑 Quitar y luego 🔎 Vigilar.'
-  }
-  if (input === '/start' || input === '/help') return '🟢 Stroopline  ·  Stellar Testnet\n\nRecibe avisos de pagos en este chat aunque cierres la web.\n\n' + guide
+  const all = accounts(state)
+  const full = 'Ya vigilas 5 cuentas. Pulsa 🗑 Quitar y elige una para liberar espacio.'
+  if (input === '/cancelar' || input === '↩ Menú') return 'Volviste al menú. La vigilancia sigue sin cambios.'
+  if (input === '🔎 Vigilar' || /^\/vigilar(?:@strooplinebot)?$/i.test(input)) return all.length >= capacity ? full : prompt
+  if (input === '/start' || input === '/help') return '🟢 Stroopline  ·  Stellar Testnet\n\nVigila hasta 5 cuentas aunque cierres la web.\n\n' + guide
   if (input === '/prueba' || input === '🧪 Prueba') return '✅ Stroopline conectado.\n\n🧪 Prueba privada · Stellar Testnet\nLa conexión funciona. No se movieron fondos.'
-  if (input === '/estado' || input === '📊 Estado') return state.address ?
-    'Testnet · ' + short(state.address) + (state.paused ? ' · En pausa' : ' · Vigilancia de pagos activa') : '⚪ Sin cuentas vigiladas.\n\n' + guide
-  if (input === '/quitar' || input === '🗑 Quitar') {
-    delete state.address
-    delete state.cursor
-    delete state.paused
-    return 'Se ha quitado la cuenta de esta vigilancia.'
-  }
-  if (['/pausar', '/reanudar', '⏸ Pausar', '▶️ Reanudar'].includes(input)) {
-    if (!state.address) return guide
-    state.paused = input === '/pausar' || input === '⏸ Pausar'
-    return state.paused ? 'Avisos en pausa.' : 'Vigilancia reanudada. Revisaré también los pagos durante la pausa.'
+  if (input === '/estado' || input === '📊 Estado') return all.length ?
+    '📊 Stellar Testnet · ' + all.length + '/' + capacity + '\n\n' +
+    all.map(w => (w.paused ? '⏸ En pausa' : '🟢 Activa') + ' · ' + label(w, all)).join('\n') : '⚪ Sin cuentas vigiladas.\n\n' + guide
+  for (const [cmd, name] of controls) {
+    if (input !== cmd && input !== name && !input.startsWith(name + ' · ')) continue
+    if (!all.length) return guide
+    const selected = input.startsWith(name + ' · ')
+    if (!selected && all.length > 1) return pick + name
+    const watch = selected ? all.find(w => input === name + ' · ' + label(w, all)) : all[0]
+    if (!watch) return 'La lista cambió. Consulta 📊 Estado y vuelve a elegir.'
+    const account = label(watch, all)
+    if (cmd === '/quitar') {
+      state.watches = all.filter(w => w !== watch)
+      if (!state.watches.length) delete state.watches
+      return 'Se quitó ' + account + ' de la vigilancia.'
+    }
+    watch.paused = cmd === '/pausar'
+    return account + (watch.paused ? ' · Avisos en pausa.' : ' · Vigilancia reanudada. Revisaré también los pagos durante la pausa.')
   }
   const address = /^\/vigilar(?:@strooplinebot)?$/i.test(verb!) ? arg : input
   if (!address || extra || !/^G[A-Z2-7]{55}$/.test(address)) {
     return /^(?:\/vigilar|[GS])/i.test(input) ? retry : guide
   }
-  if (state.address && state.address !== address) return 'Ya vigilas otra cuenta. Usa /quitar antes de cambiarla.'
-  if (state.address === address) return 'Esta cuenta ya está registrada. Consulta /estado.'
+  if (all.some(w => w.address === address)) return 'Esta cuenta ya está registrada. Consulta 📊 Estado.'
+  if (all.length >= capacity) return full
   try {
     const latest = await read(address)
     if (!latest.length) return 'Esta cuenta aún no tiene movimientos en Testnet. Actívala con Friendbot y vuelve a intentarlo.\n\n' + retry
-    state.cursor = latest[0]!.paging_token
-    state.address = address
-    state.paused = false
-    return '🟢 Vigilancia activa · Stellar Testnet\n' + short(address) + '\n\nTe avisaré aquí cuando entre o salga un pago nuevo. Puedes cerrar Telegram.'
+    const added = { address, cursor: latest[0]!.paging_token, paused: false }
+    state.watches = [...all, added]
+    return '🟢 Vigilancia activa · Stellar Testnet\n' + label(added, state.watches) + '\n\nTe avisaré aquí cuando entre o salga un pago nuevo. Puedes cerrar Telegram.'
   } catch {
     return 'No pude confirmar la cuenta en Testnet. Comprueba la red o vuelve a intentarlo en un momento.\n\n' + retry
   }
 }
 
-export async function monitor(state: State, send: (text: string) => Promise<unknown>, read: Read = payments) {
-  if (!state.address || !state.cursor || state.paused) return
-  const rows = await read(state.address, state.cursor)
-  const fresh = rows.filter(p => BigInt(p.paging_token) > BigInt(state.cursor!))
+export async function monitor(state: State, send: (text: string) => Promise<unknown>, read: Read = payments,
+  checkpoint: () => Promise<void> = async () => {}) {
+  const all = accounts(state)
+  const active = all.filter(w => !w.paused)
+  const results = await Promise.allSettled(active.map(w => read(w.address, w.cursor)))
+  let failed = false
+  for (const [i, result] of results.entries()) {
+    if (result.status === 'rejected') { failed = true; continue }
+    const watch = active[i]!
+    const next = notice(watch, result.value, label(watch, all))
+    if (!next) continue
+    try {
+      await send(next.text)
+    } catch {
+      failed = true
+      continue
+    }
+    watch.cursor = next.cursor
+    await checkpoint()
+  }
+  if (failed) throw new Error('Some Testnet watches could not be processed')
+}
+
+function notice(state: Watch, rows: Payment[], account: string) {
+  const fresh = rows.filter(p => BigInt(p.paging_token) > BigInt(state.cursor))
   if (!fresh.length) return
   const last = fresh.at(-1)!
   const incoming = fresh.filter(p => p.to === state.address).length
@@ -166,8 +220,8 @@ export async function monitor(state: State, send: (text: string) => Promise<unkn
     ? (incoming ? '↙ Pago recibido' : '↗ Pago enviado') + ' · ' + amount
     : fresh.length === 1 ? '🔔 Nuevo movimiento' :
       '🔔 ' + fresh.length + ' movimientos\n↙ Entradas ' + incoming + '   ↗ Salidas ' + outgoing
-  await send(summary + '\nStellar Testnet · ' + short(state.address) +
+  const text = summary + '\nStellar Testnet · ' + account +
     '\n\nVer ' + (fresh.length === 1 ? 'la transacción' : 'la última transacción') +
-    '\nhttps://stellar.expert/explorer/testnet/tx/' + last.transaction_hash)
-  state.cursor = last.paging_token
+    '\nhttps://stellar.expert/explorer/testnet/tx/' + last.transaction_hash
+  return { text, cursor: last.paging_token }
 }
