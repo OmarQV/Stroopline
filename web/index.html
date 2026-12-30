@@ -11,7 +11,7 @@
   <meta property="og:image:alt" content="Stroopline">
   <link rel="icon" href="/stroopline-dark.png" type="image/png">
   <!-- The map was the first page for a while. Links to a case that were already shared keep working. -->
-  <script>if (location.hash && location.hash !== '#plans') location.replace('./app.html' + location.hash)</script>
+  <script>if (location.hash && !['#plans', '#channels'].includes(location.hash)) location.replace('./app.html' + location.hash)</script>
   <script>if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
   <link rel="stylesheet" href="/src/style.css">
   <link rel="stylesheet" href="/src/home.css">
@@ -204,14 +204,14 @@ save_case    check_case      find_case</i></pre>
       </div>
       <div id="plans" class="access">
         <article>
-          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg><span data-es="Modo público">Public mode</span></h3>
+          <h3><img class="mode-mark" src="/src/icons/mode-public.svg" alt="" width="48" height="48"><span data-es="Modo público">Public mode</span></h3>
           <small data-es="Activo">Available</small>
           <p data-es="Verifica firmas y prepara tickets desde tu navegador, sin crear una cuenta. Tú decides qué compartir.">Check signatures and prepare tickets in your browser without an account. You choose what to share.</p>
           <ul><li data-es="Rastreo de Mainnet en solo lectura">Mainnet tracing in read-only mode</li><li data-es="Laboratorio Testnet y ejemplo firmado">Live Testnet lab and signed example</li><li data-es="Informes PDF, CSV y borradores de tickets">PDF reports, CSV and ticket drafts</li></ul>
           <a href="./app.html#example" data-es="Ver ejemplo firmado en Testnet →">See a signed Testnet example →</a>
         </article>
         <article>
-          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="2"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/></svg><span data-es="Modo empresarial">Enterprise mode</span></h3>
+          <h3><img class="mode-mark" src="/src/icons/mode-enterprise.svg" alt="" width="48" height="48"><span data-es="Modo empresarial">Enterprise mode</span></h3>
           <small data-es="Piloto privado">Private pilot</small>
           <p data-es="Comparte expedientes con tu equipo y conecta tu sistema de soporte a través de la API. Acceso por invitación.">Share cases with your team and connect your support system through the API. Access by invitation.</p>
           <ul><li data-es="Expedientes privados y recibos de pagos">Private case records and payment receipts</li><li data-es="Roles, claves revocables y auditoría">Access roles, revocable keys and audit log</li><li data-es="Vigilancia en Testnet y webhooks firmados">Testnet watches and signed webhooks</li></ul>
@@ -220,7 +220,16 @@ save_case    check_case      find_case</i></pre>
       </div>
     </section>
 
-    <div class="guide-link"><a href="./docs.html" data-es="Ver las guías de la API, MCP, Telegram y tickets →">Explore the API, MCP, Telegram and ticket guides →</a></div>
+    <section id="channels" aria-labelledby="channel-heading">
+      <div class="channel-stage">
+        <header>
+          <h2 id="channel-heading" data-es="Del rastro a la respuesta">From trace to response</h2>
+          <a href="./docs.html" data-es="Todas las guías ↗">All guides ↗</a>
+        </header>
+        <div class="channel-pages"></div>
+        <div class="channel-picker" role="group" aria-label="Choose a demo" data-es-aria-label="Elegir demostración"></div>
+      </div>
+    </section>
 
     <section class="cards">
       <article class="card two">
@@ -245,11 +254,14 @@ save_case    check_case      find_case</i></pre>
       <a class="name" href="./">Stroopline</a>
       <p data-es="Código abierto, con licencia MIT. Hecho para Stellar Hacks: Full Orbit.">Open source, under the MIT license. Built for Stellar Hacks: Full Orbit.</p>
       <button id="still" class="plain" type="button"></button>
+      <a class="contact" href="https://github.com/OmarQV" target="_blank" rel="noopener noreferrer"><span data-es="Contacto">Contact</span> · @OmarQV ↗</a>
     </div>
     <nav aria-label="More" data-es-aria-label="Más">
       <a href="./app.html" data-es="Mapa">Map</a>
       <a href="./lab.html" data-es="Laboratorio">Live lab</a>
       <a href="./app.html#check" data-es="Comprobar un caso">Check a case</a>
+      <a href="#channels" data-es="Recorrido interactivo">Interactive tour</a>
+      <a href="./docs.html" data-es="Guías de integración">Integration guides</a>
       <a href="https://github.com/OmarQV/Stroopline" data-es="Código">Code</a>
       <a href="https://github.com/OmarQV/Stroopline/blob/main/docs/judges.md" data-es="Guía para el jurado">Guide for judges</a>
       <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail" data-es="El hackathon">The hackathon</a>

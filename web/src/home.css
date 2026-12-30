@@ -255,7 +255,11 @@ footer nav a:hover, footer .plain:hover { color: var(--ink); }
 .access li::before { content:"✓";color:var(--tone);font-weight:700 }
 .access article a { display:block;width:100%;padding:.85rem; border:1px solid color-mix(in srgb,var(--tone) 27%,transparent); background:color-mix(in srgb,var(--tone) 9%,transparent); border-radius:12px; color:var(--tone); text-decoration:none;text-align:center;font-size:.93rem;font-weight:550;align-self:end }
 .access article a:hover { background:color-mix(in srgb,var(--tone) 17%,transparent) }
-.guide-link {text-align:center;margin:0 auto 4rem;font-size:.9rem}
+.access .mode-mark { width:clamp(2.55rem,4vw,3.3rem); height:auto; filter:drop-shadow(0 .3rem .65rem color-mix(in srgb,var(--tone) 26%, transparent)) }
+.access article { position:relative; overflow:hidden }
+.access article::before { content:''; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg,transparent,var(--tone),transparent); opacity:.64 }
+.access article:hover .mode-mark { transform:translateY(-2px) rotate(-6deg) }
+.mode-mark { transition:transform .45s cubic-bezier(.2,.77,.24,1) }
 @media (min-width:56.01rem) {
   .access { grid-template-rows:auto auto auto auto; row-gap:.7rem }
   .access article { display:grid; grid-row:span 4; grid-template-rows:subgrid; grid-template-columns:1fr auto; align-items:center }

@@ -10,6 +10,9 @@ import { onSearch } from './shell.ts'
 import { code, nameOf, STATE_OF, tidy, who } from './words.ts'
 import { evidence } from './evidence.ts'
 import './story.ts'
+import { mountChannels } from './channels.ts'
+
+mountChannels()
 
 onSearch((address) => location.assign(`./app.html#${address}`))
 
@@ -21,6 +24,8 @@ void document.fonts.load("700 100px 'Geist Variable'", 'A').then(() => nameInDot
 
 const pause = find('#still')
 const write = () => {
+  document.body.classList.toggle('quiet-motion', isStill())
+  dispatchEvent(new Event('channel-motion'))
   find('.network-showcase').classList.toggle('still', isStill())
   pause.replaceChildren(isStill() ? phrase('Move the backgrounds', 'Mover los fondos') : phrase('Stop the backgrounds', 'Detener los fondos'))
 }

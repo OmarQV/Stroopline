@@ -1,0 +1,91 @@
+#channels { --accent:var(--link); margin-block:clamp(3rem,7vw,7rem); scroll-margin-top:5rem }
+#channels:is([data-scene=telegram],[data-scene=api]) { --accent:light-dark(#1466b4,#72caff) }
+#channels[data-scene=mcp] { --accent:var(--dot-returned) }
+#channels[data-scene=tickets] { --accent:var(--dot-service) }
+.channel-stage { display:grid; grid-template-rows:auto 1fr auto; gap:1.5rem }
+#channels.pinned { height:310svh }
+.pinned .channel-stage { position:sticky; top:4.25rem; height:calc(100svh - 4.25rem); padding-block:clamp(1rem,3vh,3rem) }
+.channel-stage header, .window-title, .scene-window .row { display:flex; align-items:center; justify-content:space-between; gap:.65rem }
+.channel-stage header { padding-bottom:1rem; border-bottom:1px solid var(--edge); flex-wrap:wrap }
+.home #channel-heading { font-size:clamp(1.95rem,4vw,3.55rem); letter-spacing:-.057em; line-height:1.08; margin:0 }
+.channel-stage header a { color:var(--soft); font-size:.9rem; text-decoration:none }
+.channel-stage header a:hover { color:var(--link) }
+.channel-pages { align-self:center; min-width:0 }
+.channel-slide:not([hidden]) { display:grid; grid-template-columns:minmax(0, .88fr) minmax(0,1.35fr); gap:4%; align-items:center }
+.channel-intro small,.scene-label { color:var(--accent); font:500 .76rem var(--mono); letter-spacing:.045em; text-transform:uppercase }
+.channel-intro h3 { font-size:clamp(2.2rem,3.6vw,3.35rem); letter-spacing:-.052em; line-height:1.04; margin:1rem 0; text-wrap:balance }
+.channel-intro p { color:var(--soft); font-size:clamp(.96rem,1.25vw,1.09rem); line-height:1.6; max-width:36ch; margin-block:0 1.6rem }
+.channel-intro .button { border-radius:14px; min-height:45px; padding-inline:1.25rem; color:var(--deep); background:var(--accent) }
+.channel-picker { display:grid;grid-template-columns:repeat(5,1fr); gap:.65rem }
+.channel-picker button { display:grid; gap:.65rem; justify-items:start; justify-content:stretch; background:none; color:var(--soft); border:0; padding:.45rem 0; font-size:.9rem; border-radius:3px }
+.channel-picker button::before { content:''; height:3px; width:100%; background:var(--edge); border-radius:4px; transition:background .36s }
+.channel-picker button:is(:hover,[aria-pressed=true]) { color:var(--ink) }
+.channel-picker button:is(:hover,[aria-pressed=true])::before { background:var(--accent); box-shadow:0 0 16px color-mix(in srgb,var(--accent) 42%,transparent) }
+.scene { min-width:0; display:grid; place-items:center; isolation:isolate; position:relative; height:clamp(26rem,55svh,34rem); padding:1.1rem 1.2rem 2.6rem }
+.scene::before,.scene::after { content:''; position:absolute; inset:0; z-index:-1; mask-image:radial-gradient(ellipse, black 15%,transparent 72%) }
+.scene::before { background:color-mix(in srgb,var(--accent) 24%,transparent) }
+.scene::after { background:radial-gradient(var(--accent) .85px,transparent 1px) 0 0/15px 15px; opacity:.38 }
+.scene-label { position:absolute; bottom:.2rem; font-size:.66rem; color:var(--soft) }
+.scene-window,.scene-phone { width:min(94%,32rem); border-radius:20px; overflow:hidden; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--edge)); background:var(--field); box-shadow:0 18px 48px -18px var(--shade),inset 0 1px 0 var(--edge) }
+.window-title,.phone-contact { background:color-mix(in srgb,var(--accent) 7%,var(--card)); border-bottom:1px solid var(--edge); font:500 .77rem var(--mono); padding:.85rem 1.2rem }
+.window-title span { margin-left:auto; color:var(--soft); font-size:.71rem }
+.window-title i { width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:12px 0 var(--strong),24px 0 var(--edge); margin-right:1.8rem }
+.window-body { display:grid; gap:.85rem; padding:1.4rem; font-size:.93rem }
+.window-body svg { width:100%; fill:none; max-height:10rem; stroke-width:1.6; font:600 18px var(--mono) }
+.window-body code { white-space:pre-wrap; overflow-wrap:anywhere; font:500 .85rem/1.65 var(--mono); color:var(--accent) }
+.window-body p,.window-body h4 { margin:0; line-height:1.4 }
+.window-body h4 { font-size:1.32rem; letter-spacing:-.03em }
+.channel-chip { background:color-mix(in srgb,var(--accent) 11%,transparent); font:500 .8rem var(--mono); color:var(--accent); padding:.45rem .7rem; border-radius:8px; justify-self:start }
+.scene-window .row { border-top:1px solid var(--line); padding-top:.75rem; color:var(--soft) }
+.scene-window .row b { text-align:right; font:500 .88rem var(--mono); color:var(--ink) }
+.scene-window .row:last-child b { color:var(--accent) }
+.scene-phone { display:flex; flex-direction:column; align-items:start; width:min(100%,18rem); padding:0 .8rem .75rem; gap:.55rem; border-radius:27px; font-size:.82rem; background:linear-gradient(140deg,#151e36,#101422); color:#f8fbff; border:4px solid #364059 }
+.phone-contact { margin-inline:-.8rem; width:calc(100% + 1.6rem); display:flex; align-items:center; gap:.6rem; background:#19243b; border-color:#253451; font:500 .74rem var(--sans); color:#9cb0ce; padding:.65rem 1rem }
+.phone-contact strong { margin-right:auto; color:white; font-size:.9rem }
+.phone-contact i { background:url('/stroopline-dark.png') center/cover; width:2rem; height:2rem; border-radius:50% }
+.bubble { padding:.5rem .68rem; background:#273450; max-width:88%; border-radius:12px 12px 12px 3px; line-height:1.28 }
+.bubble.mine { align-self:end; background:#5040a8; border-radius:12px 12px 3px }
+.bubble.paid { color:#70f0be; font-weight:600 }
+.bubble small { color:#bfd3eb; font-weight:400; display:block; margin-top:.3rem }
+.phone-input { width:100%; background:#11192b; border:1px solid #334563; border-radius:25px; padding:.4rem .8rem; color:#a8b6cc; white-space:pre }
+.pulse-path { stroke-dasharray:24 340; stroke-width:3; stroke-linecap:round }
+@media (prefers-reduced-motion:no-preference) {
+  .home:not(.quiet-motion) .in-view .channel-slide:not([hidden]) :is(.channel-intro,.scene-window,.scene-phone,.cue) { animation:channel-in .53s cubic-bezier(.21,.76,.26,1) both }
+  .home:not(.quiet-motion) .in-view .channel-slide .cue:nth-child(2) { animation-delay:.16s }
+  .home:not(.quiet-motion) .in-view .channel-slide .cue:nth-child(3) { animation-delay:.39s }
+  .home:not(.quiet-motion) .in-view .channel-slide .cue:nth-child(4) { animation-delay:.62s }
+  .home:not(.quiet-motion) .in-view .channel-slide .cue:nth-child(5) { animation-delay:.85s }
+  .home:not(.quiet-motion) .in-view .channel-slide .cue:nth-child(6) { animation-delay:1.1s }
+  .home:not(.quiet-motion) .in-view .pulse-path { animation:channel-flow 2.7s linear infinite }
+}
+@keyframes channel-flow { to { stroke-dashoffset:-364 } }
+@keyframes channel-in { from { opacity:0; transform:translateY(10px) } }
+.phone-input { display:flex; justify-content:space-between }
+.phone-input b { color:#90cdff }
+.contact { display:inline-flex; gap:.45rem; margin:.75rem 0 .75rem 1rem; color:var(--link); text-decoration:none }
+.home footer nav { grid-template-rows:repeat(4, auto) }
+.contact:hover { text-decoration:underline }
+@media(max-width:56rem) {
+  #channels { scroll-margin-top:1rem }
+  .pinned .channel-stage { top:0; height:calc(100svh - 5rem - env(safe-area-inset-bottom)); padding-block:1rem; gap:.45rem }
+  .pinned .channel-stage header { padding-bottom:.55rem; gap:.3rem }
+  .pinned .channel-pages { align-self:start }
+  .pinned .channel-intro p { margin-bottom:.65rem; line-height:1.45 }
+  .pinned .channel-intro h3 { font-size:1.68rem; margin:.45rem 0 }
+  .pinned .scene { height:24.75rem; padding-block:.7rem 1.65rem }
+  .pinned .scene-label { bottom:0 }
+  .pinned .scene-phone { gap:.42rem }
+  .channel-slide:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:.2rem }
+  .channel-intro p { max-width:55ch; margin-bottom:1rem }
+  .channel-intro h3 { font-size:clamp(1.75rem,5vw,2.3rem); margin:.6rem 0 }
+  .channel-stage { grid-template-rows:auto auto 1fr; gap:1rem }
+  .channel-picker { grid-row:2; grid-template-columns:1fr .9fr 1.5fr .9fr 1fr; gap:.34rem }
+  .channel-picker button { justify-items:center; font-size:clamp(.72rem,2.8vw,.9rem); min-height:44px }
+  .scene { height:25rem; padding-inline:0 }
+  .scene-window { width:min(100%,29rem) }
+  .window-body { padding:1rem; font-size:.82rem }
+  .window-title { padding-inline:.85rem; font-size:.7rem }
+  .window-title span { font-size:.64rem }
+  .scene-window .row b { font-size:.77rem }
+  .contact { display:flex; margin-left:0 }
+}
