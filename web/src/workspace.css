@@ -116,10 +116,7 @@
   #trace-box input { flex-basis: 100%; }
   #trace-box :is(select,button) { flex: 1; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .workspace .panel:popover-open, #trace-box:popover-open { animation: reveal-dock 180ms ease-out; }
-  @keyframes reveal-dock { from { opacity: 0; transform: translateY(8px); } }
-}
+
 
 /* A readable measure for long hashes and a shared rule for each report chapter. */
 .tile img { display: block; border-radius: 7px; background: white; }

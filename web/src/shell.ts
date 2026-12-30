@@ -1,5 +1,6 @@
 /** The top of every page: the search, the language, light or dark, and the wallet. */
 import { Moon, Sun } from 'lucide'
+import './motion.css'
 import { hashesIn } from '../../engine/src/index.ts'
 import { connect, connected, disconnect, network, reconnect } from './connect.ts'
 import { action, el, find, messageOf, phrase, svg } from './dom.ts'

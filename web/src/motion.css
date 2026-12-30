@@ -1,0 +1,56 @@
+:root { --ease-out:cubic-bezier(.2,.77,.24,1); --lift-button:0 8px 22px -10px rgb(from var(--ink) r g b / .35) }
+select[name=network] { --signal:var(--link); margin-inline-end:.28rem; position:relative }
+select[name=network]:has([value=testnet]:checked) { --signal:var(--dot-returned) }
+.search select[name=network] { background:color-mix(in srgb,var(--signal) 9%,var(--field)); font-size:.9rem; font-weight:520; min-height:2.5rem }
+.search select[name=network]:focus-visible { outline:2px solid var(--focus); outline-offset:-2px }
+@supports (appearance:base-select) {
+  select[name=network],select[name=network]::picker(select) { appearance:base-select }
+  select[name=network] { display:flex; align-items:center; gap:.5rem; justify-content:start; min-width:7.6rem; padding-inline:.75rem }
+  select[name=network]::before, select[name=network] option::before { content:''; width:.48rem; height:.48rem; border-radius:50%; background:var(--signal); box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 12%,transparent) }
+  select[name=network]::picker-icon { content:''; width:.38rem; height:.38rem; margin:-.18rem 0 0 auto; border:solid var(--soft); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); transition:transform .3s var(--ease-out) }
+  select[name=network]:open::picker-icon { transform:rotate(225deg) translate(-1px,-1px) }
+  select[name=network]::picker(select) {
+    background:var(--card); color:var(--ink); border:1px solid var(--edge); padding:.35rem; border-radius:16px;
+    margin-block:.45rem; box-shadow:0 14px 40px -9px var(--shade); min-width:10.25rem;
+    opacity:0; transform:translateY(-5px) scale(.97); transform-origin:top;
+    transition:opacity .22s,transform .32s var(--ease-out),display .32s allow-discrete,overlay .32s allow-discrete
+  }
+  select[name=network]:open::picker(select) { opacity:1; transform:none }
+  @starting-style { select[name=network]:open::picker(select) { opacity:0; transform:translateY(-7px) scale(.97) } }
+  select[name=network] option { --signal:var(--link); border-radius:11px; gap:.75rem; padding:.75rem .9rem; cursor:pointer; font:500 .9rem var(--sans); min-height:44px; transition:background .2s }
+  select[name=network] option[value=testnet] { --signal:var(--dot-returned) }
+  select[name=network] option:is(:checked,:hover,:focus-visible) { background:color-mix(in srgb,var(--signal) 11%,var(--card));color:var(--ink) }
+  select[name=network] option::checkmark { order:3; margin-left:auto; color:var(--signal) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-group(root) { animation-duration:.34s; animation-timing-function:var(--ease-out) }
+  .rail a,.tabs button,.langs button,.access a,.hero .button,.script .actions button,.search button,.go,.thefts a { transition:color .24s,background .27s,box-shadow .28s,transform .32s var(--ease-out),border-color .26s }
+  :is(.hero .button,.script .actions button,.search button,.channel-intro .button,.access a):not(:disabled):hover { transform:translateY(-2px);box-shadow:var(--lift-button) }
+  .access a:active,.channel-intro .button:active { transform:scale(.98) }
+  [popover] { transition:opacity .22s,translate .29s var(--ease-out),overlay .29s allow-discrete,display .29s allow-discrete }
+  [popover]:not(:popover-open) { opacity:0;translate:0 6px }
+  @starting-style { [popover]:popover-open { opacity:0;translate:0 9px } }
+  .current::after { transition:rotate .3s var(--ease-out) }
+  .current:has(+ :popover-open)::after { rotate:225deg }
+  #modes-title > :not([hidden]),.steps .done::before, #result:not(:empty),#now > span { animation:appear .38s var(--ease-out) both }
+  @keyframes appear { from { opacity:0; transform:translateY(5px) } }
+  .steps li { transition:background .26s,color .26s; border-radius:10px }
+  .steps li.now { background:linear-gradient(90deg,transparent 1.5rem,rgb(from var(--dot-moving) r g b / .08) 2rem, transparent); }
+  @supports (background-clip:text) {
+    body:not(.quiet-motion) .steps .now > span:first-child,
+    body:not(.quiet-motion):has(.steps .now) #now > span {
+      background-image:linear-gradient(105deg,var(--ink) 34%,var(--link) 46%,var(--ink) 50%,var(--dot-frozen) 54%,var(--ink) 66%);
+      background-size:300% 100%; background-clip:text; color:transparent; animation:scanning 2.35s ease-in-out infinite
+    }
+    @keyframes scanning { from { background-position:100% 0 } to { background-position:0 0 } }
+  }
+  .quiet-motion .steps .now::before { animation:none }
+  @supports (interpolate-size:allow-keywords) {
+    details.part::details-content,.incident details::details-content { interpolate-size:allow-keywords; block-size:0; opacity:0; overflow:clip; transition:block-size .32s var(--ease-out),opacity .23s,content-visibility .32s allow-discrete }
+    details.part[open]::details-content,.incident details[open]::details-content { block-size:auto; opacity:1 }
+  }
+}
+@media(forced-colors:active) { .steps .now > span:first-child,#now > span { color:CanvasText!important; background:none!important } }
+@media(prefers-reduced-motion:reduce) {
+  select[name=network]::picker(select), select[name=network]::picker-icon { transition:none }
+}

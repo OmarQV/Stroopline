@@ -218,6 +218,7 @@ run.onclick = () => play(async () => undefined)
 own.onclick = () => play(async () => (await import('./wallet.ts')).victimWithWallet(prompt))
 
 function setPause(still: boolean): void {
+  document.body.classList.toggle('quiet-motion', still)
   dots.setStill(still)
   pause.replaceChildren(still ? phrase('Play movement', 'Activar movimiento') : phrase('Pause movement', 'Pausar movimiento'))
 }
