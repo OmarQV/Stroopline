@@ -298,8 +298,8 @@ function render() {
     case 'telegram': {
       section(t('Private operator pilot', 'Piloto privado del operador'))
       para(
-        'The private bot follows one Testnet account independently of enterprise workspaces. The example below reproduces the test reply without chat identifiers.',
-        'El bot privado sigue una cuenta Testnet independiente de los espacios empresariales. La vista reproduce la respuesta de prueba sin identificadores del chat.',
+        'The private bot follows up to five Testnet accounts independently of enterprise workspaces. The example below reproduces the test reply without chat identifiers.',
+        'El bot privado vigila hasta cinco cuentas de Testnet al margen de los espacios empresariales. La vista reproduce la respuesta de prueba sin identificadores del chat.',
       )
       const phone = node('div', '', 'phone')
       phone.append(
@@ -318,8 +318,8 @@ function render() {
       section(t('Commands', 'Comandos'))
       code(main, '/prueba\n/vigilar\n/cancelar\n/estado\n/pausar\n/reanudar\n/quitar')
       para(
-        'Tap 🔎 Vigilar and paste only the public Testnet address (56 characters starting with G). Wait for confirmation before sending a payment. Never send a secret key. Pausing keeps your last position.',
-        'Pulsa 🔎 Vigilar y pega solo la dirección pública de Testnet (56 caracteres, empieza por G). Espera la confirmación antes de enviar un pago. Nunca envíes tu clave secreta. Pausar conserva la última posición.',
+        'Tap 🔎 Vigilar and paste only the public Testnet address (56 characters starting with G). Wait for confirmation before sending a payment. Never send a secret key. Repeat to add another account. Choose an account to pause, resume or remove it.',
+        'Pulsa 🔎 Vigilar y pega solo la dirección pública de Testnet (56 caracteres, empieza por G). Espera la confirmación antes de enviar un pago. Nunca envíes tu clave secreta. Repite para añadir otra cuenta. Al pausar, reanudar o quitar, elige la cuenta.',
       )
       break
     }

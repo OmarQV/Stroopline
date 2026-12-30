@@ -6,19 +6,19 @@ This private operator chat is separate from [enterprise event monitoring](enterp
 
 ## Private chat
 
-Send `/start` privately. Tap **🔎 Vigilar** and paste only the public Testnet address (56 characters starting with G) into the reply field. You can also paste it directly into the chat. Allow one polling cycle per reply. Never send a secret key.
+Send `/start` privately. Tap **🔎 Vigilar** and paste only the public Testnet address (56 characters starting with G) into the reply field. You can also paste it directly into the chat. Repeat for up to five different addresses in this one private chat. Each account starts after its latest operation. Allow one polling cycle per reply. Never send a secret key.
 
 | Command | Effect |
 |---|---|
 | `/prueba` | Check the connection with a private reply. |
-| `/estado` | See the active public account in abbreviated form or check whether monitoring is paused. |
+| `/estado` | List the accounts and their individual status. Matching short labels expand to full addresses. |
 | `/vigilar` | Open the reply field. The shortcut `/vigilar G…` still works with a full address. |
 | `/cancelar` | Return to the keyboard without changing an existing watch. |
-| `/pausar` | Pause payment checks while keeping the last cursor. |
+| `/pausar` | Choose a watch and keep its cursor for later. |
 | `/reanudar` | Catch up from the saved cursor. |
-| `/quitar` | Remove the account and cursor from the monitor. |
+| `/quitar` | Remove one account and its cursor. With just one account this takes effect immediately. |
 
-Only the configured private Telegram chat and sender may use those commands. The payment monitor reads at most 100 new operations per cycle, sends a summary and a link to the last transaction, and then saves its cursor. If a database write fails after Telegram accepts a message, that message may repeat. Delays, network resets, interrupted polling or provider retention can affect coverage. The browser's case monitor separately handles freezes and releases.
+Only the configured private Telegram chat and sender may use those commands. The payment monitor reads at most 100 new operations per active account per cycle. It checks accounts in parallel and saves each cursor after Telegram accepts that notification. A failed lookup leaves the other watches running. Existing single-account watches migrate automatically on the next poll. If a database write fails after Telegram accepts a message, that message may repeat. Delays, network resets, interrupted polling or provider retention can affect coverage. The browser's case monitor separately handles freezes and releases.
 
 ## Operator setup
 
