@@ -1,3 +1,4 @@
+import { phone } from './telegram-preview.ts'
 import { base, endpoints, openapi } from '../../supabase/functions/enterprise/contract.ts'
 import { active, aside, code, get, link, main, nav, node, t } from './portal.ts'
 
@@ -298,28 +299,17 @@ function render() {
     case 'telegram': {
       section(t('Private operator pilot', 'Piloto privado del operador'))
       para(
-        'The private bot follows up to five Testnet accounts independently of enterprise workspaces. The example below reproduces the test reply without chat identifiers.',
-        'El bot privado vigila hasta cinco cuentas de Testnet al margen de los espacios empresariales. La vista reproduce la respuesta de prueba sin identificadores del chat.',
+        'The private bot follows up to five Testnet accounts independently of enterprise workspaces. Try the simulated keyboard below. It does not change your real watches.',
+        'El bot privado vigila hasta cinco cuentas de Testnet al margen de los espacios empresariales. Prueba el teclado simulado. Tus cuentas reales no cambian.',
       )
-      const phone = node('div', '', 'phone')
-      phone.append(
-        node('strong', 'Stroopline  ·  bot'),
-        node('p', '🧪 Prueba'),
-        node(
-          'p',
-          '✅ Stroopline conectado.\n\n🧪 Prueba privada · Stellar Testnet\nLa conexión funciona. No se movieron fondos.',
-        ),
-      )
-      const keys = node('div')
-      for (const label of ['🔎 Vigilar', '📊 Estado', '⏸ Pausar', '▶️ Reanudar', '🧪 Prueba', '🗑 Quitar'])
-        keys.append(node('span', label))
-      phone.append(keys)
-      main.append(phone)
+      const preview = node('div', '', 'phone')
+      preview.append(phone(t('en','es') === 'es' ? 'es' : 'en'))
+      main.append(preview)
       section(t('Commands', 'Comandos'))
-      code(main, '/prueba\n/vigilar\n/cancelar\n/estado\n/pausar\n/reanudar\n/quitar')
+      code(main, t('/start\n/language\n/test\n/watch\n/cancel\n/status\n/pause\n/resume\n/remove', '/start\n/idioma\n/prueba\n/vigilar\n/cancelar\n/estado\n/pausar\n/reanudar\n/quitar'))
       para(
-        'Tap 🔎 Vigilar and paste only the public Testnet address (56 characters starting with G). Wait for confirmation before sending a payment. Never send a secret key. Repeat to add another account. Choose an account to pause, resume or remove it.',
-        'Pulsa 🔎 Vigilar y pega solo la dirección pública de Testnet (56 caracteres, empieza por G). Espera la confirmación antes de enviar un pago. Nunca envíes tu clave secreta. Repite para añadir otra cuenta. Al pausar, reanudar o quitar, elige la cuenta.',
+        'Send /start and select English or Español. Use 🌐 Language to switch later. Tap 🔎 Watch and paste only the public Testnet address (56 characters starting with G). Wait for confirmation before sending a payment. Never send a secret key. Repeat to add another account. Choose an account to pause, resume or remove it.',
+        'Envía /start y elige Español o English. Usa 🌐 Idioma para cambiar después. Pulsa 🔎 Vigilar y pega solo la dirección pública de Testnet (56 caracteres, empieza por G). Espera la confirmación antes de enviar un pago. Nunca envíes tu clave secreta. Repite para añadir otra cuenta. Al pausar, reanudar o quitar, elige la cuenta.',
       )
       break
     }

@@ -385,42 +385,7 @@ pre {
 details {
   margin: 1.5rem 0;
 }
-.phone {
-  width: min(360px, 100%);
-  margin: 2rem auto;
-  border: 6px solid #303549;
-  border-radius: 30px;
-  background: #101b29;
-  padding: 1rem;
-  box-shadow: 0 20px 55px #0002;
-  color: #fafafa;
-  font-size: 0.9rem;
-}
-.phone p {
-  width: 90%;
-  white-space: pre-line;
-  color: white;
-  line-height: 1.45;
-  padding: 0.8rem;
-  background: #1b2f44;
-  border-radius: 0.8rem;
-}
-.phone p:first-of-type {
-  background: #305782;
-  width: fit-content;
-  margin: 2.8rem 0 0.5rem auto;
-}
-.phone div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
-}
-.phone span {
-  text-align: center;
-  background: #233548;
-  padding: 0.55rem;
-  border-radius: 8px;
-}
+.phone {display:grid;place-items:center;margin:2rem auto;color:white}
 .signin nav,
 .signin aside {
   display: none;
