@@ -171,3 +171,46 @@ test('Telegram rejects duplicates and overflow, and disambiguates matching short
   await run('🗑 Quitar · GAAAAA…AAAAA')
   assert.equal(state.watches?.length, 5)
 })
+
+test('language selection survives polling, never changes watches and localizes alerts', async () => {
+  let state: State = { offset: 42, watches: [{ address, cursor:'81', paused:true }] }
+  const run = async (text: string) => (await command(state, message(text), id, read))!
+  const menu = replyMarkup(await run('/start'), state)
+  assert.deepEqual(menu.keyboard, [['🇪🇸 Español','🇬🇧 English']])
+  assert.match(await run(menu.keyboard![0]![1]!), /Watch up to 5/)
+  state = JSON.parse(JSON.stringify(state))
+  assert.match(await run('📊 Status'), /Paused/)
+  assert.match(await run('🧪 Test'), /No funds moved/)
+  assert.match(replyMarkup(await run('🔎 Watch'), state).input_field_placeholder, /Paste/)
+  assert.match(await run('/watch ' + address), /Already watching/)
+  assert.match(await run('▶️ Resume'), /resumed/)
+  assert.equal(state.offset,42)
+  const received:string[] = []
+  await monitor(state, async text => received.push(text), async () => [{...payment(82), amount:'0.0100000',asset_type:'native'}])
+  assert.match(received[0]!, /Payment received · 0.01 XLM/)
+  assert.equal(await run('🌐 Language'), await run('/idioma'))
+  assert.equal(await command(state,message('/es',44),id), undefined)
+  assert.equal(state.language,'en')
+  await run('🇪🇸 Español')
+  assert.match(await run('/estado'), /Activa/)
+  assert.deepEqual(state.watches, [{ address, cursor:'82', paused:false }])
+})
+
+test('English actions target one watch and stale translated controls never delete others', async () => {
+  const state:State = { language:'en' }
+  const run = async (text:string) => (await command(state,message(text),id,read))!
+  await run('/watch@StrooplineBot ' + address)
+  await run('G' + 'B'.repeat(55))
+  const menu = replyMarkup(await run('/remove'),state)
+  const first = menu.keyboard![0]![0]!
+  assert.match(first,/Remove/)
+  await run('/es')
+  await run(first)
+  assert.equal(state.watches?.length,2)
+  await run('/en')
+  await run(first)
+  assert.equal(state.watches?.length,1)
+  assert.match(await run('/remove'),/Stopped/)
+  assert.match(await run('/status'),/No accounts/)
+  assert.equal(state.language,'en')
+})

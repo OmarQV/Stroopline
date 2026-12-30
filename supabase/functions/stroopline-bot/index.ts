@@ -55,8 +55,8 @@ runtime.serve(async request => {
     const save = async () => {
       if (!await database('&lease=eq.' + worker, { state, last_ok: new Date().toISOString() })) throw new Error('Lease expired')
     }
-    const send = (text: string) => api('sendMessage', {
-      chat_id: settings.id, text, reply_markup: replyMarkup(text, state), link_preview_options: { is_disabled: true },
+    const send = (text: string, interactive = true) => api('sendMessage', {
+      chat_id: settings.id, text, reply_markup: interactive ? replyMarkup(text, state) : undefined, link_preview_options: { is_disabled: true },
     })
     stage = 'telegram'
     await verify(api, settings.id)
@@ -74,7 +74,7 @@ runtime.serve(async request => {
     }
     if (updates.length) await save()
     stage = 'payments'
-    await monitor(state, send, undefined, save)
+    await monitor(state, text => send(text, false), undefined, save)
     await save()
     return reply(200, 'ok')
   } catch (error) {

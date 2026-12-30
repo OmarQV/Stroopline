@@ -1,0 +1,48 @@
+// Shared by the Telegram worker and the offline walkthrough. No credentials or network calls.
+export type Language = 'es' | 'en'
+export const chooseLanguage = 'Stroopline · Stellar Testnet\n\nElige tu idioma · Choose your language'
+export const languages = ['🇪🇸 Español', '🇬🇧 English']
+export const messages = {
+  es: {
+    keys: [['🔎 Vigilar', '📊 Estado'], ['⏸ Pausar', '▶️ Reanudar'], ['🧪 Prueba', '🗑 Quitar'], ['🌐 Idioma']],
+    guide: 'Pulsa 🔎 Vigilar o pega aquí tu dirección pública de Stellar Testnet.\n🔒 Nunca envíes tu clave secreta.',
+    prompt: '🔎 ¿Qué cuenta quieres vigilar?\n\nPega tu dirección pública de Testnet. Empieza por G y tiene 56 caracteres.\n🔒 Nunca envíes tu clave secreta.\n/cancelar para volver al menú.',
+    retry: 'Pega solo los 56 caracteres que empiezan por G.\n🔒 Nunca envíes una clave secreta.\n/cancelar para volver al menú.',
+    placeholder: 'Pega una dirección G… o elige una opción', address: 'Pega aquí tu dirección pública G…',
+    pick: 'Elige la cuenta para ', pickHint: 'Elige una cuenta', menu: '↩ Menú',
+    full: 'Ya vigilas 5 cuentas. Pulsa 🗑 Quitar y elige una para liberar espacio.',
+    cancel: 'Volviste al menú. La vigilancia sigue sin cambios.',
+    welcome: 'Vigila hasta 5 cuentas aunque cierres la web. Cambia de idioma con 🌐 Idioma.',
+    test: '✅ Stroopline conectado.\n\n🧪 Prueba privada · Stellar Testnet\nLa conexión funciona. No se movieron fondos.',
+    paused: '⏸ En pausa', active: '🟢 Activa', empty: '⚪ Sin cuentas vigiladas.',
+    changed: 'La lista cambió. Consulta 📊 Estado y vuelve a elegir.',
+    removed: 'Cuenta eliminada de la vigilancia', pause: 'Avisos en pausa.', resume: 'Vigilancia reanudada. Revisaré también los pagos durante la pausa.',
+    duplicate: 'Esta cuenta ya está registrada. Consulta 📊 Estado.',
+    inactive: 'La cuenta aún no tiene movimientos en Testnet. Actívala con Friendbot y vuelve a intentarlo.',
+    error: 'No pude confirmar la cuenta en Testnet. Comprueba la red o inténtalo en un momento.',
+    added: '🟢 Vigilancia activa', detail: 'Te avisaré cuando entre o salga un pago. Puedes cerrar Telegram.',
+    received: '↙ Pago recibido', sent: '↗ Pago enviado', movement: '🔔 Nuevo movimiento', count: 'movimientos',
+    incoming: 'Entradas', outgoing: 'Salidas', view: 'Ver la transacción', last: 'Ver la última transacción',
+  },
+  en: {
+    keys: [['🔎 Watch', '📊 Status'], ['⏸ Pause', '▶️ Resume'], ['🧪 Test', '🗑 Remove'], ['🌐 Language']],
+    guide: 'Tap 🔎 Watch or paste your public Stellar Testnet address here.\n🔒 Never send your secret key.',
+    prompt: '🔎 Which account should I watch?\n\nPaste your public Testnet address. It starts with G and has 56 characters.\n🔒 Never send your secret key.\n/cancel to return to the menu.',
+    retry: 'Paste just the 56 characters starting with G.\n🔒 Never send a secret key.\n/cancel to return to the menu.',
+    placeholder: 'Paste a G… address or choose an option', address: 'Paste your public G… address here',
+    pick: 'Choose an account for ', pickHint: 'Choose an account', menu: '↩ Menu',
+    full: 'You are watching 5 accounts. Tap 🗑 Remove to make room for another.',
+    cancel: 'Back to the menu. Your watches are unchanged.',
+    welcome: 'Watch up to 5 accounts even with the site closed. Switch languages with 🌐 Language.',
+    test: '✅ Stroopline connected.\n\n🧪 Private test · Stellar Testnet\nConnection confirmed. No funds moved.',
+    paused: '⏸ Paused', active: '🟢 Active', empty: '⚪ No accounts watched.',
+    changed: 'The list changed. Tap 📊 Status and choose again.',
+    removed: 'Stopped watching', pause: 'Alerts paused.', resume: 'Monitoring resumed. I will also check payments from the pause.',
+    duplicate: 'Already watching this account. Tap 📊 Status.',
+    inactive: 'This account has no Testnet activity yet. Activate it with Friendbot and try again.',
+    error: 'I could not confirm the account on Testnet. Check the network or try again later.',
+    added: '🟢 Watch active', detail: 'I will alert you to incoming and outgoing payments. You can close Telegram.',
+    received: '↙ Payment received', sent: '↗ Payment sent', movement: '🔔 New activity', count: 'transactions',
+    incoming: 'Incoming', outgoing: 'Outgoing', view: 'View transaction', last: 'View latest transaction',
+  },
+} satisfies Record<Language, Record<string, string | string[][]>>
