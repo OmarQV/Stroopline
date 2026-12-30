@@ -1,3 +1,5 @@
+import { proofs, serviceStatus } from './proofs.ts'
+import './practice-room.css'
 import { phone } from './telegram-preview.ts'
 import { base, endpoints, openapi } from '../../supabase/functions/enterprise/contract.ts'
 import { active, aside, code, get, link, main, nav, node, t } from './portal.ts'
@@ -5,21 +7,26 @@ import { active, aside, code, get, link, main, nav, node, t } from './portal.ts'
 const pages = [
   ['intro', t('Introduction', 'Introducción')],
   ['quick', t('Quickstart', 'Primeros pasos')],
+  ['proofs', t('Evidence center', 'Centro de evidencias')],
   ['networks', t('Public mode', 'Modo público')],
   ['pilot', t('Enterprise mode', 'Modo empresarial')],
+  ['workspace', t('Team demo', 'Demo empresarial')],
+  ['playground', t('API playground', 'Probar la API')],
+  ['delivery', t('Webhook simulator', 'Simular webhook')],
   ['api', 'HTTP API'],
   ['roles', t('Keys & roles', 'Claves y roles')],
   ['mcp', t('MCP for agents', 'MCP para agentes')],
   ['telegram', 'Telegram'],
   ['webhooks', 'Webhooks'],
   ['tickets', 'Tickets'],
+  ['status', t('Service status', 'Estado de servicios')],
   ['limits', t('Errors & limits', 'Errores y límites')],
 ] as const
 const groups: Record<string, string> = {
   quick: t('Get started', 'Comenzar'),
   pilot: t('Enterprise', 'Empresas'),
   mcp: t('Integrations', 'Integraciones'),
-  limits: t('Reference', 'Referencia'),
+  status: t('Reference', 'Referencia'),
 }
 const search = get<HTMLInputElement>('#search')
 search.placeholder = t('Search guides or endpoints', 'Buscar guías o rutas')
@@ -165,6 +172,22 @@ function render() {
   main.append(node('div', 'Stroopline    /    Docs    /    ' + title, 'crumb'))
   if (id !== 'intro') main.append(node('h1', title))
   switch (id) {
+    case 'status': serviceStatus(main); break
+    case 'proofs': proofs(main); break
+    case 'workspace':
+    case 'playground':
+    case 'delivery': {
+      const host = node('div', t('Loading example…', 'Cargando ejemplo…'))
+      main.append(host)
+      void import('./practice-room.ts').then(({ practiceRoom }) => {
+        host.replaceChildren()
+        return practiceRoom(host, id)
+      }).catch(() => {
+        host.replaceChildren(node('p', t('Example unavailable. Reload or open the saved run.', 'Ejemplo no disponible. Recarga o abre la prueba guardada.')),
+          link('./example.html', t('Saved run →','Prueba guardada →')))
+      })
+      break
+    }
     case 'intro': {
       const hero = node('div', '', 'hero'),
         copy = node('div')
@@ -194,6 +217,9 @@ function render() {
           'verified',
         ),
       )
+      const explore = node('div', '', 'desk-tools')
+      explore.append(link('#proofs', t('Evidence center →', 'Centro de evidencias →')), link('#workspace', t('Explore team demo →','Explorar demo empresarial →')))
+      main.append(explore)
       section(t('Start building', 'Empieza a construir'))
       const tiles = node('div', '', 'tiles')
       for (const [key, symbol, label, description] of [
@@ -248,6 +274,7 @@ function render() {
       main.append(link('./lab.html', t('Try lab →', 'Probar laboratorio →')))
       break
     case 'pilot':
+      main.append(link('#workspace', t('Explore without signing in →', 'Explorar sin iniciar sesión →')))
       section(t('Private workspace', 'Espacio privado'))
       para(
         'Ask your operator for an invitation. Use your confirmed email and password. Import a .case.json file or trace a payment, then review and save it.',
@@ -261,6 +288,7 @@ function render() {
       )
       break
     case 'api':
+      main.append(link('#playground', t('Try four operations locally →', 'Probar cuatro operaciones aquí →')), node('p'))
       api()
       break
     case 'roles':
@@ -314,6 +342,7 @@ function render() {
       break
     }
     case 'webhooks':
+      main.append(link('#delivery', t('Simulate delivery →', 'Simular entrega →')))
       section(t('Approved HTTPS destination', 'Destino HTTPS aprobado'))
       para(
         'The operator configures one receiver per organization. The owner enables delivery in the console. Events contain references only.',
@@ -365,8 +394,11 @@ function render() {
         'Limita las solicitudes a 400 KB y los expedientes a 320 KB. Consulta el consumo antes de reintentar.',
       )
   }
+  if (aside.childElementCount === 1) aside.replaceChildren()
   aside.append(
     node('b', t('Resources', 'Recursos')),
+    link('#proofs', t('Evidence center', 'Centro de evidencias')),
+    link('#status', t('Service status', 'Estado de servicios')),
     link('#api', 'OpenAPI 3.1'),
     link('./enterprise.html', t('Console ↗', 'Panel ↗')),
   )

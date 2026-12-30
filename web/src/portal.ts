@@ -47,6 +47,6 @@ export function active(href: string) {
   for (const a of nav.querySelectorAll('a'))
     if (a.hash === href) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
-  nav.querySelector('a[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  nav.querySelector('a[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   window.scrollTo(0, 0)
 }
