@@ -15,7 +15,7 @@ The **Recovery bundle** in the lab and the CLI's `.recovery.json` both carry the
 
 Opening a case can extend the lifetime of contract storage. The simulated victim starts with 100 test XLM from the disposable issuer to cover reserves and fees. Wallet mode never funds the selected address. Review the simulated fee in your wallet before signing.
 
-The transactions below are historical runs. In a fresh run, select **Open this case and check it** in the same tab. The signed snapshot predates the return. The report looks up the later issuer payment independently. A successful lookup shows **900 returned, 100 outstanding**. Closing the registry entry records the end of the workflow. Testnet resets can remove earlier transactions.
+The transactions below are historical runs. In a fresh run, select **View report and ticket** in the same tab. The signed snapshot predates the return. The report looks up the later issuer payment independently. A successful lookup shows **900 returned, 100 outstanding**. Closing the registry entry records the end of the workflow. Testnet resets can remove earlier transactions.
 
 ## One whole case
 

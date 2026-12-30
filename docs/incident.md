@@ -6,6 +6,12 @@ Paste a transaction hash or explorer URL on the [home page](https://stroopline.v
 
 ## 2. Triage the payments
 
+**Simulate a restriction** compares monitoring, the issuer's authority over one asset and a validator vote covering an account. Check the full issuer and account. Other balances are shown only when present in the trace. An estimate uses reconstructed movements when the ledger balance was unavailable. The simulation does not submit a request.
+
+**Coverage and sources** compares held amounts, deliveries, converted outputs and fees against received amounts plus converted inputs, per asset. Percentages truncate to two decimals and inconsistent totals require review. A terminal deposit still counts in that arithmetic even when subsequent ownership is unknown. A 100% reconciliation can coexist with zero recovery.
+
+**Share without identifiers** builds a new unsigned PDF or TXT from numeric amounts and network only. Per-asset numbers replace even asset names. No memo, label, ledger, address, link, hash, signature or timestamp from the case is included. Distinctive amounts can still reveal an incident. Check the summary before sharing. Ordinary reports, tickets and original files retain identifiers.
+
 Open **Report**. The **Executive summary** appears first, comparing reported, returned and outstanding amounts per original asset. Below it, **Coverage and sources** separates traced ledger amounts, FIFO attribution and out-of-scope items (contract-only tokens, unsupported operations and cross-chain transfers). **Balance** breaks down conversions, deliveries, fees and the unexplained amount. Zero unexplained means the arithmetic closes for the assets read.
 
 Use **Copy ticket** or expand **Preview ticket and export data** to export an internal support ticket as **TXT**, **Markdown** or **JSON**, or download a formula-safe **Movements CSV** for spreadsheets. Every target payment lists both the full deposit amount (to locate the deposit) and the FIFO-attributed portion, along with its transaction, operation reference and memo. JSON uses decimal strings without thousands separators. Review the recipient through a trusted channel before sharing any export. For a minimal Linear draft or a private Zendesk note, see [support integrations](tickets.md).

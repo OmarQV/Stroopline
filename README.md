@@ -9,6 +9,8 @@
 
 [Open Stroopline](https://stroopline.vercel.app/) · [Run the testnet lab](https://stroopline.vercel.app/lab.html) · [Judge guide](docs/judges.md) · [Operator guide](docs/incident.md) · [Limits](docs/limits.md)
 
+**Start with the [evidence center](https://stroopline.vercel.app/docs.html#proofs).** Check the signed snapshot, the separate return transaction and the source of the active contract. In [Report](https://stroopline.vercel.app/app.html#yieldblox), compare the amounts accounted for with actual repayments. Simulate an account restriction and review the other balances it could affect. Export a separate identifier-free summary as PDF or text.
+
 When a customer reports a theft, a wallet's support team has a transaction hash. An exchange needs the specific deposit, operation and memo. An issuer needs to know which balance is affected and how much of it is outside the report. Stroopline connects those steps in a case both teams can check independently.
 
 Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) in December 2026. Mainnet access is read-only. The [Soroban registry](docs/testnet.md) runs on testnet.
@@ -30,6 +32,8 @@ All three builds share the same contract source and keep separate case records. 
 ## Developer tools and enterprise pilot
 
 [Developer guides](https://stroopline.vercel.app/docs.html) · [OpenAPI 3.1](https://nsanajedxdrhmwhhyfjp.supabase.co/functions/v1/enterprise/v1/openapi.json) · [Team console](https://stroopline.vercel.app/enterprise.html) · [Operator setup](docs/enterprise.md)
+
+Without credentials, [try a team case](https://stroopline.vercel.app/docs.html#workspace), [run four API examples](https://stroopline.vercel.app/docs.html#playground) or [test signed webhook delivery](https://stroopline.vercel.app/docs.html#delivery). These browser simulations use no private workspace and send no tickets or events. [Check public services](https://stroopline.vercel.app/docs.html#status) separately on demand.
 
 The public map, lab and file checker work without signing in. The optional private workspace lets a team trace payments, check signatures, store original evidence, attach later payments and review access decisions. The console sends files to the API for verification and stores cases only on request. Everyone in a workspace can read its saved evidence.
 

@@ -6,7 +6,7 @@ Five Vite pages. The public flow reads the ledger from the browser. The optional
 |---|---|
 | `index.html` | Starts with the transaction form, followed by the Aquarius map, the YieldBlox walkthrough, and the Mainnet/Testnet and Public/private Enterprise overview. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
 | `app.html` | Follows stolen money, shows, signs and watches a case (including released freezes), exports tickets/CSV/PDF/HTML, compares with today, drafts a freeze by vote, checks files or `#example`, and looks up the registry |
-| `docs.html` | Searchable English and Spanish guides, OpenAPI route explorer, MCP, Telegram, tickets and signed webhook delivery |
+| `docs.html` | Searchable English and Spanish guides, evidence center, local team and API exercises, service checks, OpenAPI, MCP, Telegram, tickets and signed webhook delivery |
 | `enterprise.html` | Private [team console](../docs/enterprise.md) with session-only access, evidence, payments, keys, monitoring, usage and audit |
 | `lab.html` | Runs the staged theft of [`demo`](../demo) live on the [verified testnet contract](../docs/registry.md#stellar-expert-source-verification), with a recovery summary and ledger milestone timings |
 
@@ -14,6 +14,9 @@ Public examples and transaction searches can be linked in `app.html` using `#yie
 
 | File | Job |
 |---|---|
+| `src/proofs.ts` | Evidence links at `#proofs` and optional public service checks at `#status` |
+| `src/practice-room.ts`, `src/sandbox.ts` | Local-only exercises at `#workspace`, `#playground` and `#delivery`. The team and API examples pin the signed sample hash. Update the pin and scenario amounts together when replacing the sample. |
+| `src/review.ts`, `src/scenario.ts` | Per-asset reconciliation, comparison of restriction scopes and identifier-free summaries |
 | `src/workspace.css` | Floating navigation, transaction search, account inspector and testnet layout |
 | `src/shell.ts` | What the pages share: the search, the language, light or dark, and the wallet |
 | `src/landing.ts` | Puts a real theft on the first page: its map, who can act, and what happens to its hash if one number changes |

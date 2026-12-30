@@ -2,14 +2,23 @@
 
 ## Browser walkthrough
 
+Open the [evidence center](https://stroopline.vercel.app/docs.html#proofs) for direct links to the incident snapshots, registry, test transactions and builds. If live checks stall, [check public endpoints](https://stroopline.vercel.app/docs.html#status) from your browser or use the saved example below.
+
 1. On the [home page](https://stroopline.vercel.app/), switch between **Mainnet** and **Testnet** in the investigation modes section, see the **Public** and invitation-only **Enterprise** modes, and try **Change one stroop** (then restore the original). The disposable key signs a sample; both hash and signature checks fail on the edited copy.
 2. [Open YieldBlox](https://stroopline.vercel.app/app.html#yieldblox). Replay eight accounts. In **Report**, review the executive summary, **Coverage and sources**, and the 17 ChangeNow payments with operation references. Preview and export the **support ticket** (TXT/Markdown/JSON) or **Movements CSV**, download PDF or HTML, and try **Compare with today**. In **Vote**, compare account age, other balances and the XDR with SLP-0006. **Watch** polls movements, freezes and released restrictions while open.
-3. [Run the lab](https://stroopline.vercel.app/lab.html) without a wallet. Follow the Soroban confirmation, rejected spend, percentage bar and milestone timings. Choose **Open this case and check it** in the same tab. After the payment lookup, **Report** should show **900 of 1,000 returned, 100 outstanding** at the simulated exchange. The closed registry case and the payment are separate observations.
+3. [Run the lab](https://stroopline.vercel.app/lab.html) without a wallet. Follow the Soroban confirmation, rejected spend, percentage bar and milestone timings. Choose **View report and ticket** in the same tab. After the payment lookup, **Report** should show **900 of 1,000 returned, 100 outstanding** at the simulated exchange. The closed registry case and the payment are separate observations.
 4. Or open the [signed testnet sample](https://stroopline.vercel.app/app.html#example) in one click without running the lab (with an [offline summary](https://stroopline.vercel.app/example.html) if testnet is slow or reset). In **Check a case**, you can also look up `0ea2ffd054edc193a8717635772038fda03ec41bc73d1280101811af0151b000`, an earlier [case signed with a wallet](testnet.md#signed-with-a-wallet) on the original registry.
 
 In the [Aquarius case](https://stroopline.vercel.app/app.html#aquarius), compare the NearIntents deposit of 236,626.4056416 XLM with the 143,116.6142139 XLM attributed to the incident under FIFO. Support can use the full amount to locate the deposit.
 
 If public services are slow, use the saved examples and offline tests. [Operator guide](incident.md) covers the evidence, payment and freeze checks.
+
+## Without a team login
+
+- In **Report → Simulate a restriction**, switch between monitoring, the issuer and a validator vote. Compare funds attributed to the incident with other balances at risk. No restrictions are requested. Under **Share without identifiers**, inspect the separate unsigned summary.
+- In the [team demo](https://stroopline.vercel.app/docs.html#workspace), link the simulated return and prepare a ticket. Expect 100 TESTUSD outstanding. Nothing leaves the demo.
+- In the [API playground](https://stroopline.vercel.app/docs.html#playground), change one stroop under POST /verify, then restore. Both checks should fail and then pass. The recovery example is the original snapshot before later receipts.
+- In the [webhook simulator](https://stroopline.vercel.app/docs.html#delivery), deliver, retry, alter and delay an event. Expect one acceptance, a duplicate ignored and two rejections. This is a local receiver with a temporary key.
 
 ## On your computer
 

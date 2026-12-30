@@ -75,3 +75,11 @@ POST /tickets returns a reviewed Linear draft URL. Opening the URL shares the ne
 ## Testing
 
 Run npm run typecheck, npm test, npm run web:build and npm run test:web. Browser tests use simulated authentication. For a live isolation and Testnet smoke test, an authenticated project operator can run `node scripts/enterprise-smoke.ts nsanajedxdrhmwhhyfjp`. This creates two disposable tenants with short-lived test keys and removes them by exact UUID in a finally block. If the process is interrupted, inspect the test tenants before cleanup. Do not use production evidence for the test.
+
+## Public practice and service checks
+
+Use the [team demo](https://stroopline.vercel.app/docs.html#workspace) without a tenant. It validates the bundled Testnet example, then simulates watch changes, a later return and a ticket draft in memory. Navigation resets the exercise. No request reaches the enterprise API.
+
+The [playground](https://stroopline.vercel.app/docs.html#playground) shows the request and a local result for verification, timeline, recovery before receipts and ticket drafting. The [delivery exercise](https://stroopline.vercel.app/docs.html#delivery) signs the timestamp and raw body with a temporary HMAC key. Its in-memory receiver rejects altered bytes and timestamps over five minutes away and ignores repeated event IDs. This exercise does not configure your production receiver.
+
+The [status page](https://stroopline.vercel.app/docs.html#status) queries both networks' Horizon roots and RPC health plus the public OpenAPI schema only after a click. Each check has a nine-second timeout. Private queues, credentials, delivery and availability over time need separate operator monitoring.
