@@ -113,6 +113,8 @@ function login() {
         'Rastrea una transferencia, conserva la evidencia y concilia pagos con tu equipo.',
       ),
     ),
+    link('./docs.html#workspace', t('Try the demo without signing in →','Probar la demo sin iniciar sesión →'), 'cta'),
+    node('p'),
     link('./docs.html#pilot', t('Read the pilot guide →', 'Guía del piloto →')),
   )
   const email = field(t('Email', 'Correo'), 'email'),
