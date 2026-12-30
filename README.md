@@ -84,7 +84,7 @@ Use a transaction hash in place of an example name to read live data. Verificati
 
 ### Testnet and agents
 
-The optional [private Telegram monitor](docs/telegram.md) checks new payment history for up to five Stellar Testnet accounts using Supabase Cron and an Edge Function. Only the configured private chat can control it. Each watch has its own pause control and payment cursor. It runs separately from the browser and cannot sign or submit transactions.
+The optional [private Telegram monitor](docs/telegram.md) checks new payment history for up to five Stellar Testnet accounts using Supabase Cron and an Edge Function. Only the configured private chat can control it. Use `/start` to choose English or Spanish and `/language` to switch without losing watches. Each watch has its own pause control and payment cursor. It runs separately from the browser and cannot sign or submit transactions.
 
 `npm run demo` runs the same ten steps as the lab. Fresh accounts stage a theft, a victim signs the case, the issuer freezes 900, the registry asks the asset to confirm the freeze, the attempted transfer fails and the issuer returns 900. [Inspect transactions and costs](docs/testnet.md). To use your wallet, select the wallet option in the lab on testnet.
 

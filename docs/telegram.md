@@ -2,21 +2,24 @@
 
 This is a single-operator companion to the public site. It polls Telegram and the public Horizon Testnet account payments endpoint. It needs no wallet, seed or signing access. It cannot freeze funds. A payment history event does not prove a theft or a refund.
 
-This private operator chat is separate from [enterprise event monitoring](enterprise.md). The [mobile preview](https://stroopline.vercel.app/docs.html#telegram) uses the test reply with no account identifiers.
+This private operator chat is separate from [enterprise event monitoring](enterprise.md). The [mobile preview](https://stroopline.vercel.app/docs.html#telegram) uses a simulated keyboard and never contacts Telegram.
 
 ## Private chat
 
-Send `/start` privately. Tap **🔎 Vigilar** and paste only the public Testnet address (56 characters starting with G) into the reply field. You can also paste it directly into the chat. Repeat for up to five different addresses in this one private chat. Each account starts after its latest operation. Allow one polling cycle per reply. Never send a secret key.
+Send `/start` privately and select **English** or **Español**. The bot saves the choice in its existing private state. Older chats keep Spanish until you switch. Changing the language preserves every watch, pause flag and payment cursor.
+
+Tap **🔎 Watch** or **🔎 Vigilar** and paste only the public Testnet address (56 characters starting with G) into the reply field. You can also paste it directly into the chat. Repeat for up to five different addresses in this one private chat. Each account starts after its latest operation. Allow one polling cycle per reply. Never send a secret key.
 
 | Command | Effect |
 |---|---|
-| `/prueba` | Check the connection with a private reply. |
-| `/estado` | List the accounts and their individual status. Matching short labels expand to full addresses. |
-| `/vigilar` | Open the reply field. The shortcut `/vigilar G…` still works with a full address. |
-| `/cancelar` | Return to the keyboard without changing an existing watch. |
-| `/pausar` | Choose a watch and keep its cursor for later. |
-| `/reanudar` | Catch up from the saved cursor. |
-| `/quitar` | Remove one account and its cursor. With just one account this takes effect immediately. |
+| `/language` or `/idioma` | Choose English or Spanish. Shortcuts are `/en` and `/es`. |
+| `/test` or `/prueba` | Check the connection with a private reply. |
+| `/status` or `/estado` | List the accounts and their individual status. Matching short labels expand to full addresses. |
+| `/watch` or `/vigilar` | Open the reply field. The shortcut `/vigilar G…` still works with a full address. |
+| `/cancel` or `/cancelar` | Return to the keyboard without changing an existing watch. |
+| `/pause` or `/pausar` | Choose a watch and keep its cursor for later. |
+| `/resume` or `/reanudar` | Catch up from the saved cursor. |
+| `/remove` or `/quitar` | Remove one account and its cursor. With just one account this takes effect immediately. |
 
 Only the configured private Telegram chat and sender may use those commands. The payment monitor reads at most 100 new operations per active account per cycle. It checks accounts in parallel and saves each cursor after Telegram accepts that notification. A failed lookup leaves the other watches running. Existing single-account watches migrate automatically on the next poll. If a database write fails after Telegram accepts a message, that message may repeat. Delays, network resets, interrupted polling or provider retention can affect coverage. The browser's case monitor separately handles freezes and releases.
 
