@@ -29,6 +29,16 @@
 .hero .actions { justify-content: center; margin-top: 1.4rem; }
 .hero .actions .big { background: var(--glass); border: 1px solid var(--edge); color: var(--ink); font-size: 0.9rem; min-height: 2.6rem; }
 .hero .actions .big:hover { background: var(--raised); }
+.hero .actions .evaluate {
+  gap: .5rem;
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 34%, var(--edge));
+  background: color-mix(in srgb, var(--link) 9%, var(--glass));
+}
+.hero .actions .evaluate:hover { border-color: var(--link); }
+@media (max-width: 38rem) {
+  .hero .actions .evaluate { flex-basis: 100%; }
+}
 .story-key { display: flex; justify-content: space-between; gap: 0.3rem; border-bottom: 1px solid var(--line); padding: 0.25rem 0.35rem 0.75rem; font: 500 clamp(0.65rem, 1.1vw, 0.8rem) var(--mono); color: var(--soft); }
 .story-key b { color: var(--ink); }
 #phase { color: var(--link); }
