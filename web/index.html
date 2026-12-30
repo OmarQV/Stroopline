@@ -74,38 +74,6 @@
       </div>
     </section>
 
-    <section class="cards">
-      <article class="card two">
-        <h2 data-es="Congelar el USDC robado a Mercado Bitcoin tomó 14 horas y 51 minutos">Freezing the USDC stolen from Mercado Bitcoin took 14 hours and 51 minutes</h2>
-        <div id="day" class="day" aria-hidden="true">
-          <span class="gone"><b>06:37</b> <span data-es="Sale el USDC">The USDC leaves</span></span>
-          <span class="stopped"><b>21:28</b> <span data-es="El emisor lo congela">The issuer freezes it</span></span>
-        </div>
-        <p><span data-es="Horas UTC del 2 de noviembre de 2026, leídas del ledger. Stroopline sigue ese mismo robo en unos 3 segundos y dice a quién escribir.">UTC times on 2 November 2026, read from the ledger. Stroopline follows that same theft in about 3 seconds and says whom to write to.</span> <a href="./app.html#mercado-bitcoin" data-es="Abrir el caso">Open the case</a></p>
-      </article>
-      <article class="card">
-        <ol class="states" aria-hidden="true">
-          <li data-es="Abierto por la víctima">Opened by the victim</li>
-          <li data-es="Recibido por el emisor">Received by the issuer</li>
-          <li data-es="Congelado, dice el activo">Frozen, says the asset</li>
-        </ol>
-        <h2 data-es="El propio activo confirma el congelamiento">The asset itself confirms the freeze</h2>
-        <p><span data-es="Un contrato en testnet guarda cada paso y le pregunta al activo.">A contract on testnet keeps every step and asks the asset.</span> <a href="https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM" data-es="Ver el contrato">See the contract</a></p>
-      </article>
-      <article class="card">
-        <div class="tiles" aria-hidden="true"><i class="service"><i class="icon service-icon"></i></i><i class="frozen"><i class="icon frozen-icon"></i></i><i class="returned"><i class="icon returned-icon"></i></i></div>
-        <h2 data-es="Para quien recibe el reclamo">For whoever gets the complaint</h2>
-        <p data-es="Equipos de soporte y cumplimiento de carteras, anchors y casas de cambio pequeñas, y los emisores y servicios a los que tienen que escribir.">Support and compliance teams at wallets, anchors and small exchanges, and the issuers and services they need to reach.</p>
-      </article>
-      <article class="card two">
-        <pre class="terminal" translate="no">$ claude mcp add stroopline -- node mcp/src/server.ts
-<i>trace_theft  propose_freeze  check_news
-save_case    check_case      find_case</i></pre>
-        <h2 data-es="También se lo puedes pedir a tu agente">Your agent can do it too</h2>
-        <p><span data-es="Las mismas respuestas del motor, como seis herramientas. Ninguna firma ni mueve dinero.">The same answers from the engine, as six tools. None of them signs or moves money.</span> <a href="https://github.com/OmarQV/Stroopline/tree/main/mcp" data-es="Conectar un agente">Connect an agent</a></p>
-      </article>
-    </section>
-
     <section id="story" class="story">
       <div class="picture">
         <header class="story-key"><b translate="no">YieldBlox</b><span id="phase"></span><span data-es="61,2 M XLM">61.2M XLM</span></header><div>
@@ -160,64 +128,64 @@ save_case    check_case      find_case</i></pre>
       </div>
     </section>
 
-    <section class="modes" aria-labelledby="modes-title">
+    <section class="modes" id="plans" aria-labelledby="modes-title">
       <div class="network-showcase">
         <div class="modes-intro">
           <div class="switch-net" role="group" aria-label="Network" data-es-aria-label="Red">
             <button type="button" data-net="mainnet" aria-pressed="true" aria-controls="mainnet-guide">Mainnet</button>
             <button type="button" data-net="testnet" aria-pressed="false" aria-controls="testnet-guide">Testnet</button>
           </div>
-          <div aria-live="polite" id="modes-title">
+          <div id="modes-title" aria-live="polite">
             <div id="mainnet-guide">
-              <h2 data-es="Sigue un caso real">Trace a real case</h2>
-              <p data-es="Reconstruye el recorrido y localiza los depósitos. Aquí solo lees datos públicos de Stellar.">Follow the trail and locate deposits using public Stellar data. Mainnet is read-only.</p>
-              <a class="button go" href="./app.html#aquarius" data-es="Explorar el mapa">Explore the map</a>
+              <h2 data-es="Investiga un caso real">Trace a real case</h2>
+              <p data-es="En Mercado Bitcoin pasaron casi 15 horas hasta el congelamiento. Sigue el USDC y descubre a quién avisar. En Mainnet solo lees datos públicos.">Almost 15 hours passed before the freeze in the Mercado Bitcoin case. Trace the USDC and see who could act. Mainnet is read-only.</p>
+              <a class="button go" href="./app.html#mercado-bitcoin" data-es="Ver caso Mercado Bitcoin">Explore Mercado Bitcoin</a>
             </div>
             <div id="testnet-guide" hidden>
               <h2 data-es="Ensaya la devolución">Rehearse a recovery</h2>
-              <p data-es="Sigue 1.000 dólares de prueba hasta el congelamiento y la devolución. Puedes usar cuentas temporales.">Follow 1,000 test dollars through the freeze and repayment. Use temporary accounts or your own test wallet.</p>
+              <p data-es="Sigue 1.000 TESTUSD. El emisor congela 900 y el contrato consulta al propio activo para confirmar el bloqueo. Puedes usar cuentas temporales.">Follow 1,000 TESTUSD. The issuer freezes 900 and the registry asks the asset itself to confirm the freeze. Try it with temporary accounts.</p>
               <a class="button go" href="./lab.html" data-es="Ir al laboratorio">Open the lab</a>
             </div>
           </div>
         </div>
-        <div class="net-art" aria-hidden="true">
-          <svg viewBox="0 0 560 410" fill="none" focusable="false">
-            <defs>
-              <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="0">
-                <stop stop-color="currentColor" stop-opacity="0"/>
-                <stop offset=".25" stop-color="currentColor"/>
-                <stop offset=".75" stop-color="currentColor"/>
-                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-              </linearGradient>
-              <g id="pin"><circle r="18" fill="currentColor" opacity=".16"/><circle r="10" stroke="currentColor" fill="var(--card)"/><circle r="5" fill="currentColor"/></g>
-            </defs>
-            <g id="waves" stroke="url(#fabric)" stroke-width="1"></g>
-            <g class="route-line">
-              <path d="M84 215 280 110 476 215 280 320Z" stroke="currentColor" stroke-dasharray="2 6"/>
-              <path d="M84 215 280 110 476 215 280 320" stroke="currentColor" stroke-width="2" class="travel"/>
-              <use href="#pin" x="84" y="215"/><use href="#pin" x="476" y="215"/>
-              <use href="#pin" x="280" y="320"/><use href="#pin" x="280" y="110"/>
-            </g>
-          </svg>
-          <div class="network-label"><i></i><span data-es="Solo lectura">Read only</span><span data-es="Fondos de prueba">Test funds</span></div>
+        <div class="case-measure">
+          <div class="elapsed">
+            <small data-es="Mercado Bitcoin · USDC · 2 nov 2026 UTC">Mercado Bitcoin · USDC · 2 Nov 2026 UTC</small>
+            <strong translate="no">14 h 51 min</strong>
+            <div id="day" class="day">
+              <span class="gone"><b>06:37</b> <span data-es="Sale el USDC">USDC leaves</span></span>
+              <span class="stopped"><b>21:28</b> <span data-es="Se congela">Frozen</span></span>
+            </div>
+          </div>
+          <div class="repaid">
+            <small data-es="Laboratorio · 1.000 TESTUSD">Live lab · 1,000 TESTUSD</small>
+            <strong data-es="90% devuelto">90% returned</strong>
+            <div class="refund-scale"><span data-es="900 devueltos">900 returned</span><span data-es="100 pendientes">100 outstanding</span></div>
+            <a href="https://stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM" data-es="Ver el contrato">See the contract</a>
+          </div>
         </div>
       </div>
-      <div id="plans" class="access">
+      <div class="access">
         <article>
           <h3><img class="mode-mark" src="/src/icons/mode-public.svg" alt="" width="48" height="48"><span data-es="Modo público">Public mode</span></h3>
-          <small data-es="Activo">Available</small>
-          <p data-es="Verifica firmas y prepara tickets desde tu navegador, sin crear una cuenta. Tú decides qué compartir.">Check signatures and prepare tickets in your browser without an account. You choose what to share.</p>
-          <ul><li data-es="Rastreo de Mainnet en solo lectura">Mainnet tracing in read-only mode</li><li data-es="Laboratorio Testnet y ejemplo firmado">Live Testnet lab and signed example</li><li data-es="Informes PDF, CSV y borradores de tickets">PDF reports, CSV and ticket drafts</li></ul>
+          <small data-es="Sin cuenta">No login</small>
+          <p data-es="Analiza en tu navegador y decide qué compartir.">Investigate in your browser and choose what to share.</p>
+          <ul><li data-es="Mapa de pagos y verificación de firmas">Payment map and signature checks</li><li data-es="PDF, movimientos CSV y borradores de tickets">PDF, CSV and ticket drafts</li></ul>
           <a href="./app.html#example" data-es="Ver ejemplo firmado en Testnet →">See a signed Testnet example →</a>
         </article>
         <article>
           <h3><img class="mode-mark" src="/src/icons/mode-enterprise.svg" alt="" width="48" height="48"><span data-es="Modo empresarial">Enterprise mode</span></h3>
           <small data-es="Piloto privado">Private pilot</small>
-          <p data-es="Comparte expedientes con tu equipo y conecta tu sistema de soporte a través de la API. Acceso por invitación.">Share cases with your team and connect your support system through the API. Access by invitation.</p>
-          <ul><li data-es="Expedientes privados y recibos de pagos">Private case records and payment receipts</li><li data-es="Roles, claves revocables y auditoría">Access roles, revocable keys and audit log</li><li data-es="Vigilancia en Testnet y webhooks firmados">Testnet watches and signed webhooks</li></ul>
+          <p data-es="Coordina el caso con soporte y cumplimiento.">Coordinate a case with support and compliance.</p>
+          <ul><li data-es="Expedientes, permisos y registro de actividad">Shared cases, permissions and audit logs</li><li data-es="API, vigilancia en Testnet y webhooks firmados">API, Testnet monitoring and signed webhooks</li></ul>
           <a href="./enterprise.html" data-es="Abrir panel empresarial →">Open enterprise console →</a>
         </article>
       </div>
+      <details class="boundaries">
+        <summary data-es="Quién puede congelar fondos y cómo se usan tus datos">Who can freeze funds and how your data is used</summary>
+        <p data-es="Un expediente documenta hechos y no bloquea fondos ni prueba culpabilidad. El congelamiento depende del emisor o del voto de los validadores. El contrato de Testnet aún no tiene auditoría.">A case records evidence. It cannot block funds or establish guilt. A freeze requires the issuer or a validator vote. The Testnet contract has not been audited.</p>
+        <p data-es="El modo público consulta a proveedores de Stellar desde tu navegador. En el panel privado, verificar envía el expediente a la API y guardar lo comparte con tu equipo.">Public mode queries Stellar providers from your browser. In the private console, verification sends evidence to the API and saving shares it with your team.</p>
+      </details>
     </section>
 
     <section id="channels" aria-labelledby="channel-heading">
@@ -229,17 +197,6 @@ save_case    check_case      find_case</i></pre>
         <div class="channel-pages"></div>
         <div class="channel-picker" role="group" aria-label="Choose a demo" data-es-aria-label="Elegir demostración"></div>
       </div>
-    </section>
-
-    <section class="cards">
-      <article class="card two">
-        <h2 data-es="Qué no hace">What it does not do</h2>
-        <p data-es="Un caso es un reporte, no una acusación, y no bloquea nada. Congelar es decisión del emisor, o de un voto de los validadores de la red. En la red principal, Stroopline solo lee. El contrato del registro está en la red de pruebas y no ha sido auditado.">A case is a report, not an accusation, and it blocks nothing. Freezing is up to the issuer, or to a vote of the network’s validators. On mainnet Stroopline only reads. The registry contract runs on testnet and has not been audited.</p>
-      </article>
-      <article class="card">
-        <h2 data-es="Tus datos">Your data</h2>
-        <p data-es="En modo público analizas los casos en tu navegador con datos de proveedores de Stellar. En el panel privado, verificar envía el expediente a la API y guardar lo comparte con tu equipo.">Public investigations run in your browser using Stellar data providers. In the private console, verification sends evidence to the API and saving shares it with your team.</p>
-      </article>
     </section>
 
     <section class="end">
@@ -254,7 +211,7 @@ save_case    check_case      find_case</i></pre>
       <a class="name" href="./">Stroopline</a>
       <p data-es="Código abierto, con licencia MIT. Hecho para Stellar Hacks: Full Orbit.">Open source, under the MIT license. Built for Stellar Hacks: Full Orbit.</p>
       <button id="still" class="plain" type="button"></button>
-      <a class="contact" href="https://github.com/OmarQV" target="_blank" rel="noopener noreferrer"><span data-es="Contacto">Contact</span> · @OmarQV ↗</a>
+      <a class="contact" href="https://t.me/omar_q_v" target="_blank" rel="noopener noreferrer"><span data-es="Contacto">Contact</span> · Telegram @omar_q_v ↗</a>
     </div>
     <nav aria-label="More" data-es-aria-label="Más">
       <a href="./app.html" data-es="Mapa">Map</a>
