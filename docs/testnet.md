@@ -11,6 +11,10 @@ The lab and `npm run demo` open new cases on the [build verified by Stellar Expe
 
 ## Reading the outcome
 
+The [judge walkthrough](judges.md#independent-checklist) uses a fixed [signed bundle](../web/public/lab.recovery.json). Its [receipt](https://stellar.expert/explorer/testnet/tx/4c4de75bf5f5e4e9cba853bf038c0360034cdef1b3173d456326549beeac80e0) contains a clawback and a payment. Only the payment back to the reporter counts toward recovery. A new lab run generates different identifiers.
+
+In the 30 December 2026 browser test, the lab opened case `ffdfc13272e440dbaeae580410c56b00f208197196f90213ff4049d9e08f96ef`. After the ten steps, a fresh browser imported its bundle and checked the [new return transaction](https://stellar.expert/explorer/testnet/tx/5da1f7c014eef14166db0fe4854c65ac97c033891e3aa71495f2f71caaf3187c). It showed 900 TESTUSD returned and 100 outstanding. This run used disposable accounts.
+
 The **Recovery bundle** in the lab and the CLI's `.recovery.json` both carry the original file, testnet case ID and payment references. Import it into **Check a case** on another device to verify the handoff. The lab uses the pinned contract address and never writes to the [naming service](registry.md).
 
 Opening a case can extend the lifetime of contract storage. The simulated victim starts with 100 test XLM from the disposable issuer to cover reserves and fees. Wallet mode never funds the selected address. Review the simulated fee in your wallet before signing.

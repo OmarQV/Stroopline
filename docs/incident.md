@@ -1,5 +1,7 @@
 # From a report to a recovery
 
+To practice first, open the [signed example](https://stroopline.vercel.app/app.html#example) and [compare the receipt with the report](judges.md#independent-checklist). The [network diagram](https://stroopline.vercel.app/docs.html#architecture) explains which operation requires an issuer. Changing that illustration leaves your investigation settings untouched.
+
 ## 1. Establish the scope
 
 Paste a transaction hash or explorer URL on the [home page](https://stroopline.vercel.app/). From the map, select **Trace** or press **Ctrl+K** (**⌘K** on macOS) to open the transaction search. Check the network, origin, first receiver and asset issuer. Use separate cases for different first receivers. A saved example describes its recorded ledger. Run a new trace to assess current conditions.

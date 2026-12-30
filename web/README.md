@@ -2,6 +2,14 @@
 
 Five Vite pages. The public flow reads the ledger from the browser. The optional team console connects to Supabase Auth and the enterprise API.
 
+## Evaluation routes
+
+Start with [How to run](../README.md#how-to-run). The public routes need no keys. Choose **Evaluate Stroopline** in the hero to reach `docs.html#proofs`. The three manual checks open separate tabs and never mark themselves complete. Only the selected check IDs are kept in session storage. Reset removes them. Storage restrictions leave the checklist usable in memory.
+
+In `docs.html#architecture`, switch between read-only Mainnet and the Testnet lab. The switch changes the illustration only. Neither the diagram nor the checklist queries external providers on load. The public status page checks providers on request. See the [expected evidence](../docs/judges.md#independent-checklist).
+
+## Pages
+
 | Page | What it does |
 |---|---|
 | `index.html` | Starts with the transaction form, followed by the Aquarius map, the YieldBlox walkthrough, and the Mainnet/Testnet and Public/private Enterprise overview. The footer groups the lab contract and its WASM separately from the reproducible SEP-58 build and the original registry. |
@@ -14,7 +22,9 @@ Public examples and transaction searches can be linked in `app.html` using `#yie
 
 | File | Job |
 |---|---|
-| `src/proofs.ts` | Evidence links at `#proofs` and optional public service checks at `#status` |
+| `src/proofs.ts` | Manual checklist and evidence links at `#proofs` and optional public service checks at `#status` |
+| `src/architecture.ts`, `src/evaluation.css` | Bilingual network diagram, scope, setup and review layout |
+| `browser/evaluation.spec.ts` | Entry point, keyboard checks, tab persistence, reset, receipt reference, offline diagram and responsive layout |
 | `src/practice-room.ts`, `src/sandbox.ts` | Local-only exercises at `#workspace`, `#playground` and `#delivery`. The team and API examples pin the signed sample hash. Update the pin and scenario amounts together when replacing the sample. |
 | `src/review.ts`, `src/scenario.ts` | Per-asset reconciliation, comparison of restriction scopes and identifier-free summaries |
 | `src/workspace.css` | Floating navigation, transaction search, account inspector and testnet layout |

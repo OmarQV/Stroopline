@@ -1,5 +1,21 @@
 # Guide for judges
 
+## Independent checklist
+
+Open [Evaluate Stroopline](https://stroopline.vercel.app/docs.html#proofs) from the home page. Allow about three minutes for the first three checks. Each link in the checklist opens separately. Tick only results you have checked. The counter is a manual aid for this tab. Reset clears the marks. No reviewer identity, score or case is submitted.
+
+- [ ] **Return.** Open the [signed report](https://stroopline.vercel.app/app.html#example). Compare the [bundle](../web/public/lab.recovery.json) payment reference with the [Horizon operations](https://horizon-testnet.stellar.org/transactions/4c4de75bf5f5e4e9cba853bf038c0360034cdef1b3173d456326549beeac80e0/operations). There is a clawback and a payment for 900 TESTUSD in one transaction. Count the payment back to the reporter once. The original amount is 1,000 and the outstanding amount is 100.
+- [ ] **Signature.** In [POST /verify](https://stroopline.vercel.app/docs.html#playground), change one stroop. Check that the hash comparison fails and the signature becomes invalid. Restore the original and confirm both pass. This checks the signed snapshot only.
+- [ ] **Code.** Find `validation.status`, `repository` and `commit` in the [Testnet contract record](https://api.stellar.expert/explorer/testnet/contract/CAZAMEW3VX3IZUFI2FHWR2QV2RYEVLPBV64KIRS2T7EGYGCUUFPSA7MM). Expect `verified`, `OmarQV/Stroopline` and [510dcbb](https://github.com/OmarQV/Stroopline/tree/510dcbbbdedbc08a578b3eac704974d0efdbb6be/contracts/case-registry). This check establishes source provenance only.
+
+For a deeper review, [switch between both networks](https://stroopline.vercel.app/docs.html#architecture). The diagram changes locally. A new Testnet run requires starting the lab separately.
+
+- [ ] **Real incident.** Run `npm run trace yieldblox` after [setup](../README.md#how-to-run). Compare the saved USDC, XLM and USTRY rows with the report. Each unexplained balance should be zero within coverage. This measures reconciliation, not recovery.
+- [ ] **Fresh run.** Start the [Testnet lab](https://stroopline.vercel.app/lab.html) with disposable accounts. Check the rejected payment after freeze confirmation, then the later 900 TESTUSD payment. Reopen the bundle in a fresh browser and compare the destination, asset issuer and amount.
+- [ ] **Simulated delivery.** In the [webhook exercise](https://stroopline.vercel.app/docs.html#delivery), retry an accepted event and compare it with an edited or delayed event. Expect one accepted delivery, one ignored duplicate and two rejections. This runs in the browser.
+
+If a public provider is unavailable or Testnet has reset, keep that check open. The [saved summary](https://stroopline.vercel.app/example.html) documents the earlier run without checking current network state. See [live, simulated and planned features](../README.md#live-simulated--planned).
+
 ## Browser walkthrough
 
 Open the [evidence center](https://stroopline.vercel.app/docs.html#proofs) for direct links to the incident snapshots, registry, test transactions and builds. If live checks stall, [check public endpoints](https://stroopline.vercel.app/docs.html#status) from your browser or use the saved example below.
@@ -17,8 +33,7 @@ If public services are slow, use the saved examples and offline tests. [Operator
 
 - In **Report → Simulate a restriction**, switch between monitoring, the issuer and a validator vote. Compare funds attributed to the incident with other balances at risk. No restrictions are requested. Under **Share without identifiers**, inspect the separate unsigned summary.
 - In the [team demo](https://stroopline.vercel.app/docs.html#workspace), link the simulated return and prepare a ticket. Expect 100 TESTUSD outstanding. Nothing leaves the demo.
-- In the [API playground](https://stroopline.vercel.app/docs.html#playground), change one stroop under POST /verify, then restore. Both checks should fail and then pass. The recovery example is the original snapshot before later receipts.
-- In the [webhook simulator](https://stroopline.vercel.app/docs.html#delivery), deliver, retry, alter and delay an event. Expect one acceptance, a duplicate ignored and two rejections. This is a local receiver with a temporary key.
+- The API and webhook checks above run with local data. No workspace, ticket account or webhook receiver is required.
 
 ## On your computer
 
@@ -31,7 +46,7 @@ Needs Node 22.18 or newer. No keys, no accounts, no `.env`.
 | `npm ci` | It ends without errors |
 | `npm run typecheck` and `npm run web:build` | TypeScript checks and Vite builds the five pages |
 | `npm test` | Offline tests cover tracing, HTTP 504, wallet signatures, portable references, RPC disagreement, bridge identities, unfreeze detection, tickets, CSV safety and response metrics |
-| `npm run test:web` | After building and installing the [browser](../AGENTS.md), the compiled pages, exports and evidence checks run at three sizes |
+| `npm run test:web` | After building and installing the [browser](../AGENTS.md), the compiled pages, exports and evidence checks run across 320, 390, 980 and 1440 px, depending on the suite |
 | `npm run trace yieldblox` | 48.1M XLM in three accounts frozen by the validators, 17 payments for ChangeNow, 0 unexplained |
 | `npm run trace 869b6976c19eb51e41d266aa4b5945ad1a63719c8a4dc70e19e41181be898238` | A case from one transaction, read live. Use any other theft you know |
 | `npm run case:save mercado-bitcoin mb.case.json` | A case file and its SHA-256 |
@@ -87,6 +102,8 @@ To use it from an AI agent, see [`mcp`](../mcp).
 | The ten steps of the live theft | [`demo/theft.ts`](../demo/theft.ts) |
 
 ## What is simulated
+
+See the [feature status table](../README.md#live-simulated--planned) and [environment variables](../README.md#environment-variables) before attempting any optional operator checks.
 
 - The live theft is staged, and our code plays the thief, the issuer and the exchange. The freeze, the refused payment and the clawback are real testnet transactions.
 - The three real cases are only read. We did not take part in them, and no issuer has used Stroopline yet.

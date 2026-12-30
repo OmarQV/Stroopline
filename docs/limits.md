@@ -1,5 +1,9 @@
 # Known limits
 
+## What the evaluation page records
+
+The [checklist](https://stroopline.vercel.app/docs.html#proofs) counts manual marks in the current tab. Marking a row does not run a check, certify an incident or send a result. Opening the signed report can query public Stellar services. The [saved result](https://stroopline.vercel.app/example.html) is static. If a receipt is unavailable, leave live recovery unconfirmed. The [feature table](../README.md#live-simulated--planned) separates those examples from private integrations.
+
 ## What a case means
 
 - A case is a report, not an accusation. It does not say who is behind an account, and it blocks nothing.
