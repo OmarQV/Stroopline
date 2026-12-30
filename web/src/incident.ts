@@ -1,3 +1,5 @@
+import { reconciliation, scenario } from './scenario.ts'
+import { maskedSummary } from './review.ts'
 import {
   ageAtIncident, checkFile, hashesIn, HorizonSource, paymentsBack, recovery, REVIEW_DAYS, whoCanAct,
   compareFreezeSources, MAX_RECEIPTS, writeRecovery, type Case, type CaseFile, type Receipt,
@@ -183,6 +185,9 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
       el('h3', {}, say('Coverage and sources', 'Cobertura y fuentes')),
       el('p', {}, say('Ledger · ', 'Ledger · '), String(subject.movements.length), say(' movements across ', ' movimientos en '),
         String(subject.balances.length), say(' assets. Reconciliation covers traced amounts only.', ' activos. El cuadre solo cubre los importes rastreados.')),
+      el('p', {}, say('Amounts accounted for include conversions in the input and stop at recorded destinations. This is not a recovery rate.',
+        'El cálculo incluye conversiones de entrada y termina en los destinos registrados. No mide el porcentaje recuperado.')),
+      ...reconciliation(subject),
       el('p', {}, say('Model · FIFO attributes mixed payments. Directory names and memo patterns are leads to check.',
         'Modelo · FIFO atribuye pagos mezclados. Verifica los nombres del directorio y las inferencias por memo.')),
       el('p', {}, say('Outside scope · Contract-only tokens, unsupported operations and transfers beyond Stellar.',
@@ -284,7 +289,7 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
   const report = async () => {
     const check = await checkFile(file)
     const note = el('p', {}, say('Integrity / signature', 'Integridad / firma'), ' · ',
-      check.hashMatches ? 'OK' : say('CHANGED', 'ALTERADO'), ' · ', check.signature === 'missing' ? say('unsigned', 'sin firma') :
+      check.hashMatches ? 'OK' : say('CHANGED', 'ALTERADO'), ' · ', check.signature === 'invalid' ? say('invalid signature', 'firma inválida') : check.signature === 'missing' ? say('unsigned', 'sin firma') :
         check.signedByVictim ? say('victim key', 'clave de la víctima') : say('another key', 'otra clave'))
     const copy = body.cloneNode(true) as HTMLElement
     copy.querySelector('.timeline-control')?.remove()
@@ -320,6 +325,20 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
       el('small', {}, say('Opening Linear shares only the network and the first 12 characters of the case hash. Review before creating.',
         'Al abrir Linear compartes solo la red y los primeros 12 caracteres de la huella. Revisa el borrador antes de crearlo.'))))
   formats.ontoggle = () => { if (formats.open) preview.textContent = ticket().text }
+  const redacted = () => maskedSummary(subject, receipts(), pending.size)
+  const masked = el('details', { className: 'masked' },
+    el('summary', {}, say('Share without identifiers', 'Compartir sin identificadores')),
+    el('p', { className: 'small' }, say('Only amounts and network. Amounts can identify a case. The original stays unchanged.',
+      'Solo importes y red. Los importes pueden identificar el caso. El original se conserva intacto.')),
+    el('div', { className: 'actions' },
+      action(say('Redacted TXT', 'TXT sin identificadores'), async () =>
+        download('stroopline-summary.txt', redacted(), 'text/plain;charset=utf-8'), 'quiet'),
+      action(say('Redacted PDF', 'PDF sin identificadores'), async () => {
+        const [title, ...lines] = redacted().split('\n')
+        const snapshot = el('main', {}, el('h2', {}, title!), ...lines.map(line => el('p', {}, line)))
+        const { savePdf } = await import('./pdf.ts')
+        await savePdf(snapshot, 'summary', subject.network)
+      }, 'quiet')))
   const exports = el('div', { className: 'exports' },
     action(say('Download PDF', 'Descargar PDF'), async () => {
       const snapshot = await report()
@@ -331,7 +350,7 @@ export function incident(file: CaseFile, hash: string, evidence?: EvidenceLinks)
         writeRecovery(file, [...links.keys(), ...pending], evidence?.registryId ?? null)), 'quiet'))
   refresh()
   view.append(overview, exports, ticketStatus, el('p', { className: 'small' }, say('Open the bundle in Check a case to recheck linked payments on another device.',
-    'Abre el expediente portátil en Comprobar para verificar los pagos en otro dispositivo.')), formats, practice(),
+    'Abre el expediente portátil en Comprobar para verificar los pagos en otro dispositivo.')), masked, scenario(subject), formats, practice(),
     el('h3', {}, say('Track a return', 'Seguir una devolución')),
     el('p', { className: 'small' }, say('Add only related payments. Saved in this tab, separately from the signed file.', 'Añade solo pagos relacionados. Se guardan en esta pestaña, separados del archivo firmado.')),
     form, status, tracked, compareToday(subject), body, compare)
