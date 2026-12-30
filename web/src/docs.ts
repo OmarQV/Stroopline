@@ -1,4 +1,6 @@
 import { proofs, serviceStatus } from './proofs.ts'
+import { architecture } from './architecture.ts'
+import './evaluation.css'
 import './practice-room.css'
 import { phone } from './telegram-preview.ts'
 import { base, endpoints, openapi } from '../../supabase/functions/enterprise/contract.ts'
@@ -8,6 +10,7 @@ const pages = [
   ['intro', t('Introduction', 'Introducción')],
   ['quick', t('Quickstart', 'Primeros pasos')],
   ['proofs', t('Evidence center', 'Centro de evidencias')],
+  ['architecture', t('Architecture', 'Arquitectura')],
   ['networks', t('Public mode', 'Modo público')],
   ['pilot', t('Enterprise mode', 'Modo empresarial')],
   ['workspace', t('Team demo', 'Demo empresarial')],
@@ -173,7 +176,8 @@ function render() {
   if (id !== 'intro') main.append(node('h1', title))
   switch (id) {
     case 'status': serviceStatus(main); break
-    case 'proofs': proofs(main); break
+    case 'proofs': proofs(main, section); break
+    case 'architecture': architecture(main, section); break
     case 'workspace':
     case 'playground':
     case 'delivery': {
@@ -218,7 +222,8 @@ function render() {
         ),
       )
       const explore = node('div', '', 'desk-tools')
-      explore.append(link('#proofs', t('Evidence center →', 'Centro de evidencias →')), link('#workspace', t('Explore team demo →','Explorar demo empresarial →')))
+      explore.append(link('#proofs', t('Evaluate Stroopline →', 'Evaluar Stroopline →')),
+        link('#architecture', t('Architecture →','Arquitectura →')), link('#workspace', t('Explore team demo →','Explorar demo empresarial →')))
       main.append(explore)
       section(t('Start building', 'Empieza a construir'))
       const tiles = node('div', '', 'tiles')
