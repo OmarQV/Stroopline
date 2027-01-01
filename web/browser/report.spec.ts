@@ -5,6 +5,41 @@ import { REGISTRY } from '../../demo/registry.ts'
 const verified = 'https://stellar.expert/explorer/testnet/contract/' + REGISTRY
 const name = 'unverified/stroopline-case-registry'
 
+test('video loads on demand and closes without losing the landing page', async ({ page }) => {
+  const videos: string[] = []
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    if (url.hostname === '127.0.0.1') return route.continue()
+    if (url.hostname === 'www.youtube-nocookie.com') {
+      videos.push(url.pathname)
+      return route.fulfill({ contentType: 'text/html', body: '<title>Offline player</title>' })
+    }
+    return route.abort()
+  })
+  await page.goto('/')
+  const video = page.locator('#watch-demo')
+  const dialog = page.getByRole('dialog')
+  await expect(video).toHaveAttribute('href', 'https://youtu.be/SS4YBIuCCnw')
+  await expect(page.locator('iframe')).toHaveCount(0)
+  expect(videos).toHaveLength(0)
+  for (const [width, height, lang] of [[1440, 900, 'en'], [320, 700, 'es']] as const) {
+    await page.setViewportSize({ width, height })
+    await page.locator(`[data-lang=${lang}]`).click()
+    await expect(video).toContainText(lang === 'en' ? 'Watch the demo' : 'Ver demo en inglés')
+    await video.press('Enter')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://youtu.be/SS4YBIuCCnw')
+    await expect(dialog.locator('iframe')).toBeVisible()
+    await expect.poll(() => videos.length).toBe(lang === 'en' ? 1 : 2)
+    expect(videos.at(-1)).toBe('/embed/SS4YBIuCCnw')
+    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    if (lang === 'en') await page.keyboard.press('Escape')
+    else await dialog.getByRole('button', { name: 'Cerrar video' }).click()
+    await expect(page.locator('iframe')).toHaveCount(0)
+    await expect(video).toBeFocused()
+  }
+})
+
 async function checkRegistryLinks(section: Locator) {
   const contract = section.getByRole('link', { name: /Stellar Registry/ })
   const wasm = section.getByRole('link', { name: /Verified Build · WASM v0\.1\.0/ })
