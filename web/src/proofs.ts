@@ -113,6 +113,11 @@ export function proofs(root: HTMLElement, section: (title: string) => void) {
   group('05',t('Reproduce the checks','Repetir las comprobaciones'),
     t('Review the tests, build history and known limits. Testnet links may expire after a reset.', 'Revisa las pruebas, compilaciones y límites. Los enlaces de Testnet pueden caducar tras un reinicio.'),
     [[repo + '/blob/main/docs/judges.md', t('Walkthrough','Guía')], [repo + '/actions','CI'], [repo + '/blob/main/docs/limits.md',t('Limits','Límites')], ['#status',t('Service status','Estado de servicios')]])
+  section(t('Planned review with TilcAI', 'Evaluación acordada con TilcAI'))
+  root.append(node('p', t(
+    'Can support identify a refund and route the remaining claim from the report alone? TilcAI agreed to review this scenario. Stroopline’s developer also leads TilcAI. Results are pending.',
+    '¿Puede soporte identificar la devolución y dirigir el reclamo pendiente solo con el informe? TilcAI acordó revisar este escenario. El autor de Stroopline también dirige TilcAI. Aún no hay resultados.')))
+  root.append(link(repo + '/blob/main/docs/judges.md#tilcai-review', t('Review protocol ↗', 'Protocolo de evaluación ↗')))
 }
 
 export function serviceStatus(root: HTMLElement) {

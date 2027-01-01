@@ -4,6 +4,7 @@ These local files identify assets, cases and services. Marks belong to their own
 
 | File | From |
 |---|---|
+| `public/tilcai.webp`, `public/tilcai-icon.png` | [TilcAI](https://www.tilcai.com/en) · [header logo](https://www.tilcai.com/brand/tilcai-logo@2x.webp) and [site icon](https://www.tilcai.com/brand/icon-192.png) for the planned technical review. These marks belong to TilcAI. |
 | `xlm.svg`, `usdc.svg` | [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons), CC0 |
 | `eurc.svg` | [web3icons](https://github.com/0xa3k5/web3icons), MIT |
 | `binance.jpg` | [Binance Switzerland AG · App Store](https://apps.apple.com/br/app/id1436799971) |

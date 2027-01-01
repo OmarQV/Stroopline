@@ -84,6 +84,16 @@ Keep private credentials in the operator's secret manager or function secrets. N
 | Local simulations | Workspace, API playground, webhook simulator, restriction impact and illustrated channel previews | No delivery, account restriction or external ticket creation. |
 | Pending | External issuer validation, security audit and an authorized live ticket trial | Linear opens a draft. Zendesk delivery has been tested with a substitute receiver only. The registry is Testnet-only. |
 
+## Planned technical review with TilcAI
+
+<a href="https://www.tilcai.com/en"><img src="web/public/tilcai-icon.png" alt="TilcAI" width="64" height="64"></a>
+
+[TilcAI](https://www.tilcai.com/en) builds payment infrastructure for AI agents. Its team has agreed to evaluate a support scenario with Stroopline. If a customer disputes an agent’s payment, can an operator use the report alone to identify the refund, locate the outstanding balance and prepare a request for the recipient?
+
+**Status** · The review is pending. Stroopline’s developer also leads TilcAI. This collaboration has produced no independent user results or production integration.
+
+[Try the signed Testnet case](https://stroopline.vercel.app/app.html#example) · [Review protocol and expected evidence](docs/judges.md#tilcai-review)
+
 ## Architecture
 
 [Explore the interactive diagram](https://stroopline.vercel.app/docs.html#architecture). The public engine follows payments in arrival order (FIFO) and prepares a report. On Testnet the registry records a claim and checks the issuer's freeze. A later receipt is checked against the ledger independently.
