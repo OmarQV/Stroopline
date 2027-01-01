@@ -1,19 +1,30 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="web/public/stroopline-dark.png">
-  <img src="web/public/stroopline-light.png" alt="Stroopline" width="84" height="84">
-</picture>
-
 # Stroopline
 
-**Trace a reported theft on Stellar, find who can still act and verify what came back.**
+**Trace a disputed Stellar payment from the first transfer to the last verified refund.**
 
-[Open Stroopline](https://stroopline.vercel.app/) · [Run the testnet lab](https://stroopline.vercel.app/lab.html) · [Judge guide](docs/judges.md) · [Operator guide](docs/incident.md) · [Limits](docs/limits.md)
+Stroopline helps **wallet support and incident response teams** investigate reports of stolen funds on Stellar. Paste a transaction hash to follow the money, identify who can still act and prepare a case another team can verify.
 
-Wallet support teams start with a transaction hash. An exchange needs the exact deposit, operation and memo. An issuer needs to see how much of a balance falls outside the claim. Stroopline puts these details in a case each party can check independently.
+**[Watch the 90-second demo](https://youtu.be/SS4YBIuCCnw)** · [Open the app](https://stroopline.vercel.app/) · [Run the Testnet lab](https://stroopline.vercel.app/lab.html) · [How to run](#how-to-run) · [Judge guide](docs/judges.md)
+
+<a href="https://youtu.be/SS4YBIuCCnw">
+  <img src="docs/stroopline-demo.jpg" width="640" alt="Watch Tracing Stolen Funds on Stellar — Stroopline in 90 Seconds on YouTube">
+</a>
+
+**In the video** · The investigation uses saved Mainnet records. The recovery uses real Stellar Testnet transactions, scripted roles and a simulated exchange, shown in compressed time. Of 1,000 TESTUSD, **900 returned** and **100 remained outstanding**. The Telegram alert comes from a separate test.
+
+[Case opened](https://stellar.expert/explorer/testnet/tx/1941a0d9f9f559be0b68f32c1614ed2c0a3407bb0521a6064d38731bccc12c20) → [Freeze confirmed](https://stellar.expert/explorer/testnet/tx/b375abeabd08d8dcfa3e26e6675e640d94e666d1e660eea7f9ae7ae9e877d119) → [Payment rejected](https://stellar.expert/explorer/testnet/tx/6325fd61654360b999931abe33fe97e2e44de2a1652ad9d8216a2d789a45ec06) → [900 TESTUSD returned](https://stellar.expert/explorer/testnet/tx/35369690515cbe33e6f9d516cd1702e49cefb948bc0bc6656974ed8c473a3ae4)
+
+## How it works
+
+1. **Trace the transfer.** The engine reads Stellar transactions and reconciles each asset in integer stroops. For mixed balances it estimates the reported share using first-in, first-out (FIFO).
+2. **Prepare a response.** An exchange gets the deposit, operation ID and memo. An issuer sees the amount attributed to the claim and what other funds a restriction could affect.
+3. **Check the outcome.** A signed case preserves the original claim. The Testnet Soroban registry asks the asset contract to confirm a freeze. Later payments are checked against the ledger separately.
+
+Mainnet access is **read-only**. Filing a case cannot freeze or recover funds. [Operator guide](docs/incident.md) · [Coverage and limits](docs/limits.md) · [Architecture](#architecture)
 
 ## Start here for judges
 
-**[Evaluate Stroopline](https://stroopline.vercel.app/docs.html#proofs)** · Allow about three minutes. No account, wallet or installation required. Mark each result yourself in the checklist.
+**[Open the three-minute checklist](https://stroopline.vercel.app/docs.html#proofs)** · No account, wallet or installation required. The signed example comes from a separate lab run, so its transaction hashes differ from the video.
 
 | Check | Action | Expected evidence |
 |---|---|---|
@@ -23,16 +34,23 @@ Wallet support teams start with a transaction hash. An exchange needs the exact 
 
 If Testnet resets or a lookup fails, the [saved result](https://stroopline.vercel.app/example.html) describes the earlier run. Leave the live check unmarked. To investigate a real incident, open [YieldBlox](https://stroopline.vercel.app/app.html#yieldblox) and compare amounts **accounted for** with repayments in **Report**. See the [independent checks](docs/judges.md#independent-checklist).
 
-Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) in December 2026.
+Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) · [DoraHacks submission](https://dorahacks.io/build/56589/)
 
 ## How to run
 
-Use Node.js **22.18 or newer** and npm. If you already have the repository, start at `npm ci` in its root. The demo sends **Testnet transactions** using disposable accounts. It requires internet access and no credentials.
+**Hosted demo** · Open the [lab](https://stroopline.vercel.app/lab.html) and select **Try it live**. The lab creates disposable Testnet accounts. You can complete all ten steps without a wallet.
+
+**Local demo** · Install Git, Node.js **22.18 or newer** and npm. The demo needs internet access to send **Testnet transactions**. No credentials or environment variables are required.
 
 ```bash
 git clone https://github.com/OmarQV/Stroopline.git
 cd Stroopline
 npm ci
+```
+
+Start the demo from the repository root with one command.
+
+```bash
 npm run demo
 ```
 
@@ -195,20 +213,19 @@ For Aquarius, the NearIntents deposit totals **236,626.4056416 XLM**. FIFO attri
 | [`contracts/case-registry`](contracts/case-registry) | Soroban contract and its tests |
 | [`web`](web) | Live theft, tracing, case view and verifier, in the browser |
 | [`mcp`](mcp) | The engine as tools for an AI agent |
+| [`supabase`](supabase) | Database migrations and Edge Functions for the private pilot |
 | [`docs`](docs) | Guide for judges, contract and transactions, stability, known limits |
 
 ## Limits
 
-- A case records a claim and blocks nothing.
-- Freezing is the issuer's decision, or a vote of the validators. The vote is exceptional: they did it twice in 2026, for millions of XLM.
+- Only the issuer or a validator vote can impose the restrictions described in the report. The registry records claims and confirms the observed asset state.
 - The trail stops at exchanges, contracts, very busy accounts and after three hops. Each stop is listed with its amount and reason.
-- Mixed funds are split first in, first out. That is a convention, not proof of which coin moved.
-- Mainnet is read-only. The contract is for testnet and is not audited.
-- No issuer has used it yet.
+- FIFO estimates the share of a mixed transfer. It cannot establish ownership or intent.
+- The Testnet contract has not been independently audited. No issuer has used it in a live incident.
 
 [All known limits](docs/limits.md)
 
-## What is new
+## Project history
 
 Development of Stroopline began on 24 December 2026 for this hackathon. The author had explored verifiable case reports on Ethereum before. All implementation code for Stroopline was written from scratch.
 
