@@ -14,6 +14,26 @@ import { mountChannels } from './channels.ts'
 
 mountChannels()
 
+// Keep the direct link usable without JS. Only contact YouTube on a deliberate play.
+const watch = find<HTMLAnchorElement>('#watch-demo')
+const player = find<HTMLDialogElement>('#demo-player')
+find<HTMLAnchorElement>('#demo-player a').href = watch.href
+watch.onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !player.showModal) return
+  event.preventDefault()
+  player.showModal()
+  player.append(el('iframe', {
+    title: say('Stroopline demo in English', 'Demo de Stroopline en inglés'),
+    src: 'https://www.youtube-nocookie.com/embed' + watch.pathname + '?autoplay=1&rel=0',
+    allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+    allowFullscreen: true,
+    referrerPolicy: 'strict-origin-when-cross-origin',
+  }))
+}
+find('#demo-player button').onclick = () => player.close()
+player.onclick = event => { if (event.target === player) player.close() }
+player.onclose = () => player.querySelector('iframe')?.remove()
+
 onSearch((address) => location.assign(`./app.html#${address}`))
 
 const canvas = (id: string) => find<HTMLCanvasElement>(id)

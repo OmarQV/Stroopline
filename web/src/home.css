@@ -19,8 +19,29 @@
 
 .hero { display: grid; justify-items: center; text-align: center; align-content: center; min-height: 100svh; padding-block: 6.6rem 3rem; }
 .hero canvas { position: absolute; inset: 0; z-index: -1; height: 100svh; }
-.pill { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.1rem; padding: 0.25rem 0.8rem 0.25rem 0.25rem; border-radius: 10px; background: var(--raised); font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; }
-.pill b { padding: 0.2rem 0.55rem; border-radius: 7px; font-weight: 600; color: var(--on-role); background: var(--dot-moving); }
+#watch-demo {
+  display: inline-flex; align-items: center; gap: .65rem; margin-bottom: 1.1rem;
+  padding: .45rem .9rem .45rem .45rem; border-radius: 2rem; background: var(--glass);
+  border: 1px solid color-mix(in srgb, var(--link) 40%, var(--edge));
+  font-size: .875rem; font-weight: 550; letter-spacing: -.01em; text-decoration: none;
+}
+#watch-demo svg { color: var(--link); }
+#watch-demo time { border-left: 1px solid var(--edge); padding-left: .65rem; font: 500 .75rem var(--mono); color: var(--soft); }
+#watch-demo:hover { border-color: var(--link); background: var(--raised); }
+#demo-player {
+  width: min(64rem, 96vw, 145dvh); padding: 0; border: 1px solid var(--edge);
+  border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 20px 80px var(--shade);
+}
+#demo-player::backdrop { background: rgb(5 4 10 / .82); }
+body:has(#demo-player[open]) { overflow: hidden; }
+.video-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding: .7rem .85rem; }
+.video-bar strong { margin-right: auto; font-weight: 550; }
+.video-bar a { color: var(--link); font-size: .8125rem; }
+.video-bar button { width: 2.5rem; height: 2.5rem; padding: 0; }
+#demo-player iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; background: black; }
+@media (max-width: 30rem) {
+  .video-bar a { order: 1; flex-basis: 100%; }
+}
 .hero h1 { font-size: clamp(2.25rem, 4.4vw, 3.375rem); line-height: 1.06; letter-spacing: -0.042em; max-width: 15em; }
 .lead { font-size: 1.0625rem; line-height: 1.55; letter-spacing: -0.01em; color: var(--soft); max-width: 35rem; margin: 1.1rem 0 1.5rem; text-wrap: balance; }
 .hero .search-caption { color: var(--soft); font-size: 0.92rem; font-weight: 500; margin-bottom: 0.65rem; text-wrap: balance; }
